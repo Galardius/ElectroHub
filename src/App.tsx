@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BlueprintBackground } from './components/BlueprintBackground';
 import { PinModal } from './components/PinModal';
 import { QuickSearchModal } from './components/QuickSearchModal';
@@ -30,7 +30,6 @@ const ScheduleView = lazy(() =>
 import {
   ElectroHubPersistedState,
   InteractiveModuleId,
-  MaintenanceRule,
   NavSectionId,
   ThemeMode,
 } from './types/electrohub';
@@ -65,12 +64,10 @@ export default function App() {
   const [searchInitialQuery, setSearchInitialQuery] = useState('');
   const [activeModuleId, setActiveModuleId] = useState<InteractiveModuleId | null>(null);
 
-  // PIN-protected settings & inline schedule edit state
-  const [settingsUnlocked, setSettingsUnlocked] = useState(false);
+  // PIN-protected settings state
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance');
-  const pendingPinCallbackRef = useRef<(() => void) | null>(null);
 
   // Persist to localStorage and apply CSS appearance variables
   useEffect(() => {
@@ -90,7 +87,6 @@ export default function App() {
         else if (activeModuleId) setActiveModuleId(null);
         else if (pinModalOpen) setPinModalOpen(false);
         else if (settingsOpen) {
-          setSettingsUnlocked(false);
           setSettingsOpen(false);
         }
       }
@@ -112,23 +108,11 @@ export default function App() {
   };
 
   const handleOpenSettings = (desiredTab: SettingsTab = 'appearance') => {
-    pendingPinCallbackRef.current = null;
     setSettingsTab(desiredTab);
-    setSettingsUnlocked(false);
-    setPinModalOpen(true);
-  };
-
-  const requestPinAction = (callback: () => void) => {
-    if (settingsUnlocked) {
-      callback();
-      return;
-    }
-    pendingPinCallbackRef.current = callback;
     setPinModalOpen(true);
   };
 
   const handleCloseSettings = () => {
-    setSettingsUnlocked(false);
     setSettingsOpen(false);
   };
 
@@ -164,38 +148,6 @@ export default function App() {
     if (!item.itemId) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  };
-
-  const handleAddMaintenanceRule = (rule: MaintenanceRule) => {
-    setState((prev) => ({
-      ...prev,
-      data: {
-        ...prev.data,
-        maintenanceRules: [...prev.data.maintenanceRules, rule],
-      },
-    }));
-  };
-
-  const handleUpdateMaintenanceRule = (updated: MaintenanceRule) => {
-    setState((prev) => ({
-      ...prev,
-      data: {
-        ...prev.data,
-        maintenanceRules: prev.data.maintenanceRules.map((r) =>
-          r.id === updated.id ? updated : r
-        ),
-      },
-    }));
-  };
-
-  const handleDeleteMaintenanceRule = (ruleId: string) => {
-    setState((prev) => ({
-      ...prev,
-      data: {
-        ...prev.data,
-        maintenanceRules: prev.data.maintenanceRules.filter((r) => r.id !== ruleId),
-      },
-    }));
   };
 
   return (
@@ -236,28 +188,7 @@ export default function App() {
             {activeSection === 'schedule' && (
               <ScheduleView
                 rules={state.data.maintenanceRules}
-                equipment={state.data.equipment}
-                faultsCount={state.data.faults.length}
-                completedOccurrences={state.data.completedOccurrences}
                 highlightedId={highlightedId}
-                settingsUnlocked={settingsUnlocked}
-                onAddRule={handleAddMaintenanceRule}
-                onUpdateRule={handleUpdateMaintenanceRule}
-                onDeleteRule={handleDeleteMaintenanceRule}
-                onRequirePin={requestPinAction}
-                onOpenSettingsForEdit={() => handleOpenSettings('data')}
-                onNavigate={handleSelectSection}
-                onOpenEquipment={(eqId) => {
-                  setActiveSection('equipment');
-                  setHighlightedId(eqId);
-                  syncSectionHistory('equipment');
-                }}
-                onOpenDocument={(docId) => {
-                  setActiveSection('documents');
-                  setHighlightedId(docId);
-                  syncSectionHistory('documents');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
               />
             )}
 
@@ -317,18 +248,10 @@ export default function App() {
         open={pinModalOpen}
         currentPin={state.pin}
         onUnlock={() => {
-          setSettingsUnlocked(true);
           setPinModalOpen(false);
-          const pending = pendingPinCallbackRef.current;
-          pendingPinCallbackRef.current = null;
-          if (pending) {
-            pending();
-          } else {
-            setSettingsOpen(true);
-          }
+          setSettingsOpen(true);
         }}
         onClose={() => {
-          pendingPinCallbackRef.current = null;
           setPinModalOpen(false);
         }}
       />
