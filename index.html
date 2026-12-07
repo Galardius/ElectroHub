@@ -32,13 +32,13 @@ globalThis.tailwind.config = {
         'light-surface-container-high': 'var(--eh-light-card-high)',
         'light-on-surface': 'var(--eh-light-text)',
         'light-on-surface-variant': 'var(--eh-light-text-muted)',
-        'light-outline-variant': 'var(--eh-light-border)',
+        'light-outline-variant': 'var(--eh-hairline-light)',
         'dark-surface': 'var(--eh-dark-bg)',
         'dark-surface-container': 'var(--eh-dark-card)',
         'dark-surface-container-high': 'var(--eh-dark-card-high)',
         'dark-on-surface': 'var(--eh-dark-text)',
         'dark-on-surface-variant': 'var(--eh-dark-text-muted)',
-        'dark-outline-variant': 'var(--eh-dark-border)',
+        'dark-outline-variant': 'var(--eh-hairline-dark)',
       },
       borderRadius: {
         'sm': '10px',
@@ -82,12 +82,16 @@ globalThis.tailwind.config = {
         document.documentElement.classList.add('dark');
       }
       try {
-        const savedTokens = JSON.parse(localStorage.getItem('electrohub_color_tokens') || '{}');
-        Object.entries(savedTokens).forEach(([k, v]) => {
-          if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
-            document.documentElement.style.setProperty(k, v);
-          }
-        });
+        const savedAccent = localStorage.getItem('electrohub_accent');
+        if (savedAccent && /^#[0-9A-Fa-f]{6}$/.test(savedAccent)) {
+          document.documentElement.style.setProperty('--eh-accent', savedAccent);
+        }
+        if (localStorage.getItem('electrohub_density') === 'compact') {
+          document.documentElement.classList.add('eh-compact');
+        }
+        if (localStorage.getItem('electrohub_reduced_motion') === 'true') {
+          document.documentElement.classList.add('eh-reduced-motion');
+        }
       } catch {}
     })();
   </script>
@@ -95,35 +99,35 @@ globalThis.tailwind.config = {
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
     :root {
-      /* Global Color Tokens — Modern Dark Minimalist UI (Linear / React Bits) */
+      /* Global Color Tokens — Monochrome Minimalist UI (One UI / Linear / React Bits) */
       --eh-accent: #FF5500;
-      --eh-on-accent: #111116;
+      --eh-on-accent: #09090B;
       --eh-accent-bright: #FF7733;
       --eh-accent-deep: #B83B00;
       --eh-external: #8B5CF6;
       --eh-external-bright: #A78BFA;
 
-      /* Nested Matte Dark Surfaces (Obsidian Shell -> Charcoal-Slate Card) */
-      --eh-dark-bg: #0B0B0F;
-      --eh-dark-card: #14141B;
-      --eh-dark-card-high: #1E1E27;
-      --eh-dark-text: #F5F6F8;
-      --eh-dark-text-muted: #9697A6;
-      --eh-dark-border: #262632;
+      /* Nested Matte Dark Surfaces (Deep Obsidian -> Outer Shell -> Charcoal-Slate Card) */
+      --eh-dark-bg: #09090B;
+      --eh-dark-card: #121216;
+      --eh-dark-card-high: #1A1A21;
+      --eh-dark-text: #FAFAFA;
+      --eh-dark-text-muted: #8E8E9A;
+      --eh-dark-border: rgba(255, 255, 255, 0.08);
 
       /* Clean Matte Light Surfaces */
-      --eh-light-bg: #F2F3F6;
+      --eh-light-bg: #F5F5F7;
       --eh-light-card: #FFFFFF;
-      --eh-light-card-high: #F7F8FA;
-      --eh-light-text: #121318;
-      --eh-light-text-muted: #575B68;
-      --eh-light-border: #DFE2E8;
+      --eh-light-card-high: #F9F9FB;
+      --eh-light-text: #09090B;
+      --eh-light-text-muted: #63636E;
+      --eh-light-border: rgba(9, 9, 11, 0.09);
 
       /* Hairline Translucent Borders & Concentric Radii */
       --eh-hairline-dark: rgba(255, 255, 255, 0.08);
       --eh-hairline-dark-hover: rgba(255, 255, 255, 0.16);
-      --eh-hairline-light: rgba(15, 18, 25, 0.09);
-      --eh-hairline-light-hover: rgba(15, 18, 25, 0.18);
+      --eh-hairline-light: rgba(9, 9, 11, 0.09);
+      --eh-hairline-light-hover: rgba(9, 9, 11, 0.18);
       --eh-radius-outer: 20px;
       --eh-radius-inner: 14px;
       --eh-radius-control: 10px;
@@ -133,6 +137,61 @@ globalThis.tailwind.config = {
       --eh-divider-opacity: 0.7;
       --eh-divider-beam-width: 24%;
       --eh-divider-beam-speed: 5s;
+    }
+
+    /* Monochrome Active Pill (White on Dark / Black on Light — One UI / Linear) */
+    .eh-pill-active {
+      background-color: #09090B;
+      color: #FFFFFF;
+    }
+    html.dark .eh-pill-active {
+      background-color: #FAFAFA;
+      color: #09090B;
+    }
+    .eh-pill-idle {
+      color: var(--eh-light-text-muted);
+    }
+    .eh-pill-idle:hover {
+      color: var(--eh-light-text);
+      background-color: rgba(9, 9, 11, 0.05);
+    }
+    html.dark .eh-pill-idle {
+      color: var(--eh-dark-text-muted);
+    }
+    html.dark .eh-pill-idle:hover {
+      color: var(--eh-dark-text);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Nested Outer Matte Shell Wrapper for Inner Pages */
+    .eh-shell {
+      border-radius: var(--eh-radius-outer);
+      border: 1px solid var(--eh-hairline-light);
+      background-color: var(--eh-light-card);
+      padding: 12px;
+    }
+    html.dark .eh-shell {
+      border-color: var(--eh-hairline-dark);
+      background-color: var(--eh-dark-card);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    /* Compact Density Preference */
+    html.eh-compact td,
+    html.eh-compact th {
+      padding-top: 0.4rem !important;
+      padding-bottom: 0.4rem !important;
+    }
+    html.eh-compact .soft-card {
+      padding: 0.85rem !important;
+    }
+
+    /* Reduced Motion User Preference */
+    html.eh-reduced-motion *,
+    html.eh-reduced-motion *::before,
+    html.eh-reduced-motion *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
     }
 
     .material-symbols-outlined {
@@ -253,36 +312,41 @@ globalThis.tailwind.config = {
       100% { right: 110%; }
     }
 
-    /* Tactile Soft-3D Header Theme Square (32x32) */
+    /* Minimalist Matte Header Theme Button (32x32 Monochrome) */
     .theme-square-btn {
       position: relative;
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      border: 1px solid var(--eh-light-border);
-      background: linear-gradient(145deg, #f6f7f9 0%, #dce0e5 100%);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--eh-hairline-light);
+      background: transparent;
+      color: var(--eh-light-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 140ms ease, box-shadow 180ms ease, border-color 180ms ease, background 220ms ease;
+      transition: transform 140ms ease, border-color 180ms ease, background-color 180ms ease;
     }
     html.dark .theme-square-btn {
-      border-color: var(--eh-dark-border);
-      background: linear-gradient(145deg, #1d232e 0%, #11151c 100%);
-      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-color: var(--eh-hairline-dark);
+      color: var(--eh-dark-text);
     }
-    .theme-square-btn:hover { border-color: var(--eh-accent); }
+    .theme-square-btn:hover {
+      background-color: rgba(9, 9, 11, 0.05);
+      border-color: var(--eh-hairline-light-hover);
+    }
+    html.dark .theme-square-btn:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      border-color: var(--eh-hairline-dark-hover);
+    }
     .theme-square-btn:active {
-      transform: translateY(1px) scale(0.96);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+      transform: scale(0.95);
     }
     .theme-square-btn svg {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      transition: opacity 200ms ease, transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+      width: 16px;
+      height: 16px;
+      transition: opacity 200ms ease, transform 280ms cubic-bezier(0.34, 1.4, 0.64, 1);
     }
     .theme-square-btn .icon-sun { opacity: 1; transform: scale(1) rotate(0deg); }
     html.dark .theme-square-btn .icon-sun { opacity: 0; transform: scale(0.5) rotate(-60deg); }
@@ -677,62 +741,56 @@ globalThis.tailwind.config = {
   <div id="main-workspace-content" class="relative z-10 w-full min-h-screen p-3 sm:p-4 overflow-x-clip transition-[filter] duration-state-change ease-state-change">
     <div class="w-full max-w-[1440px] mx-auto min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2rem)] flex flex-col gap-4">
 
-      <!-- 1. TOP HEADER BAR -->
+      <!-- 1. TOP HEADER BAR (Ultra-Clean Minimalist Monochrome — Zero Overflow) -->
       <header class="w-full relative z-30">
-        <div class="eh-glass-bar w-full rounded-[20px] border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2.5 flex flex-wrap min-[1360px]:flex-nowrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pr-9 md:pr-0 min-w-0 shrink-0">
+        <div class="eh-glass-bar w-full rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 pr-9 md:pr-0 min-w-0 shrink-0">
             <!-- Desktop Frameless Hamburger -->
-            <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print hidden md:inline-flex items-center justify-center w-8 h-8 bg-transparent border-0 text-light-on-surface dark:text-dark-on-surface hover:text-racing focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing transition-colors">
-              <span class="w-5 h-3.5 flex flex-col justify-between" aria-hidden="true">
-                <span class="block w-5 h-0.5 rounded-full bg-current"></span>
-                <span class="block w-5 h-0.5 rounded-full bg-current"></span>
-                <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+            <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print hidden md:inline-flex items-center justify-center w-8 h-8 rounded-[9px] bg-transparent border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-colors">
+              <span class="w-4 h-3 flex flex-col justify-between" aria-hidden="true">
+                <span class="block w-4 h-0.5 rounded-full bg-current"></span>
+                <span class="block w-4 h-0.5 rounded-full bg-current"></span>
+                <span class="block w-4 h-0.5 rounded-full bg-current"></span>
               </span>
             </button>
 
-            <span class="hidden md:inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
-
             <!-- Brand Logo -->
-            <button type="button" onclick="navigateTo('home')" class="font-tech text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-wide focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-2 shrink-0">
+            <button type="button" onclick="navigateTo('home')" class="font-tech text-[19px] font-bold text-light-on-surface dark:text-dark-on-surface tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-1.5 shrink-0">
               <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
-              <span id="hdr-badge" dir="ltr" class="hidden sm:inline-block xl:hidden 2xl:inline-block px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-racing font-tech text-[11px] leading-none"></span>
             </button>
 
-            <span class="inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
-            <span id="hdr-department" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-
-            <span class="hidden lg:inline-block xl:hidden 2xl:inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
-            <span id="hdr-unit" class="hidden lg:inline xl:hidden 2xl:inline font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-
-            <span class="hidden 2xl:inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
-            <span id="hdr-hospital" class="hidden 2xl:inline font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
+            <span class="hidden sm:inline-block w-px h-3.5 bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
+            <span id="hdr-department" class="hidden sm:inline font-title text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
+            <span id="hdr-badge" class="hidden" aria-hidden="true"></span>
+            <span id="hdr-unit" class="hidden" aria-hidden="true"></span>
+            <span id="hdr-hospital" class="hidden" aria-hidden="true"></span>
           </div>
 
-          <!-- Desktop Quick-Nav Matte Tray (shown at >=1360px to guarantee zero clipping at 1280px) -->
-          <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1360px]:flex items-center gap-0.5 chamfer-tray bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-2 py-1 shrink-0"></nav>
+          <!-- Desktop Quick-Nav Matte Pill Tray (Fits cleanly from 1180px+) -->
+          <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1180px]:flex items-center gap-0.5 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-1 min-w-0"></nav>
 
-          <!-- Left Side: Hebrew Date & Live Time + Bell + 32x32 Tactile Theme Square -->
-          <div class="flex items-center gap-2 font-tech tabular-nums shrink-0 mr-auto md:mr-0">
+          <!-- Left Side: Compact Clock + Bell + Minimal Monochrome Theme Button -->
+          <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
             <div class="flex items-center gap-2">
-              <span id="header-date" class="text-tech-sm sm:text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-              <span class="inline-block w-px h-3.5 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
-              <span id="header-time" dir="ltr" class="text-tech-sm sm:text-title-sm text-racing font-bold">00:00:00</span>
+              <span id="header-date" class="hidden 2xl:inline text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
+              <span class="hidden 2xl:inline-block w-px h-3 bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
+              <span id="header-time" dir="ltr" class="text-[13px] text-light-on-surface dark:text-dark-on-surface font-bold">00:00:00</span>
             </div>
 
-            <!-- Notification Bell (Real localStorage Drafts & Defects only; starts at 0) -->
+            <!-- Notification Bell -->
             <div class="relative no-print">
-              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing transition-colors">
-                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
                 <span id="bell-count" dir="ltr" class="hidden absolute -top-1.5 -left-1.5 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
               </button>
 
-              <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[108px] sm:top-auto sm:mt-2 sm:w-80 rounded-md eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
+              <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[108px] sm:top-auto sm:mt-2 sm:w-80 rounded-[16px] eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
                 <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
                   <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
-                  <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing transition-colors"></button>
+                  <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <span id="bell-drafts-heading" class="font-label text-label-md text-racing"></span>
+                  <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
                   <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
                 </div>
                 <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
@@ -743,23 +801,12 @@ globalThis.tailwind.config = {
             </div>
 
             <button id="theme-toggle-btn" type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="no-print theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
-              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.5" fill="#F59E0B" stroke="#FF5500" stroke-width="1"/>
-                <g stroke="#FF5500" stroke-width="2" stroke-linecap="round">
-                  <line x1="12" y1="2.2" x2="12" y2="4.6"/>
-                  <line x1="12" y1="19.4" x2="12" y2="21.8"/>
-                  <line x1="2.2" y1="12" x2="4.6" y2="12"/>
-                  <line x1="19.4" y1="12" x2="21.8" y2="12"/>
-                  <line x1="5.1" y1="5.1" x2="6.8" y2="6.8"/>
-                  <line x1="17.2" y1="17.2" x2="18.9" y2="18.9"/>
-                  <line x1="18.9" y1="5.1" x2="17.2" y2="6.8"/>
-                  <line x1="6.8" y1="17.2" x2="5.1" y2="18.9"/>
-                </g>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
               </svg>
-              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M14.5 3.5A8.5 8.5 0 1 0 20.5 17.6A7 7 0 0 1 14.5 3.5Z" fill="#F3F5F8"/>
-                <path d="M18.2 7.2L19 9.2L21 10L19 10.8L18.2 12.8L17.4 10.8L15.4 10L17.4 9.2L18.2 7.2Z" fill="#FF5500"/>
-                <circle cx="15.2" cy="6.2" r="1.1" fill="#F3F5F8"/>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
               </svg>
             </button>
           </div>
@@ -830,7 +877,9 @@ globalThis.tailwind.config = {
 
           <div class="eh-divider eh-divider--animated"></div>
 
-          <div id="equipment-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div class="eh-shell">
+            <div id="equipment-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
 
           <!-- Unified Searchable Equipment Explorer (114 Inventory / 14 Serials / 24 Beds) -->
           <div class="rounded-lg soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 sm:p-5 flex flex-col gap-4">
@@ -883,7 +932,9 @@ globalThis.tailwind.config = {
 
           <div class="eh-divider eh-divider--animated"></div>
 
-          <div id="faults-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div class="eh-shell">
+            <div id="faults-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
         </section>
 
         <!-- CONTACTS VIEW (Search + Domain Filter + Multi-Phone Click-to-Call Cards) -->
@@ -907,7 +958,9 @@ globalThis.tailwind.config = {
 
           <div class="eh-divider eh-divider--animated"></div>
 
-          <div id="contacts-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div class="eh-shell">
+            <div id="contacts-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
         </section>
 
         <!-- DOCUMENTS VIEW (Search + Category Filter + 33 Operational Docs Table) -->
@@ -962,7 +1015,7 @@ globalThis.tailwind.config = {
                 <span id="insp-badge" dir="ltr" class="font-tech text-tech-sm text-racing text-right"></span>
                 <h1 id="insp-title" class="font-title text-headline-md sm:text-page-title text-light-on-surface dark:text-dark-on-surface"></h1>
               </div>
-              <button id="mark-all-ok-btn" type="button" class="no-print chamfer-btn px-5 py-2 bg-racing text-on-racing font-title text-label-md hover:bg-racing-bright transition-colors"></button>
+              <button id="mark-all-ok-btn" type="button" class="no-print chamfer-btn px-4 py-2 eh-pill-active font-title text-label-md hover:opacity-90 transition-opacity"></button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -995,7 +1048,7 @@ globalThis.tailwind.config = {
 
             <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
               <button id="save-draft-btn" type="button" class="px-4 py-2.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
-              <button id="sign-finish-btn" type="button" class="chamfer-btn px-4 py-2.5 bg-racing text-on-racing hover:bg-racing-bright font-title text-label-md transition-colors"></button>
+              <button id="sign-finish-btn" type="button" class="chamfer-btn px-4 py-2.5 eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
               <button id="print-binder-btn" type="button" class="px-4 py-2.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
             </div>
           </div>
@@ -1014,53 +1067,103 @@ globalThis.tailwind.config = {
           <div id="branch-children-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
 
           <!-- Data items grid (from content.js itemsByPath) -->
-          <div id="branch-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div class="eh-shell">
+            <div id="branch-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
         </section>
 
-        <!-- SETTINGS VIEW (Interactive React Bits Style Color Picker) -->
-        <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="flex flex-col gap-3">
+        <!-- SETTINGS VIEW (Minimalist One UI / Linear Preferences: Accent Only + UI Controls) -->
+        <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-1 pt-1 max-w-4xl mx-auto w-full">
+          <div class="flex flex-col gap-2">
             <h1 id="settings-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-            <!-- Global Unified Divider -->
-            <div class="eh-divider eh-divider--animated"></div>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">התאמת צבע ההדגשה והעדפות התצוגה של הממשק.</p>
+            <div class="eh-divider eh-divider--animated mt-1"></div>
           </div>
 
-          <!-- Interactive Color Studio -->
-          <div class="chamfer-panel soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-5 border-b border-light-outline-variant dark:border-dark-outline-variant">
-              <!-- Left/Right Visual 2D Picker + Hue Slider -->
-              <div class="lg:col-span-5 flex flex-col gap-3" dir="ltr">
-                <div id="rb-sv-pad" class="rb-sv-pad" style="background-color: #FF5500;">
-                  <div class="rb-sv-white"></div>
-                  <div class="rb-sv-black"></div>
-                  <div id="rb-sv-handle" class="rb-handle" style="left: 100%; top: 0%;"></div>
+          <!-- 1. Accent Color Only (Nested Matte Shell) -->
+          <div class="eh-shell">
+            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
+                <div class="flex items-center gap-3">
+                  <span id="hex-active-preview" class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant shrink-0" style="background-color:#FF5500;"></span>
+                  <div class="flex flex-col">
+                    <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבע הדגשה</h2>
+                    <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">משפיע על קו הענפים, סמנים והדגשות נקודתיות בלבד</span>
+                  </div>
                 </div>
-                <div id="rb-hue-bar" class="rb-hue-bar">
-                  <div id="rb-hue-handle" class="rb-hue-handle" style="left: 5.5%; background-color: #FF5500;"></div>
-                </div>
+                <div id="accent-presets" class="flex flex-wrap items-center gap-2"></div>
               </div>
 
-              <!-- Active Token Info & Actions -->
-              <div class="lg:col-span-7 flex flex-col justify-between gap-4 h-full">
-                <div class="flex items-center gap-3">
-                  <span id="hex-active-preview" class="w-11 h-11 rounded border border-black/20 shrink-0 shadow-inner" style="background-color:#FF5500;"></span>
-                  <div class="flex flex-col">
-                    <span id="hex-studio-active-name" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבע הדגשה ראשי</span>
-                    <span id="hex-studio-active-var" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">--eh-accent</span>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div class="md:col-span-6 flex flex-col gap-3" dir="ltr">
+                  <div id="rb-sv-pad" class="rb-sv-pad" style="background-color: #FF5500;">
+                    <div class="rb-sv-white"></div>
+                    <div class="rb-sv-black"></div>
+                    <div id="rb-sv-handle" class="rb-handle" style="left: 100%; top: 0%;"></div>
+                  </div>
+                  <div id="rb-hue-bar" class="rb-hue-bar">
+                    <div id="rb-hue-handle" class="rb-hue-handle" style="left: 5.5%; background-color: #FF5500;"></div>
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                  <input id="hex-studio-input" type="text" dir="ltr" maxlength="7" value="#FF5500" aria-label="קוד HEX" class="w-28 h-10 px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-tech text-title-sm tabular-nums text-center text-light-on-surface dark:text-dark-on-surface focus:border-racing focus:ring-0">
-                  <span id="rgb-readout" dir="ltr" class="h-10 px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center">RGB(255, 85, 0)</span>
-                  <button type="button" onclick="copyActiveHex()" class="h-10 px-4 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-label-md hover:border-racing hover:text-racing transition-colors">העתק</button>
-                  <button type="button" onclick="resetColorTokens()" class="h-10 px-4 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-label-md hover:border-racing hover:text-racing transition-colors">איפוס צבעים</button>
+                <div class="md:col-span-6 flex flex-col gap-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input id="hex-studio-input" type="text" dir="ltr" maxlength="7" value="#FF5500" aria-label="קוד HEX לצבע הדגשה" class="w-28 h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-tech text-title-sm tabular-nums text-center text-light-on-surface dark:text-dark-on-surface focus:border-racing focus:ring-0">
+                    <span id="rgb-readout" dir="ltr" class="h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center">RGB(255, 85, 0)</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="copyActiveHex()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors">העתק HEX</button>
+                    <button type="button" onclick="resetAccentColor()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">איפוס לברירת מחדל</button>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- Token Selector Groups -->
-            <div id="hex-tokens-container" class="flex flex-col gap-5"></div>
+          <!-- 2. Interface Preferences (One UI / Linear Segmented Rows) -->
+          <div class="eh-shell">
+            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מצב תצוגה</span>
+                  <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">כהה מינימליסטי (Obsidian) או בהיר נקי</span>
+                </div>
+                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <button type="button" id="pref-theme-dark" onclick="setThemeMode('dark')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">כהה</button>
+                  <button type="button" id="pref-theme-light" onclick="setThemeMode('light')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">בהיר</button>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">צפיפות טבלאות וכרטיסים</span>
+                  <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב קומפקטי מציג יותר שורות במסכי הציוד והמסמכים</span>
+                </div>
+                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <button type="button" id="pref-density-normal" onclick="setDensityMode('normal')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">רגיל</button>
+                  <button type="button" id="pref-density-compact" onclick="setDensityMode('compact')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">קומפקטי</button>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">אנימציות ומעברי דף</span>
+                  <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">כיבוי מעברי GSAP לעבודה מהירה במכשירים חלשים</span>
+                </div>
+                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <button type="button" id="pref-motion-full" onclick="setMotionMode(false)" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">פעיל</button>
+                  <button type="button" id="pref-motion-reduced" onclick="setMotionMode(true)" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">מופחת</button>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">נתונים מקומיים במכשיר</span>
+                  <span id="pref-storage-summary" class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">0 טיוטות · 0 ליקויים פתוחים</span>
+                </div>
+                <button type="button" onclick="clearLocalInspectionData()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] font-label text-[13px] text-light-on-surface dark:text-dark-on-surface transition-colors">נקה טיוטות וליקויים</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1188,7 +1291,7 @@ globalThis.tailwind.config = {
         .map(p => {
           const tel = p.replace(/[^0-9+*]/g, '');
           if (!tel) return '';
-          return `<a href="tel:${tel}" dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-racing text-on-racing hover:bg-racing-bright font-tech text-tech-sm tabular-nums transition-colors whitespace-nowrap"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
+          return `<a href="tel:${tel}" dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface hover:border-racing text-light-on-surface dark:text-dark-on-surface font-tech text-tech-sm tabular-nums transition-colors whitespace-nowrap"><span class="material-symbols-outlined text-[14px] text-racing" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
         })
         .join('');
     }
@@ -1201,12 +1304,10 @@ globalThis.tailwind.config = {
       container.innerHTML = topNodes.map(node => {
         const active = rootSection === node.id;
         return `
-          <button type="button" onclick="navigateTo('${node.id}')" aria-current="${active ? 'page' : 'false'}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm font-label text-[13px] whitespace-nowrap transition-colors ${
-            active
-              ? 'bg-racing text-on-racing'
-              : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container'
+          <button type="button" onclick="navigateTo('${node.id}')" aria-current="${active ? 'page' : 'false'}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9px] font-label text-[12.5px] whitespace-nowrap transition-colors ${
+            active ? 'eh-pill-active' : 'eh-pill-idle'
           }">
-            ${node.icon ? `<span class="material-symbols-outlined text-[17px]" aria-hidden="true">${node.icon}</span>` : ''}
+            ${node.icon ? `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">${node.icon}</span>` : ''}
             <span>${esc(node.label)}</span>
           </button>
         `;
@@ -1326,8 +1427,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-q') === qKey;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
+          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
+          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
       });
 
       renderScheduleDetail(activeScheduleGroup);
@@ -1371,8 +1472,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-cat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
+          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
+          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
       });
       document.querySelectorAll('#equipment-summary-grid [data-cat]').forEach(card => {
         const show = catId === 'all' || card.getAttribute('data-cat') === catId;
@@ -1387,8 +1488,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-etab') === tabId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
+          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
+          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
       });
       renderEquipmentExplorer();
     }
@@ -1621,8 +1722,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-dept') === deptId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
+          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
+          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
       });
       renderFaultsCards();
     }
@@ -1700,8 +1801,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-ccat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
+          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
+          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
       });
       renderContactsCards();
     }
@@ -1788,8 +1889,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-dcat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
+          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
+          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
       });
       renderDocumentsTable();
     }
@@ -1891,11 +1992,11 @@ globalThis.tailwind.config = {
         const s = btn.getAttribute('data-status');
         const active = s === status;
         if (active && s === 'ok') {
-          btn.className = 'insp-toggle px-3.5 py-1.5 rounded-sm bg-racing text-on-racing font-label text-label-md transition-colors';
+          btn.className = 'insp-toggle px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors';
         } else if (active && s === 'defect') {
-          btn.className = 'insp-toggle px-3.5 py-1.5 rounded-sm bg-external text-white font-label text-label-md transition-colors';
+          btn.className = 'insp-toggle px-3.5 py-1.5 rounded-[9px] bg-external text-white font-label text-label-md transition-colors';
         } else {
-          btn.className = 'insp-toggle px-3.5 py-1.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md transition-colors';
+          btn.className = 'insp-toggle px-3.5 py-1.5 rounded-[9px] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
         }
       });
     }
@@ -2592,11 +2693,23 @@ globalThis.tailwind.config = {
       }
     }
 
-    // Theme Logic
+    // Theme & Minimalist UI Preferences Logic
     function syncThemeUI() {
       const isDark = document.documentElement.classList.contains('dark');
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.setAttribute('aria-checked', String(isDark));
+      const dBtn = document.getElementById('pref-theme-dark');
+      const lBtn = document.getElementById('pref-theme-light');
+      if (dBtn && lBtn) {
+        dBtn.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        lBtn.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${!isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
+      }
+    }
+    function setThemeMode(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('electrohub_theme', isDark ? 'dark' : 'light');
+      syncThemeUI();
     }
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
@@ -2604,44 +2717,57 @@ globalThis.tailwind.config = {
       syncThemeUI();
     }
 
-    // ==========================================================
-    //  React Bits Style Interactive 2D Color Studio (HSV <-> HEX)
-    // ==========================================================
-    const TOKEN_GROUPS = [
-      {
-        label: 'כללי והדגשה',
-        tokens: [
-          { varName: '--eh-accent', label: 'צבע הדגשה ראשי', def: '#FF5500' },
-          { varName: '--eh-accent-bright', label: 'צבע הדגשה בריחוף', def: '#FF7733' },
-          { varName: '--eh-accent-deep', label: 'צבע הדגשה (מצב בהיר)', def: '#B83B00' },
-          { varName: '--eh-on-accent', label: 'טקסט על צבע הדגשה', def: '#111116' },
-        ],
-      },
-      {
-        label: 'מצב כהה (Obsidian / Slate)',
-        tokens: [
-          { varName: '--eh-dark-bg', label: 'רקע עמוד כהה', def: '#0B0B0F' },
-          { varName: '--eh-dark-card', label: 'מעטפת חיצונית (Obsidian)', def: '#14141B' },
-          { varName: '--eh-dark-card-high', label: 'כרטיס פנימי (Charcoal-Slate)', def: '#1E1E27' },
-          { varName: '--eh-dark-text', label: 'טקסט וכותרות', def: '#F5F6F8' },
-          { varName: '--eh-dark-text-muted', label: 'טקסט משני', def: '#9697A6' },
-          { varName: '--eh-dark-border', label: 'קווי מסגרת והפרדה', def: '#262632' },
-        ],
-      },
-      {
-        label: 'מצב בהיר',
-        tokens: [
-          { varName: '--eh-light-bg', label: 'רקע עמוד בהיר', def: '#F2F3F6' },
-          { varName: '--eh-light-card', label: 'רקע משטח / כרטיס', def: '#FFFFFF' },
-          { varName: '--eh-light-card-high', label: 'רקע משני מוגבה', def: '#F7F8FA' },
-          { varName: '--eh-light-text', label: 'טקסט וכותרות', def: '#121318' },
-          { varName: '--eh-light-text-muted', label: 'טקסט משני', def: '#575B68' },
-          { varName: '--eh-light-border', label: 'קווי מסגרת והפרדה', def: '#DFE2E8' },
-        ],
-      },
-    ];
+    function syncPreferencesUI() {
+      const compact = document.documentElement.classList.contains('eh-compact');
+      const reduced = document.documentElement.classList.contains('eh-reduced-motion');
+      const dn = document.getElementById('pref-density-normal');
+      const dc = document.getElementById('pref-density-compact');
+      if (dn && dc) {
+        dn.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${!compact ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        dc.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${compact ? 'eh-pill-active' : 'eh-pill-idle'}`;
+      }
+      const mf = document.getElementById('pref-motion-full');
+      const mr = document.getElementById('pref-motion-reduced');
+      if (mf && mr) {
+        mf.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${!reduced ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        mr.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${reduced ? 'eh-pill-active' : 'eh-pill-idle'}`;
+      }
+      const summary = document.getElementById('pref-storage-summary');
+      if (summary) {
+        const drafts = loadStore('electrohub_drafts').length;
+        const defects = loadStore('electrohub_defects').length;
+        summary.textContent = `${drafts} טיוטות · ${defects} ליקויים פתוחים`;
+      }
+    }
+    function setDensityMode(mode) {
+      const compact = mode === 'compact';
+      document.documentElement.classList.toggle('eh-compact', compact);
+      localStorage.setItem('electrohub_density', compact ? 'compact' : 'normal');
+      syncPreferencesUI();
+    }
+    function setMotionMode(reduced) {
+      document.documentElement.classList.toggle('eh-reduced-motion', Boolean(reduced));
+      localStorage.setItem('electrohub_reduced_motion', reduced ? 'true' : 'false');
+      syncPreferencesUI();
+    }
+    function clearLocalInspectionData() {
+      localStorage.removeItem('electrohub_drafts');
+      localStorage.removeItem('electrohub_defects');
+      renderBell();
+      syncPreferencesUI();
+    }
 
-    let activeTokenVar = '--eh-accent';
+    // ==========================================================
+    //  Accent-Only Picker (HSV <-> HEX + Curated Minimal Presets)
+    // ==========================================================
+    const ACCENT_PRESETS = [
+      { name: 'כתום', hex: '#FF5500' },
+      { name: 'לבן מונוכרום', hex: '#E5E7EB' },
+      { name: 'כחול', hex: '#3B82F6' },
+      { name: 'אזמרגד', hex: '#10B981' },
+      { name: 'סגול', hex: '#8B5CF6' },
+      { name: 'ענבר', hex: '#F59E0B' },
+    ];
     let pickerHSV = { h: 20, s: 1, v: 1 };
 
     function hexToRgb(hex) {
@@ -2683,17 +2809,9 @@ globalThis.tailwind.config = {
       return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
     }
 
-    function getCurrentTokenValue(varName, def) {
-      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-      return /^#[0-9A-Fa-f]{6}$/.test(val) ? val.toUpperCase() : def;
-    }
-
-    function saveTokenToStorage(varName, hex) {
-      try {
-        const obj = JSON.parse(localStorage.getItem('electrohub_color_tokens') || '{}');
-        obj[varName] = hex;
-        localStorage.setItem('electrohub_color_tokens', JSON.stringify(obj));
-      } catch {}
+    function getCurrentAccentHex() {
+      const val = getComputedStyle(document.documentElement).getPropertyValue('--eh-accent').trim();
+      return /^#[0-9A-Fa-f]{6}$/.test(val) ? val.toUpperCase() : '#FF5500';
     }
 
     function updatePickerVisuals() {
@@ -2717,57 +2835,31 @@ globalThis.tailwind.config = {
       document.getElementById('rgb-readout').textContent = `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`;
     }
 
-    function applyTokenValue(varName, hex, syncPicker = true) {
+    function applyAccentColor(hex, syncPicker = true) {
       if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
       const upper = hex.toUpperCase();
-      document.documentElement.style.setProperty(varName, upper);
-      saveTokenToStorage(varName, upper);
-      const swatch = document.querySelector(`[data-token-swatch="${varName}"]`);
-      const code = document.querySelector(`[data-token-code="${varName}"]`);
-      if (swatch) swatch.style.backgroundColor = upper;
-      if (code) code.textContent = upper;
-
-      if (activeTokenVar === varName && syncPicker) {
+      document.documentElement.style.setProperty('--eh-accent', upper);
+      try { localStorage.setItem('electrohub_accent', upper); } catch {}
+      document.querySelectorAll('[data-preset-hex]').forEach(btn => {
+        const match = btn.getAttribute('data-preset-hex') === upper;
+        btn.classList.toggle('ring-2', match);
+        btn.classList.toggle('ring-white', match);
+        btn.classList.toggle('ring-offset-2', match);
+        btn.classList.toggle('ring-offset-dark-surface-container-high', match);
+      });
+      if (syncPicker) {
         const rgb = hexToRgb(upper);
         pickerHSV = rgbToHsv(rgb.r, rgb.g, rgb.b);
         updatePickerVisuals();
       }
     }
 
-    function selectToken(varName, label, def) {
-      activeTokenVar = varName;
-      const current = getCurrentTokenValue(varName, def);
-      document.getElementById('hex-studio-active-name').textContent = label;
-      document.getElementById('hex-studio-active-var').textContent = varName;
-      const rgb = hexToRgb(current);
-      pickerHSV = rgbToHsv(rgb.r, rgb.g, rgb.b);
-      updatePickerVisuals();
-
-      document.querySelectorAll('[data-token-btn]').forEach(btn => {
-        btn.classList.toggle('border-racing', btn.getAttribute('data-token-btn') === varName);
-      });
-    }
-
-    function renderHexStudio() {
-      const container = document.getElementById('hex-tokens-container');
-      container.innerHTML = TOKEN_GROUPS.map(group => `
-        <div class="flex flex-col gap-2.5">
-          <h2 class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${group.label}</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            ${group.tokens.map(t => {
-              const val = getCurrentTokenValue(t.varName, t.def);
-              return `
-                <button type="button" data-token-btn="${t.varName}" onclick="selectToken('${t.varName}', '${t.label}', '${t.def}')" class="rounded border ${t.varName === activeTokenVar ? 'border-racing' : 'border-light-outline-variant dark:border-dark-outline-variant'} bg-light-surface-container-high dark:bg-dark-surface-container-high px-3 py-2.5 flex items-center justify-between gap-3 hover:border-racing transition-colors text-right">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span data-token-swatch="${t.varName}" class="w-5 h-5 rounded-sm border border-black/20 shrink-0" style="background-color:${val};"></span>
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${t.label}</span>
-                  </div>
-                  <span data-token-code="${t.varName}" dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">${val}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
+    function renderAccentPresets() {
+      const container = document.getElementById('accent-presets');
+      if (!container) return;
+      const current = getCurrentAccentHex();
+      container.innerHTML = ACCENT_PRESETS.map(p => `
+        <button type="button" data-preset-hex="${p.hex}" title="${esc(p.name)}" aria-label="${esc(p.name)}" onclick="applyAccentColor('${p.hex}', true)" class="w-6 h-6 rounded-full border border-white/20 transition-transform hover:scale-110 ${current === p.hex ? 'ring-2 ring-white ring-offset-2 ring-offset-dark-surface-container-high' : ''}" style="background-color:${p.hex};"></button>
       `).join('');
     }
 
@@ -2784,7 +2876,7 @@ globalThis.tailwind.config = {
         const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
         const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
         updatePickerVisuals();
-        applyTokenValue(activeTokenVar, hex, false);
+        applyAccentColor(hex, false);
       }
 
       function handleHue(e) {
@@ -2794,7 +2886,7 @@ globalThis.tailwind.config = {
         const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
         const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
         updatePickerVisuals();
-        applyTokenValue(activeTokenVar, hex, false);
+        applyAccentColor(hex, false);
       }
 
       svPad.addEventListener('pointerdown', (e) => {
@@ -2824,7 +2916,7 @@ globalThis.tailwind.config = {
       document.getElementById('hex-studio-input').addEventListener('input', (e) => {
         let v = e.target.value.trim();
         if (!v.startsWith('#')) v = '#' + v;
-        if (/^#[0-9A-Fa-f]{6}$/.test(v)) applyTokenValue(activeTokenVar, v, true);
+        if (/^#[0-9A-Fa-f]{6}$/.test(v)) applyAccentColor(v, true);
       });
     }
 
@@ -2833,13 +2925,11 @@ globalThis.tailwind.config = {
       if (navigator.clipboard) navigator.clipboard.writeText(val);
     }
 
-    function resetColorTokens() {
+    function resetAccentColor() {
+      localStorage.removeItem('electrohub_accent');
       localStorage.removeItem('electrohub_color_tokens');
-      TOKEN_GROUPS.forEach(g => g.tokens.forEach(t => {
-        document.documentElement.style.removeProperty(t.varName);
-      }));
-      renderHexStudio();
-      selectToken('--eh-accent', 'צבע הדגשה ראשי', '#FF5500');
+      document.documentElement.style.removeProperty('--eh-accent');
+      applyAccentColor('#FF5500', true);
     }
 
     // Live Clock
@@ -2876,9 +2966,10 @@ globalThis.tailwind.config = {
     // Initialize App
     hydrateStaticContent();
     syncThemeUI();
-    renderHexStudio();
+    syncPreferencesUI();
+    renderAccentPresets();
     setupDragPicker();
-    selectToken('--eh-accent', 'צבע הדגשה ראשי', '#FF5500');
+    applyAccentColor(getCurrentAccentHex(), true);
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
     const initialPath = window.location.hash.replace('#', '') || 'home';

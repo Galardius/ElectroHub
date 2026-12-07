@@ -148,42 +148,53 @@ html.dark .eh-hero-subtitle {
 }
 
 .eh-cta-primary {
-  padding: 11px 26px;
+  padding: 11px 24px;
   border: 0;
-  background: var(--eh-accent);
-  color: var(--eh-on-accent);
+  background: #09090B;
+  color: #FAFAFA;
   font-family: 'Heebo', sans-serif;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+html.dark .eh-cta-primary {
+  background: #FAFAFA;
+  color: #09090B;
 }
 
 .eh-cta-primary:hover {
-  background: var(--eh-accent-bright);
+  opacity: 0.9;
   transform: translateY(-1px);
 }
 
 .eh-cta-secondary {
-  padding: 10px 26px;
-  border: 1px solid color-mix(in srgb, var(--eh-accent) 65%, transparent);
-  background: color-mix(in srgb, var(--eh-light-card) 85%, transparent);
-  color: var(--eh-accent-deep);
+  padding: 10px 24px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.12));
+  background: transparent;
+  color: var(--eh-light-text);
   font-family: 'Heebo', sans-serif;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 html.dark .eh-cta-secondary {
-  background: color-mix(in srgb, var(--eh-dark-card-high) 85%, transparent);
-  color: var(--eh-accent);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--eh-dark-text);
 }
 
 .eh-cta-secondary:hover {
-  background: color-mix(in srgb, var(--eh-accent) 16%, transparent);
-  border-color: var(--eh-accent);
+  background: rgba(9, 9, 11, 0.05);
+  border-color: var(--eh-hairline-light-hover, rgba(9, 9, 11, 0.22));
+}
+
+html.dark .eh-cta-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--eh-hairline-dark-hover, rgba(255, 255, 255, 0.22));
 }
 
 .eh-cta-primary:focus-visible,
@@ -260,16 +271,14 @@ html:not(.dark) .eh-home-logo-fallback {
   gap: 8px;
   margin: 0 12px 12px;
   padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--eh-light-border) 85%, transparent);
-  background: color-mix(in srgb, var(--eh-light-card-high) 85%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border-radius: 10px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+  background: var(--eh-light-card);
 }
 
 html.dark .eh-logo-stage-footer {
-  border-color: color-mix(in srgb, var(--eh-dark-border) 85%, transparent);
-  background: color-mix(in srgb, var(--eh-dark-card) 82%, transparent);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card);
 }
 
 .eh-logo-stage-badge {
@@ -561,9 +570,15 @@ html.dark .eh-focus-dot-btn {
 }
 
 .eh-focus-dot-btn.is-active-accent {
-  background: var(--eh-accent);
-  border-color: var(--eh-accent);
-  color: var(--eh-on-accent);
+  background: #09090B;
+  border-color: #09090B;
+  color: #FAFAFA;
+}
+
+html.dark .eh-focus-dot-btn.is-active-accent {
+  background: #FAFAFA;
+  border-color: #FAFAFA;
+  color: #09090B;
 }
 
 .eh-focus-dot-btn.is-active-external {

@@ -22,7 +22,10 @@ let activeTween = null;
 export function animatePageView(sectionEl, overrides = {}) {
   if (!sectionEl) return;
 
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (
+    document.documentElement.classList.contains('eh-reduced-motion') ||
+    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ) {
     return;
   }
 
