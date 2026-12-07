@@ -1,9 +1,10 @@
-import {copyFileSync} from 'node:fs';
+import {copyFileSync, cpSync, existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {defineConfig} from 'vite';
 import { cloudflare } from "@cloudflare/vite-plugin";
 
 export default defineConfig({
+  publicDir: 'public',
   plugins: [
     cloudflare(),
     {
@@ -14,6 +15,10 @@ export default defineConfig({
           throw new Error('Vite output directory is required to copy content.js');
         }
         copyFileSync(resolve(import.meta.dirname, 'content.js'), resolve(options.dir, 'content.js'));
+        const rootAssetsDir = resolve(import.meta.dirname, 'assets');
+        if (existsSync(rootAssetsDir)) {
+          cpSync(rootAssetsDir, resolve(options.dir, 'assets'), { recursive: true });
+        }
       },
     },
   ],
