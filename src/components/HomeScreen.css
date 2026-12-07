@@ -42,7 +42,7 @@
   padding: 24px 20px;
   overflow: hidden;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: border-color 0.18s ease;
 }
 
 html.dark .eh-hero-stage {
@@ -53,7 +53,7 @@ html.dark .eh-hero-stage {
 
 @media (min-width: 768px) {
   .eh-hero-stage {
-    padding: 40px 44px;
+    padding: 34px 38px;
   }
 }
 
@@ -123,6 +123,10 @@ html.dark .eh-hero-title {
 }
 
 .eh-hero-title-accent {
+  color: var(--eh-accent-deep, #D94800);
+}
+
+html.dark .eh-hero-title-accent {
   color: var(--eh-accent);
 }
 
@@ -316,39 +320,18 @@ html.dark .eh-logo-stage-year {
 .eh-section-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.eh-section-heading-wrap {
-  position: relative;
-}
-
-.eh-ghost-watermark {
-  display: block;
-  font-family: 'Play', sans-serif;
-  font-size: clamp(1.9rem, 3.8vw, 3rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(15, 18, 25, 0.08);
-  user-select: none;
-  pointer-events: none;
-}
-
-html.dark .eh-ghost-watermark {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
+  padding: 0 2px;
 }
 
 .eh-section-heading {
-  position: relative;
-  z-index: 1;
-  margin: -14px 0 0;
+  margin: 0;
   font-family: 'Heebo', sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--eh-light-text);
 }
 
@@ -357,39 +340,50 @@ html.dark .eh-section-heading {
 }
 
 .eh-section-heading-accent {
+  color: var(--eh-accent-deep, #D94800);
+  font-weight: 800;
+}
+
+html.dark .eh-section-heading-accent {
   color: var(--eh-accent);
 }
 
-.eh-modules-status {
-  font-family: 'Play', sans-serif;
+.eh-section-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+  background: var(--eh-light-card);
+  font-family: 'Play', 'Heebo', sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
   color: var(--eh-light-text-muted);
 }
 
-html.dark .eh-modules-status {
+html.dark .eh-section-meta {
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card);
   color: var(--eh-dark-text-muted);
 }
 
-/* 2. Weekly Focus Carousel Card — Nested Matte Charcoal-Slate */
+/* 2. Weekly Focus Carousel Card — Nested Charcoal-Slate Inner Card */
 .eh-focus-card {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 22px 24px;
+  padding: 20px 22px;
   cursor: pointer;
-  background: var(--eh-light-card);
-  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  background: var(--eh-light-card-high);
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
   transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 html.dark .eh-focus-card {
-  background: var(--eh-dark-card);
+  background: var(--eh-dark-card-high);
   border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .eh-focus-card.is-external {
@@ -519,14 +513,16 @@ html.dark .eh-focus-footer {
 
 .eh-focus-progress-track {
   flex: 1 1 auto;
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--eh-light-border) 60%, transparent);
+  background: rgba(9, 9, 11, 0.08);
   overflow: hidden;
+  display: flex;
+  justify-content: flex-start;
 }
 
 html.dark .eh-focus-progress-track {
-  background: color-mix(in srgb, var(--eh-dark-bg) 80%, transparent);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .eh-focus-progress-fill {
@@ -536,7 +532,11 @@ html.dark .eh-focus-progress-track {
 }
 
 .eh-focus-progress-fill.is-accent {
-  background: var(--eh-accent);
+  background: #09090B;
+}
+
+html.dark .eh-focus-progress-fill.is-accent {
+  background: #FAFAFA;
 }
 
 .eh-focus-progress-fill.is-external {
@@ -544,16 +544,25 @@ html.dark .eh-focus-progress-track {
 }
 
 .eh-focus-controls {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+  background: var(--eh-light-bg);
+}
+
+html.dark .eh-focus-controls {
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-bg);
 }
 
 .eh-focus-dot-btn {
   padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--eh-light-border);
-  background: var(--eh-light-card);
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--eh-light-text-muted);
   font-family: 'Play', sans-serif;
   font-size: 12px;
@@ -564,8 +573,6 @@ html.dark .eh-focus-progress-track {
 }
 
 html.dark .eh-focus-dot-btn {
-  border-color: var(--eh-dark-border);
-  background: var(--eh-dark-card-high);
   color: var(--eh-dark-text-muted);
 }
 
@@ -587,13 +594,13 @@ html.dark .eh-focus-dot-btn.is-active-accent {
   color: #ffffff;
 }
 
-/* 3. Modules Panel & Telemetry Strip — Obsidian Shell + Charcoal-Slate Inner Cards */
+/* 3. Modules Panel & Telemetry Strip — Symmetrical 3x2 Obsidian Shell + Charcoal-Slate Inner Cards */
 .eh-modules-panel {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 20px;
-  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
   background: var(--eh-light-card);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
@@ -606,7 +613,7 @@ html.dark .eh-modules-panel {
 
 @media (min-width: 768px) {
   .eh-modules-panel {
-    padding: 24px;
+    padding: 16px;
   }
 }
 
@@ -622,10 +629,59 @@ html.dark .eh-modules-panel {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .eh-home-nav-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.eh-settings-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+  background: var(--eh-light-card-high);
+  color: var(--eh-light-text);
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+html.dark .eh-settings-strip {
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card-high);
+  color: var(--eh-dark-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.eh-settings-strip:hover {
+  border-color: var(--eh-hairline-light-hover, rgba(9, 9, 11, 0.18));
+}
+
+html.dark .eh-settings-strip:hover {
+  border-color: var(--eh-hairline-dark-hover, rgba(255, 255, 255, 0.16));
+}
+
+.eh-settings-strip:hover .eh-home-card-icon {
+  color: var(--eh-accent-deep);
+  border-color: color-mix(in srgb, var(--eh-accent) 40%, transparent);
+}
+
+html.dark .eh-settings-strip:hover .eh-home-card-icon {
+  color: var(--eh-accent);
+}
+
+.eh-settings-strip:hover .eh-home-card-arrow {
+  color: var(--eh-accent);
+  transform: translateX(-3px);
+}
+
+.eh-settings-strip-start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .eh-home-card {
@@ -640,7 +696,7 @@ html.dark .eh-modules-panel {
   color: var(--eh-light-text);
   text-align: right;
   cursor: pointer;
-  transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 html.dark .eh-home-card {
@@ -743,13 +799,21 @@ html.dark .eh-home-card-sub {
   color: var(--eh-dark-text-muted);
 }
 
-/* Telemetry Counter Strip */
+/* Telemetry Counter Strip — Nested Matte Metric Bar */
 .eh-telemetry-strip {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+  background: var(--eh-light-card-high);
+  overflow: hidden;
   text-align: center;
-  padding-top: 4px;
+}
+
+html.dark .eh-telemetry-strip {
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card-high);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 640px) {
@@ -762,14 +826,38 @@ html.dark .eh-home-card-sub {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+}
+
+html.dark .eh-telemetry-cell {
+  border-bottom-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+}
+
+.eh-telemetry-cell:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  .eh-telemetry-cell {
+    border-bottom: 0;
+    border-left: 1px solid var(--eh-hairline-light, rgba(9, 9, 11, 0.09));
+  }
+  html.dark .eh-telemetry-cell {
+    border-left-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  }
+  .eh-telemetry-cell:last-child {
+    border-left: 0;
+  }
 }
 
 .eh-telemetry-value {
   font-family: 'Play', sans-serif;
-  font-size: clamp(1.85rem, 3vw, 2.4rem);
+  font-size: clamp(1.6rem, 2.5vw, 2.1rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--eh-light-text);
 }
@@ -778,13 +866,9 @@ html.dark .eh-telemetry-value {
   color: var(--eh-dark-text);
 }
 
-.eh-telemetry-value.is-accent {
-  color: var(--eh-accent);
-}
-
 .eh-telemetry-label {
   font-family: 'Heebo', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--eh-light-text-muted);
 }

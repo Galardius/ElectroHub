@@ -4,12 +4,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const DEFAULT_CONFIG = {
-  distance: 44,
+  distance: 22,
   direction: 'vertical',
-  duration: 0.55,
+  duration: 0.36,
   ease: 'power3.out',
   blur: 0,
-  stagger: 0.06,
+  stagger: 0.035,
   threshold: 0.1,
 };
 

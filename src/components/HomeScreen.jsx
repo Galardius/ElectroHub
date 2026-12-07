@@ -72,8 +72,13 @@ export default function HomeScreen() {
           itemsByPath: {},
         };
 
-  const navCards = useMemo(
-    () => (content.navTree || []).filter((node) => node.id !== 'home'),
+  const operationalCards = useMemo(
+    () => (content.navTree || []).filter((node) => node.id !== 'home' && node.id !== 'settings'),
+    [content.navTree]
+  );
+
+  const settingsNode = useMemo(
+    () => (content.navTree || []).find((node) => node.id === 'settings') || null,
     [content.navTree]
   );
 
@@ -214,112 +219,103 @@ export default function HomeScreen() {
       {activeSlide && (
         <section className="eh-home-section" aria-label="פוקוס טיפולים שבועי">
           <div className="eh-section-header">
-            <div className="eh-section-heading-wrap">
-              {landing.focusWatermark && (
-                <span aria-hidden="true" className="eh-ghost-watermark" dir="ltr">
-                  {landing.focusWatermark}
-                </span>
-              )}
-              <h2 className="eh-section-heading">
-                {landing.focusTitle}{' '}
-                <span className="eh-section-heading-accent">{landing.focusHighlight}</span>
-              </h2>
-            </div>
+            <h2 className="eh-section-heading">
+              {landing.focusTitle}{' '}
+              <span className="eh-section-heading-accent">{landing.focusHighlight}</span>
+            </h2>
+            <span className="eh-section-meta" dir="ltr">
+              {String(focusIdx + 1).padStart(2, '0')} / {String(focusSlides.length).padStart(2, '0')}
+            </span>
           </div>
 
-          <div
-            role="button"
-            tabIndex={0}
-            className={`eh-focus-card eh-chamfer-panel ${isExternalSlide ? 'is-external' : 'is-accent'}`}
-            onClick={() => handleBranchNavigate(activeSlide.targetPath || 'schedule')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleBranchNavigate(activeSlide.targetPath || 'schedule');
-              }
-            }}
-          >
-            <div className="eh-focus-top">
-              <span className={`eh-focus-badge ${isExternalSlide ? 'is-external' : 'is-accent'}`}>
-                <span className="eh-focus-badge-dot" aria-hidden="true" />
-                <span>{activeSlide.label}</span>
-              </span>
-              <span className="eh-focus-link">
-                <span>{landing.focusActionLabel}</span>
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  arrow_back
+          <div className="eh-shell">
+            <div
+              role="button"
+              tabIndex={0}
+              className={`eh-focus-card eh-chamfer-card ${isExternalSlide ? 'is-external' : 'is-accent'}`}
+              onClick={() => handleBranchNavigate(activeSlide.targetPath || 'schedule')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleBranchNavigate(activeSlide.targetPath || 'schedule');
+                }
+              }}
+            >
+              <div className="eh-focus-top">
+                <span className={`eh-focus-badge ${isExternalSlide ? 'is-external' : 'is-accent'}`}>
+                  <span className="eh-focus-badge-dot" aria-hidden="true" />
+                  <span>{activeSlide.label}</span>
                 </span>
-              </span>
-            </div>
-
-            <div className="eh-focus-body">
-              <h3 className="eh-focus-title">{activeSlide.title}</h3>
-              <p className="eh-focus-desc">{activeSlide.desc}</p>
-            </div>
-
-            <div className="eh-focus-footer">
-              <div className="eh-focus-progress-track">
-                <div
-                  className={`eh-focus-progress-fill ${isExternalSlide ? 'is-external' : 'is-accent'}`}
-                  style={{
-                    width: `${((focusIdx + 1) / Math.max(focusSlides.length, 1)) * 100}%`,
-                  }}
-                />
+                <span className="eh-focus-link">
+                  <span>{landing.focusActionLabel}</span>
+                  <span className="material-symbols-outlined" aria-hidden="true">
+                    arrow_back
+                  </span>
+                </span>
               </div>
 
-              <div
-                className="eh-focus-controls"
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-              >
-                {focusSlides.map((slide, idx) => {
-                  const active = idx === focusIdx;
-                  const slideExternal = slide.tone === 'external';
-                  return (
-                    <button
-                      key={slide.title}
-                      type="button"
-                      dir="ltr"
-                      aria-label={`שקף ${idx + 1}: ${slide.title}`}
-                      aria-pressed={active}
-                      className={`eh-focus-dot-btn ${
-                        active ? (slideExternal ? 'is-active-external' : 'is-active-accent') : ''
-                      }`}
-                      onClick={() => setFocusIdx(idx)}
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </button>
-                  );
-                })}
+              <div className="eh-focus-body">
+                <h3 className="eh-focus-title">{activeSlide.title}</h3>
+                <p className="eh-focus-desc">{activeSlide.desc}</p>
+              </div>
+
+              <div className="eh-focus-footer">
+                <div className="eh-focus-progress-track">
+                  <div
+                    className={`eh-focus-progress-fill ${isExternalSlide ? 'is-external' : 'is-accent'}`}
+                    style={{
+                      width: `${((focusIdx + 1) / Math.max(focusSlides.length, 1)) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                <div
+                  className="eh-focus-controls"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
+                  {focusSlides.map((slide, idx) => {
+                    const active = idx === focusIdx;
+                    const slideExternal = slide.tone === 'external';
+                    return (
+                      <button
+                        key={slide.title}
+                        type="button"
+                        dir="ltr"
+                        aria-label={`שקף ${idx + 1}: ${slide.title}`}
+                        aria-pressed={active}
+                        className={`eh-focus-dot-btn ${
+                          active ? (slideExternal ? 'is-active-external' : 'is-active-accent') : ''
+                        }`}
+                        onClick={() => setFocusIdx(idx)}
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* 3. System Modules & Real Telemetry Counters */}
+      {/* 3. System Modules (Symmetrical 3x2 Grid + Utility Settings Row) & Telemetry */}
       <section className="eh-home-section" aria-label="מודולי המערכת">
         <div className="eh-section-header">
-          <div className="eh-section-heading-wrap">
-            {landing.modulesWatermark && (
-              <span aria-hidden="true" className="eh-ghost-watermark" dir="ltr">
-                {landing.modulesWatermark}
-              </span>
-            )}
-            <h2 className="eh-section-heading">
-              {landing.modulesTitle}{' '}
-              <span className="eh-section-heading-accent">{landing.modulesHighlight}</span>
-            </h2>
-          </div>
+          <h2 className="eh-section-heading">
+            {landing.modulesTitle}{' '}
+            <span className="eh-section-heading-accent">{landing.modulesHighlight}</span>
+          </h2>
 
-          <span className="eh-modules-status" dir="ltr">
-            {navCards.length} {landing.modulesBadgeSuffix || 'MODULES // ACTIVE'}
+          <span className="eh-section-meta">
+            {operationalCards.length} מודולים פעילים
           </span>
         </div>
 
         <div className="eh-modules-panel eh-chamfer-panel">
           <div className="eh-home-nav-grid" role="navigation" aria-label="ניווט מהיר">
-            {navCards.map((node) => (
+            {operationalCards.map((node) => (
               <button
                 key={node.id}
                 type="button"
@@ -355,25 +351,40 @@ export default function HomeScreen() {
             ))}
           </div>
 
-          {telemetry.length > 0 && (
-            <>
-              <div className="eh-divider" aria-hidden="true" />
-              <div className="eh-telemetry-strip" aria-label="נתוני מערכת אמיתיים">
-                {telemetry.map((item) => (
-                  <div key={item.label} className="eh-telemetry-cell">
-                    <span
-                      dir="ltr"
-                      className={`eh-telemetry-value ${
-                        item.tone === 'accent' ? 'is-accent' : ''
-                      }`}
-                    >
-                      {item.value}
-                    </span>
-                    <span className="eh-telemetry-label">{item.label}</span>
-                  </div>
-                ))}
+          {settingsNode && (
+            <button
+              type="button"
+              className="eh-settings-strip eh-chamfer-card"
+              onClick={() => handleBranchNavigate(settingsNode.id)}
+            >
+              <div className="eh-settings-strip-start">
+                <span className="material-symbols-outlined eh-home-card-icon" aria-hidden="true">
+                  {settingsNode.icon || 'settings'}
+                </span>
+                <div className="eh-home-card-text">
+                  <span className="eh-home-card-label">{settingsNode.label}</span>
+                  {settingsNode.subtitle && (
+                    <span className="eh-home-card-sub">{settingsNode.subtitle}</span>
+                  )}
+                </div>
               </div>
-            </>
+              <span className="material-symbols-outlined eh-home-card-arrow" aria-hidden="true">
+                arrow_back
+              </span>
+            </button>
+          )}
+
+          {telemetry.length > 0 && (
+            <div className="eh-telemetry-strip" aria-label="נתוני מערכת אמיתיים">
+              {telemetry.map((item) => (
+                <div key={item.label} className="eh-telemetry-cell">
+                  <span dir="ltr" className="eh-telemetry-value">
+                    {item.value}
+                  </span>
+                  <span className="eh-telemetry-label">{item.label}</span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </section>
