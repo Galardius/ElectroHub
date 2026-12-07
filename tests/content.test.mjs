@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+
+function loadContent() {
+  const contentPath = path.join(ROOT_DIR, 'content.js');
+  const source = fs.readFileSync(contentPath, 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(source, sandbox, { filename: 'content.js' });
+  return sandbox.window.ELECTROHUB_CONTENT;
+}
+
+function collectNavPaths(nodes, prefix = '', depth = 0, out = new Set()) {
+  const seenIds = new Set();
+  for (const node of nodes) {
+    assert.equal(typeof node.id, 'string', `navTree node missing string id at "${prefix}"`);
+    assert.ok(node.id.trim().length > 0, `navTree node has empty id at "${prefix}"`);
+    assert.equal(typeof node.label, 'string', `navTree node "${node.id}" missing string label`);
+    assert.ok(node.label.trim().length > 0, `navTree node "${node.id}" has empty label`);
+    assert.ok(!seenIds.has(node.id), `Duplicate sibling navTree id "${node.id}" under "${prefix || 'root'}"`);
+    seenIds.add(node.id);
+
+    const fullPath = prefix ? `${prefix}/${node.id}` : node.id;
+    const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+
+    if (node.id !== 'home' && node.id !== 'settings') {
+      if (depth >= 1 || !hasChildren) {
+        out.add(fullPath);
+      }
+      if (hasChildren) {
+        collectNavPaths(node.children, fullPath, depth + 1, out);
+      }
+    }
+  }
+  return out;
+}
+
+test('content.js parses cleanly and defines required top-level structure', () => {
+  const content = loadContent();
+  assert.ok(content && typeof content === 'object', 'window.ELECTROHUB_CONTENT must be defined');
+
+  assert.equal(typeof content.siteTitle, 'string');
+  assert.ok(content.siteTitle.trim().length > 0, 'siteTitle must be non-empty');
+
+  assert.ok(content.header && typeof content.header === 'object', 'header must be an object');
+  for (const field of ['brandPrefix', 'brandAccent', 'department', 'unit', 'hospital']) {
+    assert.equal(typeof content.header[field], 'string', `header.${field} must be a string`);
+    assert.ok(content.header[field].trim().length > 0, `header.${field} must be non-empty`);
+  }
+
+  assert.ok(content.search && typeof content.search === 'object', 'search must be an object');
+  for (const field of ['placeholder', 'noResults']) {
+    assert.equal(typeof content.search[field], 'string', `search.${field} must be a string`);
+    assert.ok(content.search[field].trim().length > 0, `search.${field} must be non-empty`);
+  }
+
+  assert.ok(content.landing && typeof content.landing === 'object', 'landing must be an object');
+  for (const field of ['eyebrow', 'title']) {
+    assert.equal(typeof content.landing[field], 'string', `landing.${field} must be a string`);
+    assert.ok(content.landing[field].trim().length > 0, `landing.${field} must be non-empty`);
+  }
+
+  assert.ok(Array.isArray(content.navTree) && content.navTree.length > 0, 'navTree must be a non-empty array');
+  assert.ok(content.itemsByPath && typeof content.itemsByPath === 'object', 'itemsByPath must be an object');
+});
+
+test('navTree paths and itemsByPath stay strictly synchronized', () => {
+  const content = loadContent();
+  const expectedPaths = collectNavPaths(content.navTree);
+  const actualKeys = new Set(Object.keys(content.itemsByPath));
+
+  for (const navPath of expectedPaths) {
+    assert.ok(actualKeys.has(navPath), `Missing itemsByPath entry for navTree path "${navPath}"`);
+    const entries = content.itemsByPath[navPath];
+    assert.ok(Array.isArray(entries), `itemsByPath["${navPath}"] must be an array`);
+
+    for (let i = 0; i < entries.length; i++) {
+      const item = entries[i];
+      assert.ok(item && typeof item === 'object', `itemsByPath["${navPath}"][${i}] must be an object`);
+      assert.equal(typeof item.title, 'string', `itemsByPath["${navPath}"][${i}].title must be a string`);
+      assert.ok(item.title.trim().length > 0, `itemsByPath["${navPath}"][${i}].title must be non-empty`);
+    }
+  }
+
+  for (const key of actualKeys) {
+    assert.ok(expectedPaths.has(key), `Orphan itemsByPath key "${key}" does not exist in navTree`);
+  }
+});
+
+test('index.html and public PWA assets exist and are valid', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assert.ok(html.includes('lang="he"'), 'index.html must declare lang="he"');
+  assert.ok(html.includes('dir="rtl"'), 'index.html must declare dir="rtl"');
+  assert.ok(html.includes('content.js'), 'index.html must load content.js');
+  assert.ok(html.includes('/favicon.svg'), 'index.html must link /favicon.svg');
+  assert.ok(html.includes('/manifest.webmanifest'), 'index.html must link /manifest.webmanifest');
+
+  const faviconPath = path.join(ROOT_DIR, 'public', 'favicon.svg');
+  assert.ok(fs.existsSync(faviconPath), 'public/favicon.svg must exist');
+  assert.ok(fs.readFileSync(faviconPath, 'utf8').trim().length > 0, 'public/favicon.svg must not be empty');
+
+  const manifestPath = path.join(ROOT_DIR, 'public', 'manifest.webmanifest');
+  assert.ok(fs.existsSync(manifestPath), 'public/manifest.webmanifest must exist');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(typeof manifest.name, 'string');
+  assert.equal(typeof manifest.short_name, 'string');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0, 'manifest must define icons');
+});
+
+test('build output includes content.js and public assets when present', () => {
+  const assetsDir = path.join(ROOT_DIR, '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets');
+  if (!fs.existsSync(assetsDir)) {
+    return;
+  }
+  for (const requiredFile of ['index.html', 'content.js', 'favicon.svg', 'manifest.webmanifest']) {
+    assert.ok(
+      fs.existsSync(path.join(assetsDir, requiredFile)),
+      `Build output missing required file "${requiredFile}" in ${assetsDir}`
+    );
+  }
+});
