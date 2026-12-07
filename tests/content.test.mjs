@@ -103,6 +103,10 @@ test('index.html and public PWA assets exist and are valid', () => {
   assert.ok(fs.existsSync(faviconPath), 'public/favicon.svg must exist');
   assert.ok(fs.readFileSync(faviconPath, 'utf8').trim().length > 0, 'public/favicon.svg must not be empty');
 
+  const logoPath = path.join(ROOT_DIR, 'public', 'electrohub-logo.svg');
+  assert.ok(fs.existsSync(logoPath), 'public/electrohub-logo.svg must exist');
+  assert.ok(fs.readFileSync(logoPath, 'utf8').includes('<svg'), 'public/electrohub-logo.svg must be valid SVG');
+
   const manifestPath = path.join(ROOT_DIR, 'public', 'manifest.webmanifest');
   assert.ok(fs.existsSync(manifestPath), 'public/manifest.webmanifest must exist');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -116,7 +120,7 @@ test('build output includes content.js and public assets when present', () => {
   if (!fs.existsSync(assetsDir)) {
     return;
   }
-  for (const requiredFile of ['index.html', 'content.js', 'favicon.svg', 'manifest.webmanifest']) {
+  for (const requiredFile of ['index.html', 'content.js', 'favicon.svg', 'electrohub-logo.svg', 'manifest.webmanifest']) {
     assert.ok(
       fs.existsSync(path.join(assetsDir, requiredFile)),
       `Build output missing required file "${requiredFile}" in ${assetsDir}`

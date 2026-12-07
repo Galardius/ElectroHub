@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <!-- Solid 8-Tooth Industrial Gear Ring (evenodd inner cutout) -->
+  <path
+    fill="#FFFFFF"
+    fill-rule="evenodd"
+    d="M114 32 H142 L147 51 A78 78 0 0 1 166 59 L183 47 L203 67 L191 84 A78 78 0 0 1 199 103 L218 108 V136 L199 141 A78 78 0 0 1 191 160 L203 177 L183 197 L166 185 A78 78 0 0 1 147 193 L142 212 H114 L109 193 A78 78 0 0 1 90 185 L73 197 L53 177 L65 160 A78 78 0 0 1 57 141 L38 136 V108 L57 103 A78 78 0 0 1 65 84 L53 67 L73 47 L90 59 A78 78 0 0 1 109 51 Z M128 68 A54 54 0 1 0 128 176 A54 54 0 1 0 128 68 Z"
+    transform="translate(0, 6)"
+  />
+  <!-- Solid Central High-Voltage Lightning Bolt -->
+  <path
+    fill="#FFFFFF"
+    d="M136 86 L104 132 H127 L118 172 L152 124 H129 Z"
+  />
+</svg>

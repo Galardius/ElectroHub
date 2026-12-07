@@ -435,13 +435,9 @@ globalThis.tailwind.config = {
       <!-- 3. MAIN WORKSPACE -->
       <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4">
 
-        <!-- HOME VIEW -->
-        <section id="view-home" class="hidden flex-col justify-between gap-6 flex-1 rounded-lg bg-light-surface-container/60 dark:bg-dark-surface-container/60 border border-light-outline-variant dark:border-dark-outline-variant p-6 sm:p-10 relative overflow-hidden">
-          <div class="flex flex-col gap-3 max-w-2xl mt-4">
-            <span id="landing-eyebrow" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tracking-wide"></span>
-            <h1 id="landing-title" class="font-title text-3xl sm:text-5xl font-black text-light-on-surface dark:text-dark-on-surface leading-tight"></h1>
-          </div>
-          <div id="landing-quick-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-6 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60"></div>
+        <!-- HOME VIEW (React + OGL ElectricLogo Island) -->
+        <section id="view-home" class="hidden flex-col flex-1">
+          <div id="home-react-root" class="w-full flex-1 flex flex-col"></div>
         </section>
 
         <!-- DYNAMIC BRANCH / PAGE VIEW (Handles all branches & sub-branches cleanly) -->
@@ -586,18 +582,22 @@ globalThis.tailwind.config = {
       document.getElementById('hdr-unit').textContent = CONTENT.header.unit;
       document.getElementById('hdr-hospital').textContent = CONTENT.header.hospital;
       document.getElementById('global-search-input').placeholder = CONTENT.search.placeholder;
-      document.getElementById('landing-eyebrow').textContent = CONTENT.landing.eyebrow;
-      document.getElementById('landing-title').textContent = CONTENT.landing.title;
+      const landingEyebrow = document.getElementById('landing-eyebrow');
+      if (landingEyebrow) landingEyebrow.textContent = CONTENT.landing.eyebrow;
+      const landingTitle = document.getElementById('landing-title');
+      if (landingTitle) landingTitle.textContent = CONTENT.landing.title;
 
       const quickGrid = document.getElementById('landing-quick-grid');
-      quickGrid.innerHTML = (CONTENT.navTree || [])
-        .filter(n => n.id !== 'home')
-        .map(n => `
-          <button type="button" onclick="navigateTo('${n.id}')" class="soft-card rounded-lg bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-4 flex items-center gap-3 text-right">
-            ${n.icon ? `<span class="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">${n.icon}</span>` : ''}
-            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${n.label}</span>
-          </button>
-        `).join('');
+      if (quickGrid) {
+        quickGrid.innerHTML = (CONTENT.navTree || [])
+          .filter(n => n.id !== 'home')
+          .map(n => `
+            <button type="button" onclick="navigateTo('${n.id}')" class="soft-card rounded-lg bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-4 flex items-center gap-3 text-right">
+              ${n.icon ? `<span class="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">${n.icon}</span>` : ''}
+              <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${n.label}</span>
+            </button>
+          `).join('');
+      }
     }
 
     function renderTreeNodes(nodes, parentPath = '', depth = 0) {
@@ -1156,5 +1156,6 @@ globalThis.tailwind.config = {
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
   </script>
+  <script type="module" src="/src/home-entry.jsx"></script>
 </body>
 </html>
