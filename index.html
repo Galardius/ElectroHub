@@ -1,35 +1,1155 @@
-<!doctype html>
-<html lang="he" dir="rtl" data-theme="light">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#ff5a00" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="ElectroHub" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>ElectroHub v2.5.1 | אלקטרו-מכניקה — בית החולים ברזילי</title>
-    <meta
-      name="description"
-      content="מערכת לניהול ותפעול תחום אלקטרו-מכניקה במחלקה לשירותים טכניים, בית החולים ברזילי (אשקלון)."
-    />
-    <meta property="og:title" content="ElectroHub v2.5.1 | אלקטרו-מכניקה — בית החולים ברזילי" />
-    <meta
-      property="og:description"
-      content="מערכת לניהול ותפעול תחום אלקטרו-מכניקה במחלקה לשירותים טכניים, בית החולים ברזילי (אשקלון)."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;700&family=Heebo:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Play:wght@400;700&family=Rubik:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectroHub</title>
+
+  <!-- קובץ התוכן והתצורה המרכזי -->
+  <script src="content.js"></script>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'racing': 'var(--eh-accent)',
+        'on-racing': 'var(--eh-on-accent)',
+        'racing-bright': 'var(--eh-accent-bright)',
+        'racing-deep': 'var(--eh-accent-deep)',
+        'light-surface': 'var(--eh-light-bg)',
+        'light-surface-container': 'var(--eh-light-card)',
+        'light-surface-container-high': 'var(--eh-light-card-high)',
+        'light-on-surface': 'var(--eh-light-text)',
+        'light-on-surface-variant': 'var(--eh-light-text-muted)',
+        'light-outline-variant': 'var(--eh-light-border)',
+        'dark-surface': 'var(--eh-dark-bg)',
+        'dark-surface-container': 'var(--eh-dark-card)',
+        'dark-surface-container-high': 'var(--eh-dark-card-high)',
+        'dark-on-surface': 'var(--eh-dark-text)',
+        'dark-on-surface-variant': 'var(--eh-dark-text-muted)',
+        'dark-outline-variant': 'var(--eh-dark-border)',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      fontFamily: {
+        'title': ['"Heebo"', 'sans-serif'],
+        'body': ['"Heebo"', 'sans-serif'],
+        'label': ['"Heebo"', 'sans-serif'],
+        'tech': ['"Play"', 'sans-serif'],
+      },
+      fontSize: {
+        'page-title': ['28px', { lineHeight: '34px', fontWeight: '900' }],
+        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '700' }],
+        'tech-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'pill-glide': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pill-glide': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+</script>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('electrohub_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      try {
+        const savedTokens = JSON.parse(localStorage.getItem('electrohub_color_tokens') || '{}');
+        Object.entries(savedTokens).forEach(([k, v]) => {
+          if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
+            document.documentElement.style.setProperty(k, v);
+          }
+        });
+      } catch {}
+    })();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Play:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    :root {
+      /* Global Color Tokens */
+      --eh-accent: #FF5500;
+      --eh-on-accent: #181C23;
+      --eh-accent-bright: #FF7733;
+      --eh-accent-deep: #CC4400;
+
+      --eh-dark-bg: #0B0D10;
+      --eh-dark-card: #14181F;
+      --eh-dark-card-high: #191E27;
+      --eh-dark-text: #F3F5F8;
+      --eh-dark-text-muted: #9CA6B4;
+      --eh-dark-border: #2D333D;
+
+      --eh-light-bg: #D4D6D8;
+      --eh-light-card: #E3E5E7;
+      --eh-light-card-high: #ECEEEF;
+      --eh-light-text: #111418;
+      --eh-light-text-muted: #3E454E;
+      --eh-light-border: #B4B9BF;
+
+      /* Global Unified Divider Tokens (Single Source of Truth) */
+      --eh-divider-height: 1px;
+      --eh-divider-opacity: 0.7;
+      --eh-divider-beam-width: 28%;
+      --eh-divider-beam-speed: 4.2s;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      font-size: 22px;
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 85, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 85, 0, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    html:not(.dark) .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(17, 20, 24, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 20, 24, 0.05) 1px, transparent 1px);
+    }
+
+    /* Unified Global Divider — Any edit here updates EVERY divider across the entire site */
+    .eh-divider {
+      position: relative;
+      height: var(--eh-divider-height);
+      width: 100%;
+      background: var(--eh-light-border);
+      opacity: var(--eh-divider-opacity);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    html.dark .eh-divider {
+      background: var(--eh-dark-border);
+    }
+    .eh-divider--animated::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -30%;
+      width: var(--eh-divider-beam-width);
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--eh-accent), transparent);
+      animation: ehBeamGlide var(--eh-divider-beam-speed) linear infinite;
+    }
+    @keyframes ehBeamGlide {
+      0% { right: -30%; }
+      100% { right: 110%; }
+    }
+
+    /* Tactile Soft-3D Header Theme Square (32x32) */
+    .theme-square-btn {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--eh-light-border);
+      background: linear-gradient(145deg, #f6f7f9 0%, #dce0e5 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 180ms ease, border-color 180ms ease, background 220ms ease;
+    }
+    html.dark .theme-square-btn {
+      border-color: var(--eh-dark-border);
+      background: linear-gradient(145deg, #1d232e 0%, #11151c 100%);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .theme-square-btn:hover { border-color: var(--eh-accent); }
+    .theme-square-btn:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+    .theme-square-btn svg {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      transition: opacity 200ms ease, transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .theme-square-btn .icon-sun { opacity: 1; transform: scale(1) rotate(0deg); }
+    html.dark .theme-square-btn .icon-sun { opacity: 0; transform: scale(0.5) rotate(-60deg); }
+    .theme-square-btn .icon-moon { opacity: 0; transform: scale(0.5) rotate(60deg); }
+    html.dark .theme-square-btn .icon-moon { opacity: 1; transform: scale(1) rotate(0deg); }
+
+    /* Tactile Inset Search Box */
+    .tactile-search {
+      border-radius: 12px;
+      border: 1px solid var(--eh-light-border);
+      background: linear-gradient(180deg, #d7dade 0%, #e7eaed 100%);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    html.dark .tactile-search {
+      border-color: var(--eh-dark-border);
+      background: linear-gradient(180deg, #0d1015 0%, #131720 100%);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .tactile-search:focus-within { border-color: var(--eh-accent); }
+
+    /* Tree Navigation Branch Lines (RTL) */
+    .tree-branch {
+      margin-right: 14px;
+      padding-right: 10px;
+      border-right: 1px solid var(--eh-light-border);
+    }
+    html.dark .tree-branch {
+      border-right-color: var(--eh-dark-border);
+    }
+
+    .side-nav-btn.is-active {
+      border-color: var(--eh-accent);
+      background: linear-gradient(145deg, #f3f4f6 0%, #e1e4e8 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    html.dark .side-nav-btn.is-active {
+      background: linear-gradient(145deg, #1d232e 0%, #151922 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Soft-3D Surface Card */
+    .soft-card {
+      transition: transform 200ms ease, box-shadow 200ms ease, border-color 180ms ease;
+    }
+    .soft-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+    }
+    html.dark .soft-card:hover {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* React Bits Style Interactive 2D Color Picker */
+    .rb-sv-pad {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      border-radius: 12px;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+      border: 1px solid var(--eh-light-border);
+    }
+    html.dark .rb-sv-pad {
+      border-color: var(--eh-dark-border);
+    }
+    .rb-sv-white {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
+    }
+    .rb-sv-black {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #000000, rgba(0, 0, 0, 0));
+    }
+    .rb-handle {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .rb-hue-bar {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      border-radius: 9999px;
+      background: linear-gradient(to right,
+        #ff0000 0%,
+        #ffff00 17%,
+        #00ff00 33%,
+        #00ffff 50%,
+        #0000ff 67%,
+        #ff00ff 83%,
+        #ff0000 100%);
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .rb-hue-handle {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.4);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111418 !important;
+      }
+      #side-drawer,
+      #drawer-backdrop,
+      #hamburger-btn-mobile,
+      #hamburger-btn-desktop,
+      #breadcrumb-bar,
+      .no-print {
+        display: none !important;
+      }
+      #main-workspace-content {
+        padding: 0 !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="blueprint-grid bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change ease-state-change overflow-x-hidden">
+
+  <!-- Mobile Floating Frameless Hamburger (3 lines only) -->
+  <button id="hamburger-btn-mobile" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print md:hidden fixed top-5 right-4 z-50 inline-flex items-center justify-center w-9 h-9 bg-transparent border-0 text-light-on-surface dark:text-dark-on-surface hover:text-racing focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing transition-colors">
+    <span class="w-5 h-3.5 flex flex-col justify-between" aria-hidden="true">
+      <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+      <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+      <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+    </span>
+  </button>
+
+  <!-- Blur Backdrop Overlay -->
+  <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 z-30 bg-dark-surface/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-state-change ease-state-change" aria-hidden="true"></div>
+
+  <!-- Full-Screen Layout with Small Margins -->
+  <div id="main-workspace-content" class="w-full min-h-screen p-3 sm:p-4 transition-[filter] duration-state-change ease-state-change">
+    <div class="w-full min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2rem)] flex flex-col gap-4">
+
+      <!-- 1. TOP HEADER BAR -->
+      <header class="w-full">
+        <div class="w-full rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pr-9 md:pr-0">
+            <!-- Desktop Frameless Hamburger -->
+            <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print hidden md:inline-flex items-center justify-center w-8 h-8 bg-transparent border-0 text-light-on-surface dark:text-dark-on-surface hover:text-racing focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing transition-colors">
+              <span class="w-5 h-3.5 flex flex-col justify-between" aria-hidden="true">
+                <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+                <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+                <span class="block w-5 h-0.5 rounded-full bg-current"></span>
+              </span>
+            </button>
+
+            <span class="hidden md:inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
+
+            <!-- Brand Logo -->
+            <button type="button" onclick="navigateTo('home')" class="font-tech text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-wide focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded">
+              <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
+            </button>
+
+            <span class="inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
+            <span id="hdr-department" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+
+            <span class="hidden sm:inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
+            <span id="hdr-unit" class="hidden sm:inline font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+
+            <span class="hidden lg:inline-block w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
+            <span id="hdr-hospital" class="hidden lg:inline font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+          </div>
+
+          <!-- Left Side: Hebrew Date & Live Time + 32x32 Tactile Theme Square -->
+          <div class="flex items-center gap-3 font-tech tabular-nums shrink-0 mr-auto md:mr-0">
+            <div class="flex items-center gap-2">
+              <span id="header-date" class="text-tech-sm sm:text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+              <span class="inline-block w-px h-3.5 bg-light-outline-variant dark:bg-dark-outline-variant opacity-70" aria-hidden="true"></span>
+              <span id="header-time" dir="ltr" class="text-tech-sm sm:text-title-sm text-racing font-bold">00:00:00</span>
+            </div>
+
+            <button id="theme-toggle-btn" type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="no-print theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.5" fill="#F59E0B" stroke="#FF5500" stroke-width="1"/>
+                <g stroke="#FF5500" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="2.2" x2="12" y2="4.6"/>
+                  <line x1="12" y1="19.4" x2="12" y2="21.8"/>
+                  <line x1="2.2" y1="12" x2="4.6" y2="12"/>
+                  <line x1="19.4" y1="12" x2="21.8" y2="12"/>
+                  <line x1="5.1" y1="5.1" x2="6.8" y2="6.8"/>
+                  <line x1="17.2" y1="17.2" x2="18.9" y2="18.9"/>
+                  <line x1="18.9" y1="5.1" x2="17.2" y2="6.8"/>
+                  <line x1="6.8" y1="17.2" x2="5.1" y2="18.9"/>
+                </g>
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 3.5A8.5 8.5 0 1 0 20.5 17.6A7 7 0 0 1 14.5 3.5Z" fill="#F3F5F8"/>
+                <path d="M18.2 7.2L19 9.2L21 10L19 10.8L18.2 12.8L17.4 10.8L15.4 10L17.4 9.2L18.2 7.2Z" fill="#FF5500"/>
+                <circle cx="15.2" cy="6.2" r="1.1" fill="#F3F5F8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. BACK ARROW + BREADCRUMBS BAR (Hidden on Home) -->
+      <div id="breadcrumb-bar" class="no-print hidden items-center gap-2 px-1">
+        <button type="button" onclick="navigateBack()" aria-label="חזרה לשלב הקודם" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing transition-colors shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </button>
+        <nav id="breadcrumb-trail" aria-label="מיקום נוכחי" class="flex flex-wrap items-center gap-1.5 text-title-sm"></nav>
+      </div>
+
+      <!-- 3. MAIN WORKSPACE -->
+      <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4">
+
+        <!-- HOME VIEW -->
+        <section id="view-home" class="hidden flex-col justify-between gap-6 flex-1 rounded-lg bg-light-surface-container/60 dark:bg-dark-surface-container/60 border border-light-outline-variant dark:border-dark-outline-variant p-6 sm:p-10 relative overflow-hidden">
+          <div class="flex flex-col gap-3 max-w-2xl mt-4">
+            <span id="landing-eyebrow" class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tracking-wide"></span>
+            <h1 id="landing-title" class="font-title text-3xl sm:text-5xl font-black text-light-on-surface dark:text-dark-on-surface leading-tight"></h1>
+          </div>
+          <div id="landing-quick-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-6 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60"></div>
+        </section>
+
+        <!-- DYNAMIC BRANCH / PAGE VIEW (Handles all branches & sub-branches cleanly) -->
+        <section id="view-branch" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
+          <div class="flex flex-col gap-3">
+            <h1 id="branch-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
+            <!-- Global Unified Divider -->
+            <div class="eh-divider eh-divider--animated"></div>
+          </div>
+
+          <!-- Sub-branches grid (if current node has children) -->
+          <div id="branch-children-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+
+          <!-- Data items grid (from content.js itemsByPath) -->
+          <div id="branch-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- SETTINGS VIEW (Interactive React Bits Style Color Picker) -->
+        <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
+          <div class="flex flex-col gap-3">
+            <h1 id="settings-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
+            <!-- Global Unified Divider -->
+            <div class="eh-divider eh-divider--animated"></div>
+          </div>
+
+          <!-- Interactive Color Studio -->
+          <div class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-5 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <!-- Left/Right Visual 2D Picker + Hue Slider -->
+              <div class="lg:col-span-5 flex flex-col gap-3" dir="ltr">
+                <div id="rb-sv-pad" class="rb-sv-pad" style="background-color: #FF5500;">
+                  <div class="rb-sv-white"></div>
+                  <div class="rb-sv-black"></div>
+                  <div id="rb-sv-handle" class="rb-handle" style="left: 100%; top: 0%;"></div>
+                </div>
+                <div id="rb-hue-bar" class="rb-hue-bar">
+                  <div id="rb-hue-handle" class="rb-hue-handle" style="left: 5.5%; background-color: #FF5500;"></div>
+                </div>
+              </div>
+
+              <!-- Active Token Info & Actions -->
+              <div class="lg:col-span-7 flex flex-col justify-between gap-4 h-full">
+                <div class="flex items-center gap-3">
+                  <span id="hex-active-preview" class="w-11 h-11 rounded border border-black/20 shrink-0 shadow-inner" style="background-color:#FF5500;"></span>
+                  <div class="flex flex-col">
+                    <span id="hex-studio-active-name" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבע הדגשה ראשי</span>
+                    <span id="hex-studio-active-var" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">--eh-accent</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="hex-studio-input" type="text" dir="ltr" maxlength="7" value="#FF5500" aria-label="קוד HEX" class="w-28 h-10 px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-tech text-title-sm text-center text-light-on-surface dark:text-dark-on-surface focus:border-racing focus:ring-0">
+                  <span id="rgb-readout" dir="ltr" class="h-10 px-3 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center">RGB(255, 85, 0)</span>
+                  <button type="button" onclick="copyActiveHex()" class="h-10 px-4 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-label-md hover:border-racing hover:text-racing transition-colors">העתק</button>
+                  <button type="button" onclick="resetColorTokens()" class="h-10 px-4 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-label-md hover:border-racing hover:text-racing transition-colors">איפוס צבעים</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Token Selector Groups -->
+            <div id="hex-tokens-container" class="flex flex-col gap-5"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Out Side Navigation Drawer (Right Edge — Tree Navigation) -->
+  <aside id="side-drawer" aria-label="ניווט צדדי" aria-hidden="true" class="fixed top-3 bottom-3 right-3 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl flex flex-col gap-3 translate-x-[115%] opacity-0 pointer-events-none transition-[transform,opacity] duration-pill-glide ease-pill-glide">
+    <div class="h-10 flex items-center justify-between shrink-0">
+      <span class="font-tech text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-wide">
+        <span dir="ltr"><span id="drawer-brand-prefix">Electro</span><span id="drawer-brand-accent" class="text-racing">Hub</span></span>
+      </span>
+      <button type="button" onclick="toggleDrawer(false)" aria-label="סגור תפריט" class="inline-flex items-center justify-center w-8 h-8 bg-transparent border-0 text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <!-- Global Unified Divider -->
+    <div class="eh-divider"></div>
+
+    <!-- Global Search Bar -->
+    <div class="tactile-search flex items-center gap-2.5 px-3 h-10 shrink-0">
+      <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
+      <input id="global-search-input" type="search" autocomplete="off" oninput="handleGlobalSearch(this.value)" placeholder="חפש..." class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 focus:ring-0 focus:outline-none">
+    </div>
+
+    <!-- Search Results -->
+    <div id="global-search-results" class="hidden flex-col gap-1 overflow-y-auto max-h-60 py-1 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60"></div>
+
+    <!-- Tree Navigation Container -->
+    <nav id="drawer-nav-list" aria-label="תפריט ניווט ראשי" class="flex-1 overflow-y-auto py-1 flex flex-col gap-1"></nav>
+  </aside>
+
+  <script>
+    const CONTENT = window.ELECTROHUB_CONTENT || {
+      siteTitle: 'ElectroHub — אלקטרו-מכניקה | המרכז הרפואי האוניברסיטאי ברזילי',
+      header: {
+        brandPrefix: 'Electro',
+        brandAccent: 'Hub',
+        department: 'אלקטרו-מכניקה',
+        unit: 'המחלקה לשירותים טכניים',
+        hospital: 'המרכז הרפואי האוניברסיטאי, ביה"ח ברזילי',
+      },
+      search: { placeholder: 'חפש...', noResults: 'לא נמצאו תוצאות' },
+      landing: {
+        eyebrow: 'המחלקה לשירותים טכניים · אלקטרו-מכניקה · בית החולים ברזילי',
+        title: 'ניהול ציוד ותחזוקת מערכות',
+      },
+      navTree: [
+        { id: 'home', label: 'בית', icon: 'home' },
+        { id: 'settings', label: 'הגדרות', icon: 'settings' },
+      ],
+      itemsByPath: {},
+    };
+
+    // Build flat lookup map from navTree: path -> { node, path, parentPath, trail }
+    const PATH_MAP = {};
+    function indexTree(nodes, parentPath = '', trail = []) {
+      nodes.forEach(node => {
+        const path = parentPath ? `${parentPath}/${node.id}` : node.id;
+        const nextTrail = [...trail, { path, label: node.label }];
+        PATH_MAP[path] = { node, path, parentPath: parentPath || 'home', trail: nextTrail };
+        if (Array.isArray(node.children) && node.children.length) {
+          indexTree(node.children, path, nextTrail);
+        }
+      });
+    }
+    indexTree(CONTENT.navTree || []);
+
+    let currentPath = 'home';
+    const expandedBranches = new Set();
+
+    function hydrateStaticContent() {
+      document.title = CONTENT.siteTitle || 'ElectroHub';
+      document.getElementById('hdr-brand-prefix').textContent = CONTENT.header.brandPrefix;
+      document.getElementById('hdr-brand-accent').textContent = CONTENT.header.brandAccent;
+      document.getElementById('drawer-brand-prefix').textContent = CONTENT.header.brandPrefix;
+      document.getElementById('drawer-brand-accent').textContent = CONTENT.header.brandAccent;
+      document.getElementById('hdr-department').textContent = CONTENT.header.department;
+      document.getElementById('hdr-unit').textContent = CONTENT.header.unit;
+      document.getElementById('hdr-hospital').textContent = CONTENT.header.hospital;
+      document.getElementById('global-search-input').placeholder = CONTENT.search.placeholder;
+      document.getElementById('landing-eyebrow').textContent = CONTENT.landing.eyebrow;
+      document.getElementById('landing-title').textContent = CONTENT.landing.title;
+
+      const quickGrid = document.getElementById('landing-quick-grid');
+      quickGrid.innerHTML = (CONTENT.navTree || [])
+        .filter(n => n.id !== 'home')
+        .map(n => `
+          <button type="button" onclick="navigateTo('${n.id}')" class="soft-card rounded-lg bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-4 flex items-center gap-3 text-right">
+            ${n.icon ? `<span class="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">${n.icon}</span>` : ''}
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${n.label}</span>
+          </button>
+        `).join('');
+    }
+
+    function renderTreeNodes(nodes, parentPath = '', depth = 0) {
+      return nodes.map(node => {
+        const path = parentPath ? `${parentPath}/${node.id}` : node.id;
+        const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+        const isExpanded = expandedBranches.has(path);
+        const isActive = currentPath === path;
+
+        return `
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="onTreeItemClick('${path}', ${hasChildren})" class="side-nav-btn ${isActive ? 'is-active' : ''} flex-1 ${depth === 0 ? 'h-10 px-3' : 'h-9 px-2.5'} rounded border border-transparent text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:border-light-outline-variant dark:hover:border-dark-outline-variant flex flex-row flex-nowrap items-center justify-between gap-2 transition-all duration-state-change">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  ${depth === 0 && node.icon ? `<span class="material-symbols-outlined text-[19px] shrink-0 ${isActive ? 'text-racing' : ''}" aria-hidden="true">${node.icon}</span>` : ''}
+                  <span class="${depth === 0 ? 'font-title text-title-sm' : 'font-body text-label-md'} truncate">${node.label}</span>
+                </span>
+                ${hasChildren ? `<span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-200 ${isExpanded ? '-rotate-90 text-racing' : ''}" aria-hidden="true">chevron_left</span>` : ''}
+              </button>
+            </div>
+            ${hasChildren && isExpanded ? `
+              <div class="tree-branch flex flex-col gap-1 my-0.5">
+                ${renderTreeNodes(node.children, path, depth + 1)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDrawerTree() {
+      const navList = document.getElementById('drawer-nav-list');
+      navList.innerHTML = renderTreeNodes(CONTENT.navTree || []);
+    }
+
+    function onTreeItemClick(path, hasChildren) {
+      if (hasChildren) {
+        if (expandedBranches.has(path)) {
+          expandedBranches.delete(path);
+        } else {
+          // Accordion for top-level branches
+          if (!path.includes('/')) {
+            Array.from(expandedBranches).forEach(p => {
+              if (!p.includes('/') && p !== path) expandedBranches.delete(p);
+            });
+          }
+          expandedBranches.add(path);
+        }
+        navigateTo(path, false);
+        renderDrawerTree();
+      } else {
+        navigateTo(path, true);
+      }
+    }
+
+    function renderBreadcrumbs(path) {
+      const bar = document.getElementById('breadcrumb-bar');
+      const trailEl = document.getElementById('breadcrumb-trail');
+      if (path === 'home' || !PATH_MAP[path]) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+
+      const homeLabel = PATH_MAP['home'] ? PATH_MAP['home'].node.label : 'בית';
+      const segments = [{ path: 'home', label: homeLabel }, ...PATH_MAP[path].trail];
+
+      trailEl.innerHTML = segments.map((seg, idx) => {
+        const isLast = idx === segments.length - 1;
+        const sep = idx > 0 ? `<span class="text-light-outline-variant dark:text-dark-outline-variant px-0.5">/</span>` : '';
+        if (isLast) {
+          return `${sep}<span class="text-racing font-title">${seg.label}</span>`;
+        }
+        return `${sep}<button type="button" onclick="navigateTo('${seg.path}')" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing transition-colors">${seg.label}</button>`;
+      }).join('');
+    }
+
+    function navigateBack() {
+      if (currentPath === 'home') return;
+      const entry = PATH_MAP[currentPath];
+      const target = entry && entry.parentPath ? entry.parentPath : 'home';
+      navigateTo(target, false);
+    }
+
+    function navigateTo(path, closeDrawerAfter = false, skipHash = false) {
+      if (!PATH_MAP[path]) path = 'home';
+      currentPath = path;
+
+      // Auto-expand ancestors in sidebar tree
+      const parts = path.split('/');
+      let acc = '';
+      for (let i = 0; i < parts.length - 1; i++) {
+        acc = acc ? `${acc}/${parts[i]}` : parts[i];
+        expandedBranches.add(acc);
+      }
+
+      const viewHome = document.getElementById('view-home');
+      const viewBranch = document.getElementById('view-branch');
+      const viewSettings = document.getElementById('view-settings');
+
+      [viewHome, viewBranch, viewSettings].forEach(v => {
+        v.classList.add('hidden');
+        v.classList.remove('flex');
+      });
+
+      if (path === 'home') {
+        viewHome.classList.remove('hidden');
+        viewHome.classList.add('flex');
+      } else if (path === 'settings') {
+        document.getElementById('settings-title').textContent = PATH_MAP[path].node.label;
+        viewSettings.classList.remove('hidden');
+        viewSettings.classList.add('flex');
+      } else {
+        const entry = PATH_MAP[path];
+        document.getElementById('branch-title').textContent = entry.node.label;
+
+        // Render child branches if any
+        const childrenGrid = document.getElementById('branch-children-grid');
+        const children = entry.node.children || [];
+        if (children.length) {
+          childrenGrid.classList.remove('hidden');
+          childrenGrid.classList.add('grid');
+          childrenGrid.innerHTML = children.map(ch => {
+            const childPath = `${path}/${ch.id}`;
+            return `
+              <button type="button" onclick="navigateTo('${childPath}')" class="soft-card rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-4 flex items-center justify-between gap-3 text-right">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${ch.label}</span>
+                <span class="material-symbols-outlined text-[18px] text-racing shrink-0" aria-hidden="true">chevron_left</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          childrenGrid.classList.add('hidden');
+          childrenGrid.classList.remove('grid');
+          childrenGrid.innerHTML = '';
+        }
+
+        // Render items from content.js itemsByPath
+        const itemsGrid = document.getElementById('branch-items-grid');
+        const items = (CONTENT.itemsByPath && CONTENT.itemsByPath[path]) || [];
+        itemsGrid.innerHTML = items.map((item, idx) => {
+          const isContact = path === 'contacts' || path.startsWith('contacts/');
+          const actionHtml = isContact && item.phone
+            ? `<a href="tel:${String(item.phone).replace(/[^0-9+*]/g, '')}" aria-label="חייג" class="shrink-0 w-9 h-9 rounded bg-racing text-on-racing hover:bg-racing-bright inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span></a>`
+            : (item.url
+              ? `<a href="${item.url}" target="_blank" rel="noopener" aria-label="פתח" class="shrink-0 w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant text-racing hover:border-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span></a>`
+              : '');
+
+          return `
+            <article id="item-${idx}" class="soft-card rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-5 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-1 min-w-0">
+                <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${item.title || ''}</h2>
+                ${item.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${item.meta}</p>` : ''}
+                ${item.phone ? `<p dir="ltr" class="font-tech text-tech-sm text-racing text-right">${item.phone}</p>` : ''}
+              </div>
+              ${actionHtml}
+            </article>
+          `;
+        }).join('');
+
+        viewBranch.classList.remove('hidden');
+        viewBranch.classList.add('flex');
+      }
+
+      renderBreadcrumbs(path);
+      renderDrawerTree();
+
+      if (!skipHash && window.location.hash !== '#' + path) {
+        history.pushState(null, '', '#' + path);
+      }
+      if (closeDrawerAfter && drawerOpen) toggleDrawer(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Global Search across all tree branches + itemsByPath
+    function handleGlobalSearch(raw) {
+      const q = raw.trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      if (!q) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        box.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      Object.values(PATH_MAP).forEach(entry => {
+        if (entry.node.label.toLowerCase().includes(q)) {
+          const parentLabel = entry.trail.length > 1 ? entry.trail[entry.trail.length - 2].label : 'ראשי';
+          matches.push({ path: entry.path, label: entry.node.label, sub: parentLabel, itemIdx: null });
+        }
+      });
+
+      Object.entries(CONTENT.itemsByPath || {}).forEach(([path, list]) => {
+        const sectionLabel = PATH_MAP[path] ? PATH_MAP[path].node.label : path;
+        (list || []).forEach((item, idx) => {
+          const hay = `${item.title || ''} ${item.meta || ''} ${item.phone || ''}`.toLowerCase();
+          if (hay.includes(q)) {
+            matches.push({ path, label: item.title || '', sub: sectionLabel, itemIdx: idx });
+          }
+        });
+      });
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="px-3 py-2 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${CONTENT.search.noResults}</div>`;
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 8).map(m => `
+        <button type="button" onclick="openSearchResult('${m.path}', ${m.itemIdx !== null ? m.itemIdx : 'null'})" class="w-full px-3 py-2 rounded text-right hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high flex items-center justify-between gap-2 transition-colors">
+          <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${m.label}</span>
+          <span class="text-tech-sm text-racing shrink-0">${m.sub}</span>
+        </button>
+      `).join('');
+    }
+
+    function openSearchResult(path, itemIdx) {
+      navigateTo(path, true);
+      document.getElementById('global-search-input').value = '';
+      handleGlobalSearch('');
+      if (itemIdx !== null) {
+        const el = document.getElementById(`item-${itemIdx}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('border-racing');
+          setTimeout(() => el.classList.remove('border-racing'), 1600);
+        }
+      }
+    }
+
+    // Drawer Logic
+    let drawerOpen = false;
+    function toggleDrawer(forceState) {
+      drawerOpen = typeof forceState === 'boolean' ? forceState : !drawerOpen;
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const workspace = document.getElementById('main-workspace-content');
+      const btnMob = document.getElementById('hamburger-btn-mobile');
+      const btnDesk = document.getElementById('hamburger-btn-desktop');
+
+      if (btnMob) btnMob.setAttribute('aria-expanded', String(drawerOpen));
+      if (btnDesk) btnDesk.setAttribute('aria-expanded', String(drawerOpen));
+      drawer.setAttribute('aria-hidden', String(!drawerOpen));
+
+      if (drawerOpen) {
+        drawer.classList.remove('translate-x-[115%]', 'opacity-0', 'pointer-events-none');
+        drawer.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        backdrop.classList.add('opacity-100', 'pointer-events-auto');
+        workspace.classList.add('blur-sm');
+        if (btnMob) btnMob.classList.add('opacity-0', 'pointer-events-none');
+      } else {
+        drawer.classList.add('translate-x-[115%]', 'opacity-0', 'pointer-events-none');
+        drawer.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+        workspace.classList.remove('blur-sm');
+        if (btnMob) btnMob.classList.remove('opacity-0', 'pointer-events-none');
+      }
+    }
+
+    // Theme Logic
+    function syncThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.setAttribute('aria-checked', String(isDark));
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('electrohub_theme', isDark ? 'dark' : 'light');
+      syncThemeUI();
+    }
+
+    // ==========================================================
+    //  React Bits Style Interactive 2D Color Studio (HSV <-> HEX)
+    // ==========================================================
+    const TOKEN_GROUPS = [
+      {
+        label: 'כללי והדגשה',
+        tokens: [
+          { varName: '--eh-accent', label: 'צבע הדגשה ראשי', def: '#FF5500' },
+          { varName: '--eh-accent-bright', label: 'צבע הדגשה בריחוף', def: '#FF7733' },
+          { varName: '--eh-accent-deep', label: 'צבע הדגשה בלחיצה', def: '#CC4400' },
+          { varName: '--eh-on-accent', label: 'טקסט על צבע הדגשה', def: '#181C23' },
+        ],
+      },
+      {
+        label: 'מצב כהה',
+        tokens: [
+          { varName: '--eh-dark-bg', label: 'רקע עמוד כהה', def: '#0B0D10' },
+          { varName: '--eh-dark-card', label: 'רקע משטח / כרטיס', def: '#14181F' },
+          { varName: '--eh-dark-card-high', label: 'רקע משני מוגבה', def: '#191E27' },
+          { varName: '--eh-dark-text', label: 'טקסט וכותרות', def: '#F3F5F8' },
+          { varName: '--eh-dark-text-muted', label: 'טקסט משני', def: '#9CA6B4' },
+          { varName: '--eh-dark-border', label: 'קווי מסגרת והפרדה', def: '#2D333D' },
+        ],
+      },
+      {
+        label: 'מצב בהיר',
+        tokens: [
+          { varName: '--eh-light-bg', label: 'רקע עמוד בהיר', def: '#D4D6D8' },
+          { varName: '--eh-light-card', label: 'רקע משטח / כרטיס', def: '#E3E5E7' },
+          { varName: '--eh-light-card-high', label: 'רקע משני מוגבה', def: '#ECEEEF' },
+          { varName: '--eh-light-text', label: 'טקסט וכותרות', def: '#111418' },
+          { varName: '--eh-light-text-muted', label: 'טקסט משני', def: '#3E454E' },
+          { varName: '--eh-light-border', label: 'קווי מסגרת והפרדה', def: '#B4B9BF' },
+        ],
+      },
+    ];
+
+    let activeTokenVar = '--eh-accent';
+    let pickerHSV = { h: 20, s: 1, v: 1 };
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 255, g: 85, b: 0 };
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h = Math.round(h * 60);
+        if (h < 0) h += 360;
+      }
+      const s = max === 0 ? 0 : d / max;
+      return { h, s, v: max };
+    }
+
+    function hsvToRgb(h, s, v) {
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else [r, g, b] = [c, 0, x];
+      return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
+    }
+
+    function getCurrentTokenValue(varName, def) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return /^#[0-9A-Fa-f]{6}$/.test(val) ? val.toUpperCase() : def;
+    }
+
+    function saveTokenToStorage(varName, hex) {
+      try {
+        const obj = JSON.parse(localStorage.getItem('electrohub_color_tokens') || '{}');
+        obj[varName] = hex;
+        localStorage.setItem('electrohub_color_tokens', JSON.stringify(obj));
+      } catch {}
+    }
+
+    function updatePickerVisuals() {
+      const pureHueRgb = hsvToRgb(pickerHSV.h, 1, 1);
+      const pureHueHex = rgbToHex(pureHueRgb.r, pureHueRgb.g, pureHueRgb.b);
+      const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
+      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+
+      document.getElementById('rb-sv-pad').style.backgroundColor = pureHueHex;
+      const svHandle = document.getElementById('rb-sv-handle');
+      svHandle.style.left = `${pickerHSV.s * 100}%`;
+      svHandle.style.top = `${(1 - pickerHSV.v) * 100}%`;
+      svHandle.style.backgroundColor = hex;
+
+      const hueHandle = document.getElementById('rb-hue-handle');
+      hueHandle.style.left = `${(pickerHSV.h / 360) * 100}%`;
+      hueHandle.style.backgroundColor = pureHueHex;
+
+      document.getElementById('hex-active-preview').style.backgroundColor = hex;
+      document.getElementById('hex-studio-input').value = hex;
+      document.getElementById('rgb-readout').textContent = `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    }
+
+    function applyTokenValue(varName, hex, syncPicker = true) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+      const upper = hex.toUpperCase();
+      document.documentElement.style.setProperty(varName, upper);
+      saveTokenToStorage(varName, upper);
+      const swatch = document.querySelector(`[data-token-swatch="${varName}"]`);
+      const code = document.querySelector(`[data-token-code="${varName}"]`);
+      if (swatch) swatch.style.backgroundColor = upper;
+      if (code) code.textContent = upper;
+
+      if (activeTokenVar === varName && syncPicker) {
+        const rgb = hexToRgb(upper);
+        pickerHSV = rgbToHsv(rgb.r, rgb.g, rgb.b);
+        updatePickerVisuals();
+      }
+    }
+
+    function selectToken(varName, label, def) {
+      activeTokenVar = varName;
+      const current = getCurrentTokenValue(varName, def);
+      document.getElementById('hex-studio-active-name').textContent = label;
+      document.getElementById('hex-studio-active-var').textContent = varName;
+      const rgb = hexToRgb(current);
+      pickerHSV = rgbToHsv(rgb.r, rgb.g, rgb.b);
+      updatePickerVisuals();
+
+      document.querySelectorAll('[data-token-btn]').forEach(btn => {
+        btn.classList.toggle('border-racing', btn.getAttribute('data-token-btn') === varName);
+      });
+    }
+
+    function renderHexStudio() {
+      const container = document.getElementById('hex-tokens-container');
+      container.innerHTML = TOKEN_GROUPS.map(group => `
+        <div class="flex flex-col gap-2.5">
+          <h2 class="font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${group.label}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${group.tokens.map(t => {
+              const val = getCurrentTokenValue(t.varName, t.def);
+              return `
+                <button type="button" data-token-btn="${t.varName}" onclick="selectToken('${t.varName}', '${t.label}', '${t.def}')" class="rounded border ${t.varName === activeTokenVar ? 'border-racing' : 'border-light-outline-variant dark:border-dark-outline-variant'} bg-light-surface-container-high dark:bg-dark-surface-container-high px-3 py-2.5 flex items-center justify-between gap-3 hover:border-racing transition-colors text-right">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span data-token-swatch="${t.varName}" class="w-5 h-5 rounded-sm border border-black/20 shrink-0" style="background-color:${val};"></span>
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${t.label}</span>
+                  </div>
+                  <span data-token-code="${t.varName}" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">${val}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setupDragPicker() {
+      const svPad = document.getElementById('rb-sv-pad');
+      const hueBar = document.getElementById('rb-hue-bar');
+
+      function handleSV(e) {
+        const rect = svPad.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        pickerHSV.s = x;
+        pickerHSV.v = 1 - y;
+        const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
+        const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+        updatePickerVisuals();
+        applyTokenValue(activeTokenVar, hex, false);
+      }
+
+      function handleHue(e) {
+        const rect = hueBar.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        pickerHSV.h = Math.round(x * 360) % 360;
+        const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
+        const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+        updatePickerVisuals();
+        applyTokenValue(activeTokenVar, hex, false);
+      }
+
+      svPad.addEventListener('pointerdown', (e) => {
+        svPad.setPointerCapture(e.pointerId);
+        handleSV(e);
+        const onMove = (ev) => handleSV(ev);
+        const onUp = () => {
+          svPad.removeEventListener('pointermove', onMove);
+          svPad.removeEventListener('pointerup', onUp);
+        };
+        svPad.addEventListener('pointermove', onMove);
+        svPad.addEventListener('pointerup', onUp);
+      });
+
+      hueBar.addEventListener('pointerdown', (e) => {
+        hueBar.setPointerCapture(e.pointerId);
+        handleHue(e);
+        const onMove = (ev) => handleHue(ev);
+        const onUp = () => {
+          hueBar.removeEventListener('pointermove', onMove);
+          hueBar.removeEventListener('pointerup', onUp);
+        };
+        hueBar.addEventListener('pointermove', onMove);
+        hueBar.addEventListener('pointerup', onUp);
+      });
+
+      document.getElementById('hex-studio-input').addEventListener('input', (e) => {
+        let v = e.target.value.trim();
+        if (!v.startsWith('#')) v = '#' + v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(v)) applyTokenValue(activeTokenVar, v, true);
+      });
+    }
+
+    function copyActiveHex() {
+      const val = document.getElementById('hex-studio-input').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(val);
+    }
+
+    function resetColorTokens() {
+      localStorage.removeItem('electrohub_color_tokens');
+      TOKEN_GROUPS.forEach(g => g.tokens.forEach(t => {
+        document.documentElement.style.removeProperty(t.varName);
+      }));
+      renderHexStudio();
+      selectToken('--eh-accent', 'צבע הדגשה ראשי', '#FF5500');
+    }
+
+    // Live Clock
+    function updateHeaderClock() {
+      const now = new Date();
+      const dateEl = document.getElementById('header-date');
+      const timeEl = document.getElementById('header-time');
+      if (dateEl) {
+        const weekday = new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(now);
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const year = now.getFullYear();
+        dateEl.textContent = `${weekday}, ${day}.${month}.${year}`;
+      }
+      if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString('he-IL', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawerOpen) toggleDrawer(false);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const path = window.location.hash.replace('#', '') || 'home';
+      navigateTo(path, false, true);
+    });
+
+    // Initialize App
+    hydrateStaticContent();
+    syncThemeUI();
+    renderHexStudio();
+    setupDragPicker();
+    selectToken('--eh-accent', 'צבע הדגשה ראשי', '#FF5500');
+    updateHeaderClock();
+    setInterval(updateHeaderClock, 1000);
+    const initialPath = window.location.hash.replace('#', '') || 'home';
+    navigateTo(initialPath, false, true);
+  </script>
+</body>
 </html>
