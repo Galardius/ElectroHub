@@ -15,6 +15,12 @@ function detectWebGL() {
   }
 }
 
+function readAccentHex() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return '#FF5500';
+  const val = getComputedStyle(document.documentElement).getPropertyValue('--eh-accent').trim();
+  return /^#[0-9A-Fa-f]{6}$/.test(val) ? val : '#FF5500';
+}
+
 class LogoErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -33,31 +39,25 @@ class LogoErrorBoundary extends Component {
   }
 }
 
-function getBranchBadgeCount(node, itemsByPath) {
-  if (Array.isArray(node.children) && node.children.length > 0) {
-    return node.children.length;
-  }
-  const items = itemsByPath?.[node.id];
-  if (Array.isArray(items) && items.length > 0) {
-    return items.length;
-  }
-  return null;
-}
-
 export default function HomeScreen() {
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
+  const [accentHex, setAccentHex] = useState(() => readAccentHex());
   const [webglReady] = useState(() => detectWebGL());
+  const [focusIdx, setFocusIdx] = useState(0);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const html = document.documentElement;
-    const syncTheme = () => setIsDark(html.classList.contains('dark'));
-    syncTheme();
+    const syncTokens = () => {
+      setIsDark(html.classList.contains('dark'));
+      setAccentHex(readAccentHex());
+    };
+    syncTokens();
 
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(html, { attributes: true, attributeFilter: ['class'] });
+    const observer = new MutationObserver(syncTokens);
+    observer.observe(html, { attributes: true, attributeFilter: ['class', 'style'] });
     return () => observer.disconnect();
   }, []);
 
@@ -66,7 +66,8 @@ export default function HomeScreen() {
       ? window.ELECTROHUB_CONTENT
       : {
           header: { brandPrefix: 'Electro', brandAccent: 'Hub' },
-          landing: { eyebrow: '', title: '' },
+          landing: { eyebrow: '', title: '', telemetry: [] },
+          focusSlides: [],
           navTree: [],
           itemsByPath: {},
         };
@@ -76,22 +77,21 @@ export default function HomeScreen() {
     [content.navTree]
   );
 
-  const metrics = useMemo(() => {
-    const equipmentNode = (content.navTree || []).find((n) => n.id === 'equipment');
-    const equipmentCount = Array.isArray(equipmentNode?.children) ? equipmentNode.children.length : 0;
-    const contactsCount = Array.isArray(content.itemsByPath?.contacts)
-      ? content.itemsByPath.contacts.length
-      : 0;
-    const scheduleNode = (content.navTree || []).find((n) => n.id === 'schedule');
-    const scheduleWeeks = Array.isArray(scheduleNode?.children) ? scheduleNode.children.length : 0;
+  const focusSlides = useMemo(
+    () => (Array.isArray(content.focusSlides) ? content.focusSlides : []),
+    [content.focusSlides]
+  );
 
-    return {
-      branches: navCards.length,
-      equipment: equipmentCount,
-      contacts: contactsCount,
-      weeks: scheduleWeeks,
-    };
-  }, [content.navTree, content.itemsByPath, navCards.length]);
+  useEffect(() => {
+    if (focusSlides.length <= 1) return undefined;
+    const id = window.setInterval(() => {
+      setFocusIdx((prev) => (prev + 1) % focusSlides.length);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, [focusSlides.length]);
+
+  const activeSlide = focusSlides[focusIdx] || focusSlides[0] || null;
+  const isExternalSlide = activeSlide?.tone === 'external';
 
   const logoFallback = (
     <img
@@ -102,6 +102,7 @@ export default function HomeScreen() {
   );
 
   const handleBranchNavigate = (branchId) => {
+    if (!branchId) return;
     if (typeof window !== 'undefined' && typeof window.navigateTo === 'function') {
       window.navigateTo(branchId);
     } else if (typeof window !== 'undefined') {
@@ -109,85 +110,220 @@ export default function HomeScreen() {
     }
   };
 
+  const landing = content.landing || {};
+  const telemetry = Array.isArray(landing.telemetry) ? landing.telemetry : [];
+
   return (
-    <div className="eh-home-shell">
-      <div className="eh-home-hero">
-        <div className="eh-home-logo-stage" aria-label="ElectroHub">
-          {webglReady ? (
-            <LogoErrorBoundary fallback={logoFallback}>
-              <ElectricLogo
-                arcs={1}
-                bend={0.55}
-                color="#FFE4C4"
-                crackle={1.4}
-                glowColor="#FF5500"
-                intensity={1.15}
-                interactive
-                scale={0.68}
-                speed={2.2}
-                src="/electrohub-logo.svg"
-                strands={4}
-                theme={isDark ? 'dark' : 'light'}
-              />
-            </LogoErrorBoundary>
-          ) : (
-            logoFallback
-          )}
+    <div className="eh-home-flow">
+      {/* 1. Split Hero Stage */}
+      <section className="eh-hero-stage eh-chamfer-panel eh-iso-grid" aria-label="מסך ראשי">
+        <div className="eh-hero-grid">
+          {/* Right Column (RTL): Copy & Chamfered CTAs */}
+          <div className="eh-hero-copy">
+            {landing.eyebrow && (
+              <span className="eh-home-eyebrow">
+                <span className="eh-home-eyebrow-dot" aria-hidden="true" />
+                <span>{landing.eyebrow}</span>
+              </span>
+            )}
+
+            <h1 className="eh-hero-title">
+              {landing.titleLine1 ? (
+                <>
+                  <span>{landing.titleLine1}</span>
+                  <br />
+                  <span className="eh-hero-title-accent">{landing.titleAccent}</span>
+                  <br />
+                  <span>{landing.titleLine3}</span>
+                </>
+              ) : (
+                landing.title
+              )}
+            </h1>
+
+            {landing.subtitle && (
+              <p className="eh-hero-subtitle">{landing.subtitle}</p>
+            )}
+
+            <div className="eh-hero-actions">
+              {landing.primaryCta?.label && (
+                <button
+                  type="button"
+                  className="eh-chamfer-btn eh-cta-primary"
+                  onClick={() => handleBranchNavigate(landing.primaryCta.path)}
+                >
+                  {landing.primaryCta.label}
+                </button>
+              )}
+              {landing.secondaryCta?.label && (
+                <button
+                  type="button"
+                  className="eh-chamfer-btn eh-cta-secondary"
+                  onClick={() => handleBranchNavigate(landing.secondaryCta.path)}
+                >
+                  {landing.secondaryCta.label}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Left Column (RTL): Live WebGL ElectricLogo Stage */}
+          <div className="eh-hero-visual">
+            <div className="eh-logo-card eh-chamfer-panel" aria-label="ElectroHub">
+              <div className="eh-logo-canvas-wrap">
+                {webglReady ? (
+                  <LogoErrorBoundary fallback={logoFallback}>
+                    <ElectricLogo
+                      arcs={1}
+                      bend={0.55}
+                      color="#FFE4C4"
+                      crackle={1.4}
+                      glowColor={accentHex}
+                      intensity={1.15}
+                      interactive
+                      scale={0.72}
+                      speed={2.2}
+                      src="/electrohub-logo.svg"
+                      strands={4}
+                      theme={isDark ? 'dark' : 'light'}
+                    />
+                  </LogoErrorBoundary>
+                ) : (
+                  logoFallback
+                )}
+              </div>
+
+              {(landing.stageBadge || landing.stageYear) && (
+                <div className="eh-logo-stage-footer">
+                  <span className="eh-logo-stage-badge" dir="ltr">
+                    {landing.stageBadge}
+                  </span>
+                  <span className="eh-logo-stage-year" dir="ltr">
+                    {landing.stageYear}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-
-        {(content.header?.brandPrefix || content.header?.brandAccent) && (
-          <div className="eh-home-wordmark" dir="ltr">
-            <span>{content.header?.brandPrefix}</span>
-            <span className="eh-home-wordmark-accent">{content.header?.brandAccent}</span>
-          </div>
-        )}
-
-        {content.landing?.eyebrow && (
-          <span className="eh-home-eyebrow">
-            <span className="eh-home-eyebrow-dot" aria-hidden="true" />
-            <span>{content.landing.eyebrow}</span>
-          </span>
-        )}
-
-        {content.landing?.title && (
-          <h1 className="eh-home-title">{content.landing.title}</h1>
-        )}
-
-        <div className="eh-home-telemetry" aria-label="סיכום מערכות פעילות">
-          <div className="eh-home-metric">
-            <span className="eh-home-metric-value" dir="ltr">
-              {String(metrics.equipment).padStart(2, '0')}
-            </span>
-            <span className="eh-home-metric-label">קטגוריות ציוד</span>
-          </div>
-
-          <div className="eh-home-metric">
-            <span className="eh-home-metric-value" dir="ltr">
-              {String(metrics.weeks).padStart(2, '0')}
-            </span>
-            <span className="eh-home-metric-label">שבועות מחזור טיפול</span>
-          </div>
-
-          <div className="eh-home-metric">
-            <span className="eh-home-metric-value eh-home-metric-value--external" dir="ltr">
-              {String(metrics.contacts).padStart(2, '0')}
-            </span>
-            <span className="eh-home-metric-label">ספקים וגורמי חוץ</span>
-          </div>
-        </div>
-      </div>
+      </section>
 
       <div className="eh-divider eh-divider--animated" aria-hidden="true" />
 
-      <div className="eh-home-nav-section">
-        <div className="eh-home-nav-grid" role="navigation" aria-label="ניווט מהיר">
-          {navCards.map((node) => {
-            const count = getBranchBadgeCount(node, content.itemsByPath);
-            return (
+      {/* 2. Weekly Treatment Focus Carousel */}
+      {activeSlide && (
+        <section className="eh-home-section" aria-label="פוקוס טיפולים שבועי">
+          <div className="eh-section-header">
+            <div className="eh-section-heading-wrap">
+              {landing.focusWatermark && (
+                <span aria-hidden="true" className="eh-ghost-watermark" dir="ltr">
+                  {landing.focusWatermark}
+                </span>
+              )}
+              <h2 className="eh-section-heading">
+                {landing.focusTitle}{' '}
+                <span className="eh-section-heading-accent">{landing.focusHighlight}</span>
+              </h2>
+            </div>
+          </div>
+
+          <div
+            role="button"
+            tabIndex={0}
+            className={`eh-focus-card eh-chamfer-panel ${isExternalSlide ? 'is-external' : 'is-accent'}`}
+            onClick={() => handleBranchNavigate(activeSlide.targetPath || 'schedule')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleBranchNavigate(activeSlide.targetPath || 'schedule');
+              }
+            }}
+          >
+            <div className="eh-focus-top">
+              <span className={`eh-focus-badge ${isExternalSlide ? 'is-external' : 'is-accent'}`}>
+                <span className="eh-focus-badge-dot" aria-hidden="true" />
+                <span>{activeSlide.label}</span>
+              </span>
+              <span className="eh-focus-link">
+                <span>{landing.focusActionLabel}</span>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  arrow_back
+                </span>
+              </span>
+            </div>
+
+            <div className="eh-focus-body">
+              <h3 className="eh-focus-title">{activeSlide.title}</h3>
+              <p className="eh-focus-desc">{activeSlide.desc}</p>
+            </div>
+
+            <div className="eh-focus-footer">
+              <div className="eh-focus-progress-track">
+                <div
+                  className={`eh-focus-progress-fill ${isExternalSlide ? 'is-external' : 'is-accent'}`}
+                  style={{
+                    width: `${((focusIdx + 1) / Math.max(focusSlides.length, 1)) * 100}%`,
+                  }}
+                />
+              </div>
+
+              <div
+                className="eh-focus-controls"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                {focusSlides.map((slide, idx) => {
+                  const active = idx === focusIdx;
+                  const slideExternal = slide.tone === 'external';
+                  return (
+                    <button
+                      key={slide.title}
+                      type="button"
+                      dir="ltr"
+                      aria-label={`שקף ${idx + 1}: ${slide.title}`}
+                      aria-pressed={active}
+                      className={`eh-focus-dot-btn ${
+                        active ? (slideExternal ? 'is-active-external' : 'is-active-accent') : ''
+                      }`}
+                      onClick={() => setFocusIdx(idx)}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. System Modules & Real Telemetry Counters */}
+      <section className="eh-home-section" aria-label="מודולי המערכת">
+        <div className="eh-section-header">
+          <div className="eh-section-heading-wrap">
+            {landing.modulesWatermark && (
+              <span aria-hidden="true" className="eh-ghost-watermark" dir="ltr">
+                {landing.modulesWatermark}
+              </span>
+            )}
+            <h2 className="eh-section-heading">
+              {landing.modulesTitle}{' '}
+              <span className="eh-section-heading-accent">{landing.modulesHighlight}</span>
+            </h2>
+          </div>
+
+          <span className="eh-modules-status" dir="ltr">
+            {navCards.length} {landing.modulesBadgeSuffix || 'MODULES // ACTIVE'}
+          </span>
+        </div>
+
+        <div className="eh-modules-panel eh-chamfer-panel">
+          <div className="eh-home-nav-grid" role="navigation" aria-label="ניווט מהיר">
+            {navCards.map((node) => (
               <button
                 key={node.id}
                 type="button"
-                className="eh-home-card"
+                className="eh-home-card eh-chamfer-card"
                 onClick={() => handleBranchNavigate(node.id)}
               >
                 <div className="eh-home-card-top">
@@ -201,16 +337,6 @@ export default function HomeScreen() {
                   ) : (
                     <span aria-hidden="true" />
                   )}
-
-                  {count !== null && (
-                    <span className="eh-home-card-count" dir="ltr">
-                      {String(count).padStart(2, '0')}
-                    </span>
-                  )}
-                </div>
-
-                <div className="eh-home-card-bottom">
-                  <span className="eh-home-card-label">{node.label}</span>
                   <span
                     className="material-symbols-outlined eh-home-card-arrow"
                     aria-hidden="true"
@@ -218,11 +344,39 @@ export default function HomeScreen() {
                     arrow_back
                   </span>
                 </div>
+
+                <div className="eh-home-card-text">
+                  <span className="eh-home-card-label">{node.label}</span>
+                  {node.subtitle && (
+                    <span className="eh-home-card-sub">{node.subtitle}</span>
+                  )}
+                </div>
               </button>
-            );
-          })}
+            ))}
+          </div>
+
+          {telemetry.length > 0 && (
+            <>
+              <div className="eh-divider" aria-hidden="true" />
+              <div className="eh-telemetry-strip" aria-label="נתוני מערכת אמיתיים">
+                {telemetry.map((item) => (
+                  <div key={item.label} className="eh-telemetry-cell">
+                    <span
+                      dir="ltr"
+                      className={`eh-telemetry-value ${
+                        item.tone === 'accent' ? 'is-accent' : ''
+                      }`}
+                    >
+                      {item.value}
+                    </span>
+                    <span className="eh-telemetry-label">{item.label}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -127,3 +127,24 @@ test('build output includes content.js and public assets when present', () => {
     );
   }
 });
+
+test('structured real hospital datasets exist and forbidden Stitch artifacts are excluded', () => {
+  const content = loadContent();
+  assert.ok(Array.isArray(content.focusSlides) && content.focusSlides.length === 2, 'focusSlides must have 2 slides');
+  assert.ok(content.scheduleView?.quarters?.q1 && content.scheduleView?.quarters?.q4, 'scheduleView quarters Q1-Q4 must exist');
+  assert.equal(Object.keys(content.scheduleView?.groupDetails || {}).length, 12, 'scheduleView.groupDetails must cover all 12 groups');
+  assert.equal(content.equipmentView?.inventory?.length, 114, 'equipmentView.inventory must have 114 entries');
+  assert.equal(content.equipmentView?.serialNumbers?.length, 14, 'equipmentView.serialNumbers must have 14 entries');
+  assert.equal(content.equipmentView?.bedsByDepartment?.length, 24, 'equipmentView.bedsByDepartment must have 24 departments');
+  assert.equal(content.itemsByPath?.faults?.length, 27, 'itemsByPath.faults must have 27 real faults');
+  assert.equal(content.itemsByPath?.contacts?.length, 21, 'itemsByPath.contacts must have 21 vendors');
+  assert.equal(content.itemsByPath?.documents?.length, 33, 'itemsByPath.documents must have 33 operational documents');
+  assert.equal(content.inspectionPilot?.checklist?.length, 5, 'inspectionPilot.checklist must have 5 items');
+
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const homeJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'HomeScreen.jsx'), 'utf8');
+  for (const forbidden of ['lh3.googleusercontent.com', 'Orbitron', 'Space Mono', 'SYS-UPTIME', 'data-stitch-vh']) {
+    assert.ok(!html.includes(forbidden), `index.html must not contain forbidden Stitch artifact "${forbidden}"`);
+    assert.ok(!homeJsx.includes(forbidden), `HomeScreen.jsx must not contain forbidden Stitch artifact "${forbidden}"`);
+  }
+});
