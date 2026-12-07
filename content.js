@@ -3001,7 +3001,7 @@ window.ELECTROHUB_CONTENT = {
         "domain": "כללי",
         "category": "facility",
         "meta": "",
-        "notes": "מופיע ב-content.js ממתין להשלמת פרטים",
+        "notes": "",
         "phone": ""
       }
     ],

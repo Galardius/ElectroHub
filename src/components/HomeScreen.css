@@ -17,51 +17,38 @@
   }
 }
 
-/* Chamfered Geometry & Isometric Grid */
+/* Concentric Rounded Matte Geometry (Linear / React Bits) */
 .eh-chamfer-panel {
-  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  border-radius: 20px;
 }
 
 .eh-chamfer-card {
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  border-radius: 14px;
 }
 
 .eh-chamfer-btn {
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border-radius: 10px;
 }
 
 .eh-iso-grid {
-  background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--eh-accent) 14%, transparent) 0%, transparent 48%),
-    radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--eh-accent) 8%, transparent) 0%, transparent 45%),
-    linear-gradient(30deg, rgba(17, 20, 24, 0.035) 12%, transparent 12.5%, transparent 87%, rgba(17, 20, 24, 0.035) 87.5%, rgba(17, 20, 24, 0.035)),
-    linear-gradient(150deg, rgba(17, 20, 24, 0.035) 12%, transparent 12.5%, transparent 87%, rgba(17, 20, 24, 0.035) 87.5%, rgba(17, 20, 24, 0.035));
-  background-size: 100% 100%, 100% 100%, 40px 70px, 40px 70px;
+  background-image: none;
 }
 
-html.dark .eh-iso-grid {
-  background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--eh-accent) 16%, transparent) 0%, transparent 48%),
-    radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--eh-accent) 9%, transparent) 0%, transparent 45%),
-    linear-gradient(30deg, rgba(255, 255, 255, 0.025) 12%, transparent 12.5%, transparent 87%, rgba(255, 255, 255, 0.025) 87.5%, rgba(255, 255, 255, 0.025)),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.025) 12%, transparent 12.5%, transparent 87%, rgba(255, 255, 255, 0.025) 87.5%, rgba(255, 255, 255, 0.025));
-}
-
-/* 1. Split Hero Stage */
+/* 1. Split Hero Stage — Deep Obsidian Outer Shell */
 .eh-hero-stage {
   position: relative;
-  border: 1px solid color-mix(in srgb, var(--eh-light-border) 88%, transparent);
-  background-color: color-mix(in srgb, var(--eh-light-card-high) 82%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  background-color: var(--eh-light-card);
   padding: 24px 20px;
   overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 html.dark .eh-hero-stage {
-  border-color: color-mix(in srgb, var(--eh-dark-border) 85%, transparent);
-  background-color: color-mix(in srgb, var(--eh-dark-card) 78%, transparent);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background-color: var(--eh-dark-card);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 768px) {
@@ -220,17 +207,15 @@ html.dark .eh-cta-secondary {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid color-mix(in srgb, var(--eh-accent) 42%, transparent);
-  background:
-    radial-gradient(65% 55% at 50% 45%, color-mix(in srgb, var(--eh-accent) 14%, transparent) 0%, transparent 72%),
-    var(--eh-light-card);
+  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  background: var(--eh-light-card-high);
   overflow: hidden;
 }
 
 html.dark .eh-logo-card {
-  background:
-    radial-gradient(65% 55% at 50% 45%, color-mix(in srgb, var(--eh-accent) 16%, transparent) 0%, transparent 72%),
-    var(--eh-dark-bg);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card-high);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 640px) {
@@ -339,13 +324,13 @@ html.dark .eh-logo-stage-year {
   line-height: 1;
   letter-spacing: 0.14em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(17, 20, 24, 0.15);
+  -webkit-text-stroke: 1px rgba(15, 18, 25, 0.08);
   user-select: none;
   pointer-events: none;
 }
 
 html.dark .eh-ghost-watermark {
-  -webkit-text-stroke: 1px rgba(243, 245, 248, 0.13);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
 }
 
 .eh-section-heading {
@@ -379,31 +364,36 @@ html.dark .eh-modules-status {
   color: var(--eh-dark-text-muted);
 }
 
-/* 2. Weekly Focus Carousel Card */
+/* 2. Weekly Focus Carousel Card — Nested Matte Charcoal-Slate */
 .eh-focus-card {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 22px 24px;
   cursor: pointer;
-  background: color-mix(in srgb, var(--eh-light-card-high) 84%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--eh-accent) 60%, transparent);
-  transition: border-color 0.18s ease, transform 0.18s ease;
+  background: var(--eh-light-card);
+  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 html.dark .eh-focus-card {
-  background: color-mix(in srgb, var(--eh-dark-card) 74%, transparent);
+  background: var(--eh-dark-card);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .eh-focus-card.is-external {
-  border-color: color-mix(in srgb, var(--eh-external) 65%, transparent);
+  border-color: color-mix(in srgb, var(--eh-external) 38%, transparent);
 }
 
 .eh-focus-card:hover {
-  border-color: var(--eh-accent);
+  border-color: var(--eh-hairline-light-hover, rgba(15, 18, 25, 0.18));
   transform: translateY(-1px);
+}
+
+html.dark .eh-focus-card:hover {
+  border-color: var(--eh-hairline-dark-hover, rgba(255, 255, 255, 0.16));
 }
 
 .eh-focus-card.is-external:hover {
@@ -582,33 +572,33 @@ html.dark .eh-focus-dot-btn {
   color: #ffffff;
 }
 
-/* 3. Modules Panel & Telemetry Strip */
+/* 3. Modules Panel & Telemetry Strip — Obsidian Shell + Charcoal-Slate Inner Cards */
 .eh-modules-panel {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 22px 20px;
-  border: 1px solid color-mix(in srgb, var(--eh-light-border) 88%, transparent);
-  background: color-mix(in srgb, var(--eh-light-card-high) 80%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: 20px;
+  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  background: var(--eh-light-card);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
 html.dark .eh-modules-panel {
-  border-color: color-mix(in srgb, var(--eh-dark-border) 82%, transparent);
-  background: color-mix(in srgb, var(--eh-dark-card) 68%, transparent);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 768px) {
   .eh-modules-panel {
-    padding: 28px 30px;
+    padding: 24px;
   }
 }
 
 .eh-home-nav-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 @media (min-width: 560px) {
@@ -628,25 +618,31 @@ html.dark .eh-modules-panel {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--eh-light-border) 85%, transparent);
-  background: color-mix(in srgb, var(--eh-light-card) 86%, transparent);
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  background: var(--eh-light-card-high);
   color: var(--eh-light-text);
   text-align: right;
   cursor: pointer;
-  transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+  transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 html.dark .eh-home-card {
-  border-color: color-mix(in srgb, var(--eh-dark-border) 80%, transparent);
-  background: color-mix(in srgb, var(--eh-dark-card-high) 76%, transparent);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  background: var(--eh-dark-card-high);
   color: var(--eh-dark-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .eh-home-card:hover {
-  border-color: var(--eh-accent);
+  border-color: var(--eh-hairline-light-hover, rgba(15, 18, 25, 0.18));
   transform: translateY(-2px);
+}
+
+html.dark .eh-home-card:hover {
+  border-color: var(--eh-hairline-dark-hover, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .eh-home-card:focus-visible {
@@ -661,10 +657,35 @@ html.dark .eh-home-card {
   gap: 8px;
 }
 
+/* Minimal Monochrome Circular Icon Badge */
 .eh-home-card-icon {
-  font-size: 22px;
-  color: var(--eh-accent);
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9999px;
+  background-color: rgba(15, 18, 25, 0.05);
+  border: 1px solid var(--eh-hairline-light, rgba(15, 18, 25, 0.09));
+  font-size: 19px !important;
+  color: var(--eh-light-text);
   flex-shrink: 0;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+html.dark .eh-home-card-icon {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--eh-hairline-dark, rgba(255, 255, 255, 0.08));
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.eh-home-card:hover .eh-home-card-icon {
+  color: var(--eh-accent-deep);
+  border-color: color-mix(in srgb, var(--eh-accent) 40%, transparent);
+}
+
+html.dark .eh-home-card:hover .eh-home-card-icon {
+  color: var(--eh-accent);
 }
 
 .eh-home-card-arrow {

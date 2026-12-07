@@ -41,8 +41,8 @@ globalThis.tailwind.config = {
         'dark-outline-variant': 'var(--eh-dark-border)',
       },
       borderRadius: {
-        'sm': '8px',
-        'DEFAULT': '12px',
+        'sm': '10px',
+        'DEFAULT': '14px',
         'md': '16px',
         'lg': '20px',
         'full': '9999px',
@@ -95,38 +95,49 @@ globalThis.tailwind.config = {
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
     :root {
-      /* Global Color Tokens */
+      /* Global Color Tokens — Modern Dark Minimalist UI (Linear / React Bits) */
       --eh-accent: #FF5500;
-      --eh-on-accent: #181C23;
+      --eh-on-accent: #111116;
       --eh-accent-bright: #FF7733;
-      --eh-accent-deep: #CC4400;
-      --eh-external: #9333EA;
-      --eh-external-bright: #A855F7;
+      --eh-accent-deep: #B83B00;
+      --eh-external: #8B5CF6;
+      --eh-external-bright: #A78BFA;
 
-      --eh-dark-bg: #0B0D10;
-      --eh-dark-card: #14181F;
-      --eh-dark-card-high: #191E27;
-      --eh-dark-text: #F3F5F8;
-      --eh-dark-text-muted: #9CA6B4;
-      --eh-dark-border: #2D333D;
+      /* Nested Matte Dark Surfaces (Obsidian Shell -> Charcoal-Slate Card) */
+      --eh-dark-bg: #0B0B0F;
+      --eh-dark-card: #14141B;
+      --eh-dark-card-high: #1E1E27;
+      --eh-dark-text: #F5F6F8;
+      --eh-dark-text-muted: #9697A6;
+      --eh-dark-border: #262632;
 
-      --eh-light-bg: #D4D6D8;
-      --eh-light-card: #E3E5E7;
-      --eh-light-card-high: #ECEEEF;
-      --eh-light-text: #111418;
-      --eh-light-text-muted: #3E454E;
-      --eh-light-border: #B4B9BF;
+      /* Clean Matte Light Surfaces */
+      --eh-light-bg: #F2F3F6;
+      --eh-light-card: #FFFFFF;
+      --eh-light-card-high: #F7F8FA;
+      --eh-light-text: #121318;
+      --eh-light-text-muted: #575B68;
+      --eh-light-border: #DFE2E8;
+
+      /* Hairline Translucent Borders & Concentric Radii */
+      --eh-hairline-dark: rgba(255, 255, 255, 0.08);
+      --eh-hairline-dark-hover: rgba(255, 255, 255, 0.16);
+      --eh-hairline-light: rgba(15, 18, 25, 0.09);
+      --eh-hairline-light-hover: rgba(15, 18, 25, 0.18);
+      --eh-radius-outer: 20px;
+      --eh-radius-inner: 14px;
+      --eh-radius-control: 10px;
 
       /* Global Unified Divider Tokens (Single Source of Truth) */
       --eh-divider-height: 1px;
       --eh-divider-opacity: 0.7;
-      --eh-divider-beam-width: 28%;
-      --eh-divider-beam-speed: 4.2s;
+      --eh-divider-beam-width: 24%;
+      --eh-divider-beam-speed: 5s;
     }
 
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
-      font-size: 22px;
+      font-size: 20px;
       display: inline-block;
       width: 1em;
       height: 1em;
@@ -138,84 +149,80 @@ globalThis.tailwind.config = {
       vertical-align: middle;
     }
 
+    /* Clean Matte Canvas — Zero Visual Clutter */
     .architectural-grid {
-      background-image:
-        linear-gradient(to right, rgba(223, 226, 235, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(223, 226, 235, 0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
+      background-image: none;
     }
 
-    html:not(.dark) .architectural-grid {
-      background-image:
-        linear-gradient(to right, rgba(27, 27, 31, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(27, 27, 31, 0.05) 1px, transparent 1px);
-    }
-
-    /* Chamfered Storefront Geometry */
+    /* Concentric Rounded Geometry (Outer Shell -> Inner Card -> Controls) */
     .chamfer-panel {
-      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      border-radius: var(--eh-radius-outer);
+      background-color: var(--eh-light-card) !important;
+      border-color: var(--eh-hairline-light) !important;
+    }
+    html.dark .chamfer-panel {
+      background-color: var(--eh-dark-card) !important;
+      border-color: var(--eh-hairline-dark) !important;
     }
     .chamfer-card {
-      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      border-radius: var(--eh-radius-inner);
     }
     .chamfer-btn {
-      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      border-radius: var(--eh-radius-control);
     }
     .chamfer-tray {
-      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+      border-radius: 12px;
     }
 
-    /* Subtle CSS-only Ambient Radial Spotlights */
-    @keyframes ehAmbientPulse {
-      0%, 100% { opacity: 0.45; transform: scale(1) translate3d(0, 0, 0); }
-      50% { opacity: 0.72; transform: scale(1.05) translate3d(-10px, 6px, 0); }
+    /* Minimal Monochrome Icon Badge */
+    .eh-mono-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background-color: rgba(15, 18, 25, 0.05);
+      border: 1px solid var(--eh-hairline-light);
+      color: var(--eh-light-text);
+      flex-shrink: 0;
+    }
+    html.dark .eh-mono-badge {
+      background-color: rgba(255, 255, 255, 0.06);
+      border-color: var(--eh-hairline-dark);
+      color: rgba(255, 255, 255, 0.88);
     }
 
+    /* Ultra-subtle Matte Depth (No heavy ambient glow clutter) */
     .eh-ambient-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
+      display: none;
     }
 
-    .eh-ambient-orb-primary {
-      position: absolute;
-      top: -140px;
-      right: -110px;
-      width: 580px;
-      height: 580px;
+    /* Light Mode WCAG AA Accent Text Override */
+    html:not(.dark) .text-racing {
+      color: var(--eh-accent-deep) !important;
+    }
+
+    /* Sleek Custom Scrollbar for Drawer & Tables */
+    #drawer-nav-list {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 18, 25, 0.18) transparent;
+    }
+    html.dark #drawer-nav-list {
+      scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    }
+    #drawer-nav-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    #drawer-nav-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #drawer-nav-list::-webkit-scrollbar-thumb {
+      background-color: rgba(15, 18, 25, 0.18);
       border-radius: 9999px;
-      background: radial-gradient(circle, color-mix(in srgb, var(--eh-accent) 13%, transparent) 0%, transparent 70%);
-      filter: blur(48px);
-      animation: ehAmbientPulse 10s ease-in-out infinite;
     }
-
-    .eh-ambient-orb-secondary {
-      position: absolute;
-      top: 32%;
-      left: -130px;
-      width: 500px;
-      height: 500px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(223, 226, 235, 0.06) 0%, transparent 72%);
-      filter: blur(52px);
-      animation: ehAmbientPulse 10s ease-in-out infinite -4s;
-    }
-
-    html:not(.dark) .eh-ambient-orb-primary {
-      background: radial-gradient(circle, color-mix(in srgb, var(--eh-accent) 9%, transparent) 0%, transparent 70%);
-    }
-
-    html:not(.dark) .eh-ambient-orb-secondary {
-      background: radial-gradient(circle, rgba(17, 20, 24, 0.05) 0%, transparent 72%);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .eh-ambient-orb-primary,
-      .eh-ambient-orb-secondary {
-        animation: none !important;
-      }
+    html.dark #drawer-nav-list::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.14);
     }
 
     /* Unified Global Divider — Any edit here updates EVERY divider across the entire site */
@@ -282,112 +289,98 @@ globalThis.tailwind.config = {
     .theme-square-btn .icon-moon { opacity: 0; transform: scale(0.5) rotate(60deg); }
     html.dark .theme-square-btn .icon-moon { opacity: 1; transform: scale(1) rotate(0deg); }
 
-    /* Tactile Inset Search Box */
+    /* Tactile Matte Search Box */
     .tactile-search {
-      border-radius: 12px;
-      border: 1px solid var(--eh-light-border);
-      background: linear-gradient(180deg, #d7dade 0%, #e7eaed 100%);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12);
+      border-radius: var(--eh-radius-control);
+      border: 1px solid var(--eh-hairline-light);
+      background: var(--eh-light-bg);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
       transition: border-color 180ms ease, box-shadow 180ms ease;
     }
     html.dark .tactile-search {
-      border-color: var(--eh-dark-border);
-      background: linear-gradient(180deg, #0d1015 0%, #131720 100%);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      border-color: var(--eh-hairline-dark);
+      background: var(--eh-dark-bg);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
     }
-    .tactile-search:focus-within { border-color: var(--eh-accent); }
-
-    /* Tree Navigation Branch Lines (RTL) */
-    .tree-branch {
-      margin-right: 14px;
-      padding-right: 10px;
-      border-right: 1px solid var(--eh-light-border);
+    .tactile-search:focus-within {
+      border-color: rgba(15, 18, 25, 0.24);
     }
-    html.dark .tree-branch {
-      border-right-color: var(--eh-dark-border);
+    html.dark .tactile-search:focus-within {
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
-    .side-nav-btn.is-active {
-      border-color: var(--eh-accent);
-      background: linear-gradient(145deg, #f3f4f6 0%, #e1e4e8 100%);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    }
-    html.dark .side-nav-btn.is-active {
-      background: linear-gradient(145deg, #1d232e 0%, #151922 100%);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    /* Frosted Glassmorphism Surfaces */
+    /* Matte Obsidian / Charcoal-Slate Layered Surfaces (Linear / React Bits) */
     .eh-glass-bar {
-      background-color: color-mix(in srgb, var(--eh-light-card-high) 86%, transparent);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      background-color: var(--eh-light-card);
+      border-color: var(--eh-hairline-light) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
     html.dark .eh-glass-bar {
-      background-color: color-mix(in srgb, var(--eh-dark-card) 82%, transparent);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      background-color: var(--eh-dark-card);
+      border-color: var(--eh-hairline-dark) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .eh-glass-drawer {
-      background-color: color-mix(in srgb, var(--eh-light-card-high) 94%, transparent);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      background-color: var(--eh-light-card);
+      border-color: var(--eh-hairline-light) !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
     }
     html.dark .eh-glass-drawer {
-      background-color: color-mix(in srgb, var(--eh-dark-card) 90%, transparent);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background-color: var(--eh-dark-card);
+      border-color: var(--eh-hairline-dark) !important;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
     .soft-card {
-      background-color: color-mix(in srgb, var(--eh-light-card-high) 86%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      transition: transform 200ms ease, box-shadow 200ms ease, border-color 180ms ease, background-color 180ms ease;
+      background-color: var(--eh-light-card);
+      border-color: var(--eh-hairline-light) !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
     }
     html.dark .soft-card {
-      background-color: color-mix(in srgb, var(--eh-dark-card-high) 78%, transparent);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      background-color: var(--eh-dark-card-high);
+      border-color: var(--eh-hairline-dark) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
     .soft-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      border-color: var(--eh-hairline-light-hover) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
     }
     html.dark .soft-card:hover {
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-color: var(--eh-hairline-dark-hover) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
-    /* Semantic Badges (Light + Dark contrast safe) */
+    /* Minimal Monochrome & Semantic Hairline Badges */
     .eh-badge-accent {
-      background-color: color-mix(in srgb, var(--eh-accent) 14%, transparent);
-      border: 1px solid color-mix(in srgb, var(--eh-accent) 55%, transparent);
+      background-color: color-mix(in srgb, var(--eh-accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--eh-accent) 32%, transparent);
       color: var(--eh-accent-deep);
     }
     html.dark .eh-badge-accent {
-      color: var(--eh-accent);
+      color: var(--eh-accent-bright);
     }
     .eh-badge-external {
-      background-color: color-mix(in srgb, var(--eh-external) 14%, transparent);
-      border: 1px solid color-mix(in srgb, var(--eh-external) 55%, transparent);
+      background-color: color-mix(in srgb, var(--eh-external) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--eh-external) 32%, transparent);
       color: var(--eh-external);
     }
     html.dark .eh-badge-external {
       color: var(--eh-external-bright);
     }
     .eh-badge-neutral {
-      background-color: color-mix(in srgb, var(--eh-light-card) 85%, transparent);
-      border: 1px solid var(--eh-light-border);
-      color: var(--eh-light-text);
+      background-color: rgba(15, 18, 25, 0.04);
+      border: 1px solid var(--eh-hairline-light);
+      color: var(--eh-light-text-muted);
     }
     html.dark .eh-badge-neutral {
-      background-color: color-mix(in srgb, var(--eh-dark-card-high) 85%, transparent);
-      border-color: var(--eh-dark-border);
-      color: var(--eh-dark-text);
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: var(--eh-hairline-dark);
+      color: rgba(255, 255, 255, 0.78);
     }
 
-    /* React Bits Style Interactive 2D Color Picker */
+    /* React Bits Style Interactive 2D Color Picker (unclipped handle) */
     .rb-sv-pad {
       position: relative;
       width: 100%;
@@ -396,20 +389,22 @@ globalThis.tailwind.config = {
       cursor: crosshair;
       touch-action: none;
       user-select: none;
-      overflow: hidden;
-      border: 1px solid var(--eh-light-border);
+      overflow: visible;
+      border: 1px solid var(--eh-hairline-light);
     }
     html.dark .rb-sv-pad {
-      border-color: var(--eh-dark-border);
+      border-color: var(--eh-hairline-dark);
     }
     .rb-sv-white {
       position: absolute;
       inset: 0;
+      border-radius: 11px;
       background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
     }
     .rb-sv-black {
       position: absolute;
       inset: 0;
+      border-radius: 11px;
       background: linear-gradient(to top, #000000, rgba(0, 0, 0, 0));
     }
     .rb-handle {
@@ -679,12 +674,12 @@ globalThis.tailwind.config = {
   <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-state-change ease-state-change" aria-hidden="true"></div>
 
   <!-- Full-Screen Layout with Small Margins -->
-  <div id="main-workspace-content" class="relative z-10 w-full min-h-screen p-3 sm:p-4 transition-[filter] duration-state-change ease-state-change">
+  <div id="main-workspace-content" class="relative z-10 w-full min-h-screen p-3 sm:p-4 overflow-x-clip transition-[filter] duration-state-change ease-state-change">
     <div class="w-full max-w-[1440px] mx-auto min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2rem)] flex flex-col gap-4">
 
       <!-- 1. TOP HEADER BAR -->
       <header class="w-full relative z-30">
-        <div class="eh-glass-bar w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
+        <div class="eh-glass-bar w-full rounded-[20px] border border-light-outline-variant dark:border-dark-outline-variant px-4 py-2.5 flex flex-wrap min-[1360px]:flex-nowrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pr-9 md:pr-0 min-w-0 shrink-0">
             <!-- Desktop Frameless Hamburger -->
             <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print hidden md:inline-flex items-center justify-center w-8 h-8 bg-transparent border-0 text-light-on-surface dark:text-dark-on-surface hover:text-racing focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing transition-colors">
@@ -713,8 +708,8 @@ globalThis.tailwind.config = {
             <span id="hdr-hospital" class="hidden 2xl:inline font-title text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
           </div>
 
-          <!-- Desktop Quick-Nav Chamfered Tray -->
-          <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden xl:flex items-center gap-0.5 chamfer-tray bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1 shrink-0"></nav>
+          <!-- Desktop Quick-Nav Matte Tray (shown at >=1360px to guarantee zero clipping at 1280px) -->
+          <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1360px]:flex items-center gap-0.5 chamfer-tray bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-2 py-1 shrink-0"></nav>
 
           <!-- Left Side: Hebrew Date & Live Time + Bell + 32x32 Tactile Theme Square -->
           <div class="flex items-center gap-2 font-tech tabular-nums shrink-0 mr-auto md:mr-0">
@@ -2111,9 +2106,9 @@ globalThis.tailwind.config = {
         return `
           <div class="bm-node-slot" data-bm-slot="${esc(path)}">
             <div class="flex items-center gap-1">
-              <button type="button" data-bm-item="${esc(path)}" onmouseenter="onBranchItemHover('${esc(path)}')" onmouseleave="onBranchItemLeave()" onclick="${hasChildren ? `onBranchToggle('${esc(path)}')` : `onDrawerPick('${esc(path)}')`}" class="bm-item flex-1 min-w-0 ${isActive ? 'is-active' : ''}">
+              <button type="button" data-bm-item="${esc(path)}" ${hasChildren ? `aria-expanded="${String(isExpanded)}"` : ''} onmouseenter="onBranchItemHover('${esc(path)}')" onmouseleave="onBranchItemLeave()" onclick="${hasChildren ? `onBranchToggle('${esc(path)}')` : `onDrawerPick('${esc(path)}')`}" class="bm-item flex-1 min-w-0 ${isActive ? 'is-active' : ''}">
                 <span class="font-body text-label-md truncate">${esc(node.label)}</span>
-                ${hasChildren ? `<span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 shrink-0 ${isExpanded ? '-rotate-90 text-racing' : ''}" aria-hidden="true">chevron_left</span>` : ''}
+                ${hasChildren ? `<span class="bm-chev material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 shrink-0 ${isExpanded ? '-rotate-90 text-racing' : ''}" aria-hidden="true">chevron_left</span>` : ''}
               </button>
               ${hasChildren ? `
                 <button type="button" onclick="onDrawerPick('${esc(path)}')" title="פתח ${esc(node.label)}" aria-label="פתח ${esc(node.label)}" class="bm-open-btn ${isExactActive ? 'text-racing' : ''}">
@@ -2255,6 +2250,20 @@ globalThis.tailwind.config = {
           }
           const chev = trig.querySelector('.material-symbols-outlined:last-child');
           if (chev && chev.textContent.trim() === 'chevron_left') {
+            chev.classList.toggle('-rotate-90', open);
+            chev.classList.toggle('text-racing', open);
+          }
+        }
+      });
+
+      navList.querySelectorAll('.bm-node-slot').forEach(slot => {
+        const sPath = slot.getAttribute('data-bm-slot');
+        const open = expandedBranches.has(sPath);
+        const btn = slot.querySelector(':scope > div > .bm-item[aria-expanded]');
+        if (btn) {
+          btn.setAttribute('aria-expanded', String(open));
+          const chev = btn.querySelector('.bm-chev');
+          if (chev) {
             chev.classList.toggle('-rotate-90', open);
             chev.classList.toggle('text-racing', open);
           }
@@ -2604,30 +2613,30 @@ globalThis.tailwind.config = {
         tokens: [
           { varName: '--eh-accent', label: 'צבע הדגשה ראשי', def: '#FF5500' },
           { varName: '--eh-accent-bright', label: 'צבע הדגשה בריחוף', def: '#FF7733' },
-          { varName: '--eh-accent-deep', label: 'צבע הדגשה בלחיצה', def: '#CC4400' },
-          { varName: '--eh-on-accent', label: 'טקסט על צבע הדגשה', def: '#181C23' },
+          { varName: '--eh-accent-deep', label: 'צבע הדגשה (מצב בהיר)', def: '#B83B00' },
+          { varName: '--eh-on-accent', label: 'טקסט על צבע הדגשה', def: '#111116' },
         ],
       },
       {
-        label: 'מצב כהה',
+        label: 'מצב כהה (Obsidian / Slate)',
         tokens: [
-          { varName: '--eh-dark-bg', label: 'רקע עמוד כהה', def: '#0B0D10' },
-          { varName: '--eh-dark-card', label: 'רקע משטח / כרטיס', def: '#14181F' },
-          { varName: '--eh-dark-card-high', label: 'רקע משני מוגבה', def: '#191E27' },
-          { varName: '--eh-dark-text', label: 'טקסט וכותרות', def: '#F3F5F8' },
-          { varName: '--eh-dark-text-muted', label: 'טקסט משני', def: '#9CA6B4' },
-          { varName: '--eh-dark-border', label: 'קווי מסגרת והפרדה', def: '#2D333D' },
+          { varName: '--eh-dark-bg', label: 'רקע עמוד כהה', def: '#0B0B0F' },
+          { varName: '--eh-dark-card', label: 'מעטפת חיצונית (Obsidian)', def: '#14141B' },
+          { varName: '--eh-dark-card-high', label: 'כרטיס פנימי (Charcoal-Slate)', def: '#1E1E27' },
+          { varName: '--eh-dark-text', label: 'טקסט וכותרות', def: '#F5F6F8' },
+          { varName: '--eh-dark-text-muted', label: 'טקסט משני', def: '#9697A6' },
+          { varName: '--eh-dark-border', label: 'קווי מסגרת והפרדה', def: '#262632' },
         ],
       },
       {
         label: 'מצב בהיר',
         tokens: [
-          { varName: '--eh-light-bg', label: 'רקע עמוד בהיר', def: '#D4D6D8' },
-          { varName: '--eh-light-card', label: 'רקע משטח / כרטיס', def: '#E3E5E7' },
-          { varName: '--eh-light-card-high', label: 'רקע משני מוגבה', def: '#ECEEEF' },
-          { varName: '--eh-light-text', label: 'טקסט וכותרות', def: '#111418' },
-          { varName: '--eh-light-text-muted', label: 'טקסט משני', def: '#3E454E' },
-          { varName: '--eh-light-border', label: 'קווי מסגרת והפרדה', def: '#B4B9BF' },
+          { varName: '--eh-light-bg', label: 'רקע עמוד בהיר', def: '#F2F3F6' },
+          { varName: '--eh-light-card', label: 'רקע משטח / כרטיס', def: '#FFFFFF' },
+          { varName: '--eh-light-card-high', label: 'רקע משני מוגבה', def: '#F7F8FA' },
+          { varName: '--eh-light-text', label: 'טקסט וכותרות', def: '#121318' },
+          { varName: '--eh-light-text-muted', label: 'טקסט משני', def: '#575B68' },
+          { varName: '--eh-light-border', label: 'קווי מסגרת והפרדה', def: '#DFE2E8' },
         ],
       },
     ];
