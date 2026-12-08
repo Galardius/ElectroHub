@@ -44,7 +44,7 @@ export default function HomeScreen() {
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
   const [accentHex, setAccentHex] = useState(() => readAccentHex());
-  const [webglReady] = useState(() => detectWebGL());
+  const [webglReady, setWebglReady] = useState(() => detectWebGL());
   const [focusIdx, setFocusIdx] = useState(0);
 
   useEffect(() => {
@@ -191,6 +191,7 @@ export default function HomeScreen() {
                       src="/electrohub-logo.svg"
                       strands={4}
                       theme={isDark ? 'dark' : 'light'}
+                      onContextLost={() => setWebglReady(false)}
                     />
                   </LogoErrorBoundary>
                 ) : (

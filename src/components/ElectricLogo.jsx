@@ -995,12 +995,22 @@ const ElectricLogo = ({
     });
     intersectionObserver.observe(container);
 
+    const onContextLost = (e) => {
+      e.preventDefault();
+      visible = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      settingsRef.current?.onContextLost?.();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+
     resize();
     start();
 
     return () => {
       visible = false;
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost', onContextLost, false);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       container.removeEventListener('pointermove', onMove);
