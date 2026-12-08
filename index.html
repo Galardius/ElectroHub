@@ -56,7 +56,7 @@ globalThis.tailwind.config = {
       fontSize: {
         'page-title': ['26px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '800' }],
         'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
-        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '21px', fontWeight: '700' }],
         'body-md': ['14px', { lineHeight: '22px', fontWeight: '500' }],
         'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
         'tech-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
@@ -118,6 +118,8 @@ globalThis.tailwind.config = {
       } catch {}
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Play:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
@@ -165,25 +167,53 @@ globalThis.tailwind.config = {
     /* Monochrome Active Pill (White on Dark / Black on Light — One UI / Linear) */
     .eh-pill-active {
       background-color: #09090B;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
       color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 120ms ease, box-shadow 160ms ease, opacity 160ms ease;
     }
     html.dark .eh-pill-active {
       background-color: #FAFAFA;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(228, 228, 231, 0.96));
       color: #09090B;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .eh-pill-active:active,
+    .eh-pill-idle:active,
+    .eh-btn-tactile:active {
+      transform: scale(0.97);
     }
     .eh-pill-idle {
       color: var(--eh-light-text-muted);
+      transition: color 160ms ease, background-color 160ms ease, transform 120ms ease;
     }
     .eh-pill-idle:hover {
       color: var(--eh-light-text);
-      background-color: rgba(9, 9, 11, 0.05);
+      background-color: rgba(9, 9, 11, 0.055);
     }
     html.dark .eh-pill-idle {
       color: var(--eh-dark-text-muted);
     }
     html.dark .eh-pill-idle:hover {
       color: var(--eh-dark-text);
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(255, 255, 255, 0.065);
+    }
+
+    /* Tactile Secondary Button Surface */
+    .eh-btn-tactile {
+      background-color: rgba(9, 9, 11, 0.025);
+      box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+    .eh-btn-tactile:hover {
+      background-color: rgba(9, 9, 11, 0.055);
+    }
+    html.dark .eh-btn-tactile {
+      background-color: rgba(255, 255, 255, 0.035);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    html.dark .eh-btn-tactile:hover {
+      background-color: rgba(255, 255, 255, 0.07);
     }
 
     /* Nested Outer Matte Shell Wrapper for Inner Pages */
@@ -191,12 +221,13 @@ globalThis.tailwind.config = {
       border-radius: var(--eh-radius-outer);
       border: 1px solid var(--eh-hairline-light);
       background-color: var(--eh-light-card);
+      box-shadow: 0 1px 3px rgba(9, 9, 11, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.75);
       padding: 12px;
     }
     html.dark .eh-shell {
       border-color: var(--eh-hairline-dark);
       background-color: var(--eh-dark-card);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     /* Compact Density Preference */
@@ -280,38 +311,46 @@ globalThis.tailwind.config = {
       display: none;
     }
 
-    /* Light Mode WCAG AA Accent Text Override */
-    html:not(.dark) .text-racing {
-      color: var(--eh-accent-deep) !important;
-    }
-
-    /* Sleek Custom Scrollbar for Drawer & Tables */
-    #drawer-nav-list {
+    /* Sleek Custom Scrollbar for Drawer, Contacts & Smart Search */
+    #drawer-nav-list,
+    #contacts-scroll-area,
+    #eh-smart-search-results {
       scrollbar-width: thin;
       scrollbar-color: rgba(15, 18, 25, 0.18) transparent;
     }
-    html.dark #drawer-nav-list {
+    html.dark #drawer-nav-list,
+    html.dark #contacts-scroll-area,
+    html.dark #eh-smart-search-results {
       scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
     }
-    #drawer-nav-list::-webkit-scrollbar {
+    #drawer-nav-list::-webkit-scrollbar,
+    #contacts-scroll-area::-webkit-scrollbar,
+    #eh-smart-search-results::-webkit-scrollbar {
       width: 5px;
     }
-    #drawer-nav-list::-webkit-scrollbar-track {
+    #drawer-nav-list::-webkit-scrollbar-track,
+    #contacts-scroll-area::-webkit-scrollbar-track,
+    #eh-smart-search-results::-webkit-scrollbar-track {
       background: transparent;
     }
-    #drawer-nav-list::-webkit-scrollbar-thumb {
+    #drawer-nav-list::-webkit-scrollbar-thumb,
+    #contacts-scroll-area::-webkit-scrollbar-thumb,
+    #eh-smart-search-results::-webkit-scrollbar-thumb {
       background-color: rgba(15, 18, 25, 0.18);
       border-radius: 9999px;
     }
-    html.dark #drawer-nav-list::-webkit-scrollbar-thumb {
+    html.dark #drawer-nav-list::-webkit-scrollbar-thumb,
+    html.dark #contacts-scroll-area::-webkit-scrollbar-thumb,
+    html.dark #eh-smart-search-results::-webkit-scrollbar-thumb {
       background-color: rgba(255, 255, 255, 0.14);
     }
 
-    /* Unified Global Divider — Any edit here updates EVERY divider across the entire site */
+    /* Unified Global Divider — Inset equally on both ends, never touches container edges */
     .eh-divider {
       position: relative;
       height: var(--eh-divider-height);
-      width: 100%;
+      width: calc(100% - 2rem);
+      margin-inline: auto;
       background: var(--eh-light-border);
       opacity: var(--eh-divider-opacity);
       overflow: hidden;
@@ -335,32 +374,29 @@ globalThis.tailwind.config = {
       100% { right: 110%; }
     }
 
-    /* Minimalist Matte Header Theme Button (32x32 Monochrome) */
+    /* Minimalist Matte Header Theme Button (32x32 Borderless Monochrome) */
     .theme-square-btn {
       position: relative;
       width: 32px;
       height: 32px;
-      border-radius: 9px;
-      border: 1px solid var(--eh-hairline-light);
+      border-radius: 8px;
+      border: 0;
       background: transparent;
       color: var(--eh-light-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 140ms ease, border-color 180ms ease, background-color 180ms ease;
+      transition: transform 140ms ease, color 180ms ease, background-color 180ms ease;
     }
     html.dark .theme-square-btn {
-      border-color: var(--eh-hairline-dark);
       color: var(--eh-dark-text);
     }
     .theme-square-btn:hover {
-      background-color: rgba(9, 9, 11, 0.05);
-      border-color: var(--eh-hairline-light-hover);
+      background-color: rgba(9, 9, 11, 0.055);
     }
     html.dark .theme-square-btn:hover {
       background-color: rgba(255, 255, 255, 0.07);
-      border-color: var(--eh-hairline-dark-hover);
     }
     .theme-square-btn:active {
       transform: scale(0.95);
@@ -422,39 +458,51 @@ globalThis.tailwind.config = {
     .soft-card {
       background-color: var(--eh-light-card);
       border-color: var(--eh-hairline-light) !important;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 6px 16px rgba(9, 9, 11, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
     }
     html.dark .soft-card {
       background-color: var(--eh-dark-card-high);
       border-color: var(--eh-hairline-dark) !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     .soft-card:hover {
       border-color: var(--eh-hairline-light-hover) !important;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+      box-shadow: 0 4px 12px rgba(9, 9, 11, 0.06), 0 10px 24px rgba(9, 9, 11, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     html.dark .soft-card:hover {
       border-color: var(--eh-hairline-dark-hover) !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    button.soft-card:hover,
+    a.soft-card:hover,
+    .eh-card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--eh-accent) 35%, transparent) !important;
+    }
+    button.soft-card:active,
+    a.soft-card:active {
+      transform: translateY(0) scale(0.99);
+    }
+    .eh-card-footer {
+      border-top: 1px solid var(--eh-hairline-light);
+      background-color: var(--eh-light-card-high);
+    }
+    html.dark .eh-card-footer {
+      border-top-color: var(--eh-hairline-dark);
+      background-color: color-mix(in srgb, var(--eh-dark-card) 72%, transparent);
     }
 
     /* Minimal Monochrome & Semantic Hairline Badges */
     .eh-badge-accent {
       background-color: color-mix(in srgb, var(--eh-accent) 12%, transparent);
       border: 1px solid color-mix(in srgb, var(--eh-accent) 32%, transparent);
-      color: var(--eh-accent-deep);
-    }
-    html.dark .eh-badge-accent {
-      color: var(--eh-accent-bright);
+      color: var(--eh-accent);
     }
     .eh-badge-external {
       background-color: color-mix(in srgb, var(--eh-external) 12%, transparent);
       border: 1px solid color-mix(in srgb, var(--eh-external) 32%, transparent);
       color: var(--eh-external);
-    }
-    html.dark .eh-badge-external {
-      color: var(--eh-external-bright);
     }
     .eh-badge-neutral {
       background-color: rgba(15, 18, 25, 0.04);
@@ -569,11 +617,8 @@ globalThis.tailwind.config = {
       background-color: color-mix(in srgb, var(--eh-dark-border) 42%, transparent);
     }
     .bm-trigger.is-active {
-      color: var(--eh-accent-deep);
-      font-weight: 700;
-    }
-    html.dark .bm-trigger.is-active {
       color: var(--eh-accent);
+      font-weight: 700;
     }
     /* Signature vertical trunk stub on section headers */
     .bm-trunk-stub {
@@ -690,7 +735,7 @@ globalThis.tailwind.config = {
       background-color: color-mix(in srgb, var(--eh-dark-border) 35%, transparent);
     }
     .bm-item.is-active {
-      color: var(--eh-accent-deep);
+      color: var(--eh-accent);
       font-weight: 700;
     }
     html.dark .bm-item.is-active {
@@ -703,6 +748,105 @@ globalThis.tailwind.config = {
       .bm-trunk-stub {
         transition: none !important;
       }
+    }
+
+    /* RTL Breadcrumbs Component (Docked inside Header) */
+    .breadcrumb-bar {
+      direction: rtl;
+      padding: 7px 14px;
+      font-family: "Heebo", sans-serif;
+      font-size: 13px;
+    }
+    .breadcrumb-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .breadcrumb-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .breadcrumb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      color: var(--eh-light-text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 180ms ease, background-color 180ms ease;
+    }
+    html.dark .breadcrumb-link {
+      color: var(--eh-dark-text-muted);
+    }
+    .breadcrumb-link:hover {
+      color: var(--eh-light-text);
+      background-color: color-mix(in srgb, var(--eh-light-text) 6%, transparent);
+    }
+    html.dark .breadcrumb-link:hover {
+      color: var(--eh-dark-text);
+      background-color: color-mix(in srgb, var(--eh-dark-text) 7%, transparent);
+    }
+    .breadcrumb-link:focus-visible {
+      outline: 2px solid var(--eh-accent);
+      outline-offset: 2px;
+    }
+    .breadcrumb-sep {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--eh-light-text-muted);
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+    html.dark .breadcrumb-sep {
+      color: var(--eh-dark-text-muted);
+    }
+    .breadcrumb-current {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      font-weight: 700;
+      color: var(--eh-accent);
+    }
+
+    /* Skeleton Shimmer Loading Placeholders (Zero Layout Shift) */
+    @keyframes eh-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .eh-skeleton-shimmer {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--eh-light-text) 6%, transparent) 25%,
+        color-mix(in srgb, var(--eh-light-text) 13%, transparent) 50%,
+        color-mix(in srgb, var(--eh-light-text) 6%, transparent) 75%
+      );
+      background-size: 200% 100%;
+      animation: eh-shimmer 1.6s ease-in-out infinite;
+    }
+    html.dark .eh-skeleton-shimmer {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--eh-dark-text) 6%, transparent) 25%,
+        color-mix(in srgb, var(--eh-dark-text) 13%, transparent) 50%,
+        color-mix(in srgb, var(--eh-dark-text) 6%, transparent) 75%
+      );
+      background-size: 200% 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eh-skeleton-shimmer {
+        animation: none;
+      }
+    }
+    html.eh-reduced-motion .eh-skeleton-shimmer {
+      animation: none !important;
     }
 
     @media print {
@@ -755,92 +899,139 @@ globalThis.tailwind.config = {
   <div id="main-workspace-content" class="relative z-10 w-full min-h-screen p-3 sm:p-4 overflow-x-clip transition-[filter] duration-state-change ease-state-change">
     <div class="w-full max-w-[1440px] mx-auto min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2rem)] flex flex-col gap-4">
 
-      <!-- 1. TOP HEADER BAR (Ultra-Clean Minimalist Monochrome — Zero Overflow on Desktop & Mobile) -->
+      <!-- 1. TOP HEADER BAR + DOCKED BREADCRUMBS & UTILITY ICONS (Unified Single Panel) -->
       <header class="w-full relative z-30">
-        <div class="eh-glass-bar w-full rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant px-3 sm:px-3.5 py-2 flex items-center justify-between gap-2 sm:gap-3">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
-            <!-- Unified Inline Hamburger (Mobile + Desktop — never floats or clips at 390px) -->
-            <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print inline-flex items-center justify-center w-8 h-8 rounded-[9px] bg-transparent border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant hover:bg-black/5 dark:hover:bg-white/[0.06] text-light-on-surface dark:text-dark-on-surface transition-colors shrink-0">
-              <span class="w-4 h-3 flex flex-col justify-between" aria-hidden="true">
-                <span class="block w-4 h-0.5 rounded-full bg-current"></span>
-                <span class="block w-4 h-0.5 rounded-full bg-current"></span>
-                <span class="block w-4 h-0.5 rounded-full bg-current"></span>
-              </span>
-            </button>
-
-            <!-- Brand Logo -->
-            <button type="button" onclick="navigateTo('home')" class="font-tech text-[19px] font-bold text-light-on-surface dark:text-dark-on-surface tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-1.5 shrink-0">
-              <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
-            </button>
-
-            <span class="hidden sm:inline-block w-px h-3.5 bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
-            <span id="hdr-department" class="hidden sm:inline font-title text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-            <span id="hdr-badge" class="hidden" aria-hidden="true"></span>
-            <span id="hdr-unit" class="hidden" aria-hidden="true"></span>
-            <span id="hdr-hospital" class="hidden" aria-hidden="true"></span>
-          </div>
-
-          <!-- Desktop Quick-Nav Matte Pill Tray (Fits cleanly from 1180px+) -->
-          <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1180px]:flex items-center gap-0.5 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-1 min-w-0"></nav>
-
-          <!-- Left Side: Compact Clock + Bell + Minimal Monochrome Theme Button -->
-          <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
-            <div class="flex items-center gap-2">
-              <span id="header-date" class="hidden 2xl:inline text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-              <span class="hidden 2xl:inline-block w-px h-3 bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
-              <span id="header-time" dir="ltr" class="text-[13px] text-light-on-surface dark:text-dark-on-surface font-bold">00:00:00</span>
-            </div>
-
-            <!-- Notification Bell -->
-            <div class="relative no-print">
-              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
-                <span id="bell-count" dir="ltr" class="hidden absolute -top-1.5 -left-1.5 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
+        <div class="eh-glass-bar w-full rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-visible">
+          <!-- Top Half: Brand + Quick Nav + Date/Time Pinned Left -->
+          <div class="w-full px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
+              <!-- Unified Inline Hamburger (Mobile + Desktop — never floats or clips at 390px) -->
+              <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print inline-flex items-center justify-center w-8 h-8 rounded-[9px] bg-transparent border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant hover:bg-black/5 dark:hover:bg-white/[0.06] text-light-on-surface dark:text-dark-on-surface transition-colors shrink-0">
+                <span class="w-4 h-3 flex flex-col justify-between" aria-hidden="true">
+                  <span class="block w-4 h-0.5 rounded-full bg-current"></span>
+                  <span class="block w-4 h-0.5 rounded-full bg-current"></span>
+                  <span class="block w-4 h-0.5 rounded-full bg-current"></span>
+                </span>
               </button>
 
-              <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[108px] sm:top-auto sm:mt-2 sm:w-80 rounded-[16px] eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
-                <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
-                  <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
-                  <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
-                  <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                </div>
-                <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
-                  <span id="bell-defects-heading" class="font-label text-label-md text-external dark:text-external-bright"></span>
-                  <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                </div>
-              </div>
+              <!-- Brand Logo -->
+              <button type="button" onclick="navigateTo('home')" class="font-tech text-[19px] font-bold text-light-on-surface dark:text-dark-on-surface tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-1.5 shrink-0">
+                <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
+              </button>
+
+              <span class="hidden sm:inline-block w-px h-[1em] bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
+              <span id="hdr-department" class="hidden sm:inline font-title text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
+              <span id="hdr-badge" class="hidden" aria-hidden="true"></span>
+              <span id="hdr-unit" class="hidden" aria-hidden="true"></span>
+              <span id="hdr-hospital" class="hidden" aria-hidden="true"></span>
             </div>
 
-            <button id="theme-toggle-btn" type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="no-print theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
-              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-              </svg>
-              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-              </svg>
-            </button>
+            <!-- Desktop Quick-Nav Matte Pill Tray (Fits cleanly from 1180px+) -->
+            <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1180px]:flex items-center gap-0.5 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-1 min-w-0"></nav>
+
+            <!-- Left Edge: Date + Clock Only -->
+            <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
+              <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
+              <span class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
+              <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00:00</span>
+            </div>
+          </div>
+
+          <!-- Centered Inset Divider (Cut at Both Ends) -->
+          <div class="eh-divider no-print"></div>
+
+          <!-- Bottom Half: Breadcrumbs (Right) + 3 Borderless Utility Icons (Left) -->
+          <div id="breadcrumb-bar" class="no-print w-full px-4 py-2.5 flex items-center justify-between gap-3">
+            <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0 p-0" aria-label="פירורי לחם"></nav>
+
+            <div class="flex items-center gap-1.5 shrink-0 mr-auto">
+              <!-- 1. Smart Search Icon (Borderless) -->
+              <button id="smart-search-trigger" type="button" onclick="window.openSmartSearch && window.openSmartSearch()" aria-label="חיפוש חכם (Ctrl+K)" title="חיפוש חכם (Ctrl+K)" class="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+              </button>
+
+              <span class="w-px h-4 bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>
+
+              <!-- 2. Notification Bell Icon (Borderless) -->
+              <div class="relative">
+                <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+                  <span id="bell-count" dir="ltr" class="hidden absolute -top-1 -left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
+                </button>
+
+                <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[118px] sm:top-auto sm:mt-2 sm:w-80 rounded-[16px] eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
+                  <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+                    <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
+                    <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
+                    <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
+                    <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
+                    <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+                  </div>
+                </div>
+              </div>
+
+              <span class="w-px h-4 bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>
+
+              <!-- 3. Theme Toggle Icon (Borderless) -->
+              <button id="theme-toggle-btn" type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </header>
-
-      <!-- 2. BACK ARROW + BREADCRUMBS BAR (Hidden on Home) -->
-      <div id="breadcrumb-bar" class="no-print hidden items-center gap-2 px-1">
-        <button type="button" onclick="navigateBack()" aria-label="חזרה לשלב הקודם" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing transition-colors shrink-0">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-        </button>
-        <nav id="breadcrumb-trail" aria-label="מיקום נוכחי" class="flex flex-wrap items-center gap-1.5 text-title-sm"></nav>
-      </div>
 
       <!-- 3. MAIN WORKSPACE -->
       <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4 pb-6">
 
         <!-- HOME VIEW (React + OGL ElectricLogo Island) -->
         <section id="view-home" class="hidden flex-col flex-1">
-          <div id="home-react-root" class="w-full flex-1 flex flex-col"></div>
+          <div id="home-react-root" class="w-full flex-1 flex flex-col">
+            <!-- Initial Skeleton Shimmer while React island mounts -->
+            <div role="status" aria-label="טוען מסך בית..." class="w-full flex-1 flex flex-col gap-5 px-1 pt-2">
+              <div class="eh-shell p-6 flex flex-col gap-4">
+                <div class="h-4 w-48 rounded-md eh-skeleton-shimmer"></div>
+                <div class="h-8 w-72 max-w-full rounded-md eh-skeleton-shimmer"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+                  <div class="rounded-[14px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface-container dark:bg-dark-surface-container p-4 space-y-3">
+                    <div class="h-4 w-2/3 rounded-md eh-skeleton-shimmer"></div>
+                    <div class="h-3 w-1/2 rounded-md eh-skeleton-shimmer"></div>
+                    <div class="pt-2 flex justify-between gap-3">
+                      <div class="h-6 w-20 rounded-[10px] eh-skeleton-shimmer"></div>
+                      <div class="h-6 w-14 rounded-[10px] eh-skeleton-shimmer"></div>
+                    </div>
+                  </div>
+                  <div class="rounded-[14px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface-container dark:bg-dark-surface-container p-4 space-y-3">
+                    <div class="h-4 w-2/3 rounded-md eh-skeleton-shimmer"></div>
+                    <div class="h-3 w-1/2 rounded-md eh-skeleton-shimmer"></div>
+                    <div class="pt-2 flex justify-between gap-3">
+                      <div class="h-6 w-20 rounded-[10px] eh-skeleton-shimmer"></div>
+                      <div class="h-6 w-14 rounded-[10px] eh-skeleton-shimmer"></div>
+                    </div>
+                  </div>
+                  <div class="rounded-[14px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface-container dark:bg-dark-surface-container p-4 space-y-3 hidden lg:block">
+                    <div class="h-4 w-2/3 rounded-md eh-skeleton-shimmer"></div>
+                    <div class="h-3 w-1/2 rounded-md eh-skeleton-shimmer"></div>
+                    <div class="pt-2 flex justify-between gap-3">
+                      <div class="h-6 w-20 rounded-[10px] eh-skeleton-shimmer"></div>
+                      <div class="h-6 w-14 rounded-[10px] eh-skeleton-shimmer"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- SCHEDULE VIEW (Annual 12x12 Matrix + Interactive Split Detail Panel + Week Sub-Branches) -->
@@ -961,29 +1152,35 @@ globalThis.tailwind.config = {
           </div>
         </section>
 
-        <!-- CONTACTS VIEW (Search + Domain Filter + Multi-Phone Click-to-Call Cards) -->
+        <!-- CONTACTS VIEW (Scrollable Glass Pane + Sticky Category Tabs + Option-A Rows) -->
         <section id="view-contacts" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="chamfer-panel soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="flex flex-col gap-1">
-                <h1 id="contacts-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-                <p id="contacts-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-              </div>
-              <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
-                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                <input id="contacts-search-input" type="search" autocomplete="off" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div id="contacts-cat-tabs" role="tablist" aria-label="סינון לפי תחום ספק" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit"></div>
-              <span id="contacts-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
-            </div>
+          <div class="flex flex-col gap-1">
+            <h1 id="contacts-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
+            <p id="contacts-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
           </div>
 
           <div class="eh-divider eh-divider--animated"></div>
 
           <div class="eh-shell">
-            <div id="contacts-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div class="relative h-[560px] flex flex-col overflow-hidden rounded-[14px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface-container dark:bg-dark-surface-container">
+              <!-- Fixed Top Category Bar (Breadcrumb-Style Links + Subtle Vertical Dividers) -->
+              <header class="shrink-0 z-20 bg-light-surface-container/90 dark:bg-dark-surface-container/90 backdrop-blur-md px-4 py-3">
+                <div id="contacts-cat-tabs" role="tablist" aria-label="סינון לפי תחום ספק" class="flex flex-wrap items-center gap-1.5"></div>
+              </header>
+              <div class="eh-divider"></div>
+
+              <!-- Scrollable List Area (Scrollbar Starts Strictly Below Divider, Right Edge) -->
+              <div id="contacts-scroll-area" dir="ltr" onscroll="handleContactsScroll(this)" class="flex-1 min-h-0 overflow-y-auto">
+                <div dir="rtl">
+                  <!-- Option-A Rows (Right-Aligned Name | Details, Left-Aligned Phone + Actions) -->
+                  <div id="contacts-cards-grid" class="grid grid-cols-1 gap-2.5 p-3 sm:p-4"></div>
+                </div>
+              </div>
+
+              <button id="contacts-scroll-top" type="button" onclick="scrollContactsToTop()" aria-label="חזרה לראש הרשימה" class="hidden absolute bottom-4 left-4 z-30 rounded-full px-3.5 py-1.5 text-label-md font-label eh-pill-active shadow-lg">
+                ↑ למעלה
+              </button>
+            </div>
           </div>
         </section>
 
@@ -1040,7 +1237,7 @@ globalThis.tailwind.config = {
               <div class="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
                 <div class="flex flex-col gap-1 min-w-0 flex-1">
                   <span id="insp-badge" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"></span>
-                  <h1 id="insp-title" class="font-title text-[20px] sm:text-[22px] font-extrabold leading-snug text-light-on-surface dark:text-dark-on-surface"></h1>
+                  <h1 id="insp-title" class="font-title text-headline-md sm:text-page-title leading-snug text-light-on-surface dark:text-dark-on-surface"></h1>
                 </div>
                 <button id="mark-all-ok-btn" type="button" class="no-print h-9 px-4 rounded-[10px] eh-pill-active font-title text-label-md hover:opacity-90 transition-opacity shrink-0"></button>
               </div>
@@ -1116,7 +1313,7 @@ globalThis.tailwind.config = {
                   <span id="hex-active-preview" class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant shrink-0" style="background-color:#FF5500;"></span>
                   <div class="flex flex-col">
                     <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבע הדגשה</h2>
-                    <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">משפיע על קו הענפים, סמנים והדגשות נקודתיות בלבד</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">משפיע על קו הענפים, סמנים והדגשות נקודתיות בלבד</span>
                   </div>
                 </div>
                 <div id="accent-presets" class="flex flex-wrap items-center gap-2"></div>
@@ -1150,46 +1347,49 @@ globalThis.tailwind.config = {
 
           <!-- 2. Interface Preferences (One UI / Linear Segmented Rows) -->
           <div class="eh-shell">
-            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant flex flex-col">
               <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-0.5">
                   <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מצב תצוגה</span>
-                  <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">כהה מינימליסטי (Obsidian) או בהיר נקי</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כהה מינימליסטי (Obsidian) או בהיר נקי</span>
                 </div>
                 <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-                  <button type="button" id="pref-theme-dark" onclick="setThemeMode('dark')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">כהה</button>
-                  <button type="button" id="pref-theme-light" onclick="setThemeMode('light')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">בהיר</button>
+                  <button type="button" id="pref-theme-dark" onclick="setThemeMode('dark')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">כהה</button>
+                  <button type="button" id="pref-theme-light" onclick="setThemeMode('light')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">בהיר</button>
                 </div>
               </div>
+              <div class="eh-divider"></div>
 
               <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-0.5">
                   <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">צפיפות טבלאות וכרטיסים</span>
-                  <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב קומפקטי מציג יותר שורות במסכי הציוד והמסמכים</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב קומפקטי מציג יותר שורות במסכי הציוד והמסמכים</span>
                 </div>
                 <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-                  <button type="button" id="pref-density-normal" onclick="setDensityMode('normal')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">רגיל</button>
-                  <button type="button" id="pref-density-compact" onclick="setDensityMode('compact')" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">קומפקטי</button>
+                  <button type="button" id="pref-density-normal" onclick="setDensityMode('normal')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">רגיל</button>
+                  <button type="button" id="pref-density-compact" onclick="setDensityMode('compact')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">קומפקטי</button>
                 </div>
               </div>
+              <div class="eh-divider"></div>
 
               <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-0.5">
                   <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">אנימציות ומעברי דף</span>
-                  <span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">כיבוי מעברי GSAP לעבודה מהירה במכשירים חלשים</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כיבוי מעברי GSAP לעבודה מהירה במכשירים חלשים</span>
                 </div>
                 <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-                  <button type="button" id="pref-motion-full" onclick="setMotionMode(false)" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">פעיל</button>
-                  <button type="button" id="pref-motion-reduced" onclick="setMotionMode(true)" class="px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors">מופחת</button>
+                  <button type="button" id="pref-motion-full" onclick="setMotionMode(false)" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">פעיל</button>
+                  <button type="button" id="pref-motion-reduced" onclick="setMotionMode(true)" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">מופחת</button>
                 </div>
               </div>
+              <div class="eh-divider"></div>
 
               <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-col gap-0.5">
                   <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">נתונים מקומיים במכשיר</span>
-                  <span id="pref-storage-summary" class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">0 טיוטות · 0 ליקויים פתוחים</span>
+                  <span id="pref-storage-summary" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">0 טיוטות · 0 ליקויים פתוחים</span>
                 </div>
-                <button type="button" onclick="clearLocalInspectionData()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] font-label text-[13px] text-light-on-surface dark:text-dark-on-surface transition-colors">נקה טיוטות וליקויים</button>
+                <button type="button" onclick="clearLocalInspectionData()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors">נקה טיוטות וליקויים</button>
               </div>
             </div>
           </div>
@@ -1324,6 +1524,34 @@ globalThis.tailwind.config = {
         .join('');
     }
 
+    function createEquipmentSkeletonHTML() {
+      return `
+        <div aria-hidden="true" class="rounded-[14px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface-container dark:bg-dark-surface-container p-4 space-y-3">
+          <div class="h-4 w-2/3 rounded-md eh-skeleton-shimmer"></div>
+          <div class="h-3 w-1/2 rounded-md eh-skeleton-shimmer"></div>
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <div class="h-6 w-20 rounded-[10px] eh-skeleton-shimmer"></div>
+            <div class="h-6 w-14 rounded-[10px] eh-skeleton-shimmer"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createSkeletonGridHTML(count = 6) {
+      return `<div role="status" aria-label="טוען נתונים..." class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${Array.from({ length: count }, createEquipmentSkeletonHTML).join('')}</div>`;
+    }
+
+    function createTableSkeletonHTML(cols = 5, rows = 5) {
+      const cells = Array.from({ length: cols }, () => `<td class="py-3 px-3"><div class="h-4 w-4/5 rounded-md eh-skeleton-shimmer"></div></td>`).join('');
+      return Array.from({ length: rows }, () => `<tr aria-hidden="true">${cells}</tr>`).join('');
+    }
+
+    window.ElectroHubSkeleton = {
+      card: createEquipmentSkeletonHTML,
+      grid: createSkeletonGridHTML,
+      rows: createTableSkeletonHTML,
+    };
+
     function renderDesktopQuickNav() {
       const container = document.getElementById('desktop-quick-nav');
       if (!container) return;
@@ -1332,7 +1560,7 @@ globalThis.tailwind.config = {
       container.innerHTML = topNodes.map(node => {
         const active = rootSection === node.id;
         return `
-          <button type="button" onclick="navigateTo('${node.id}')" aria-current="${active ? 'page' : 'false'}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9px] font-label text-[12.5px] whitespace-nowrap transition-colors ${
+          <button type="button" onclick="navigateTo('${node.id}')" aria-current="${active ? 'page' : 'false'}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9px] font-label text-label-md whitespace-nowrap transition-colors ${
             active ? 'eh-pill-active' : 'eh-pill-idle'
           }">
             ${node.icon ? `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">${node.icon}</span>` : ''}
@@ -1351,12 +1579,12 @@ globalThis.tailwind.config = {
     function scheduleBadgeCls(text) {
       if (text === '—') return 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
       if (text.includes('ולידציה') || text.includes('בודק') || text.includes('יגב') || text.includes('שנתי')) {
-        return 'inline-block px-2.5 py-1 rounded-sm eh-badge-external font-label text-[12px]';
+        return 'inline-block px-2.5 py-1 rounded-sm eh-badge-external font-label text-tech-sm';
       }
       if (text.includes('כימי')) {
-        return 'inline-block px-2.5 py-1 rounded-sm eh-badge-accent font-label text-[12px]';
+        return 'inline-block px-2.5 py-1 rounded-sm eh-badge-accent font-label text-tech-sm';
       }
-      return 'inline-block px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-[12px]';
+      return 'inline-block px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-tech-sm';
     }
 
     function renderScheduleDetail(groupName) {
@@ -1382,16 +1610,16 @@ globalThis.tailwind.config = {
 
       panel.innerHTML = `
         <div class="flex flex-col gap-1 border-b border-light-outline-variant dark:border-dark-outline-variant pb-3">
-          <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(sv.detailHeading || 'מפרט טיפול ופרטי ביצוע')}</span>
+          <span class="font-label text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(sv.detailHeading || 'מפרט טיפול ופרטי ביצוע')}</span>
           <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">${esc(groupName)}</h2>
-          ${detail.vendor ? `<span class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">גורם אחראי / ספק: ${esc(detail.vendor)}</span>` : ''}
+          ${detail.vendor ? `<span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">גורם אחראי / ספק: ${esc(detail.vendor)}</span>` : ''}
         </div>
         ${row ? `
           <div class="flex flex-col gap-1.5">
             ${[0, 1, 2].map(i => `
               <div class="rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 flex items-center justify-between gap-2">
-                <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">${esc(months[i] || '')}</span>
-                <span class="font-body text-[12.5px] text-light-on-surface dark:text-dark-on-surface text-left">${esc(row[i + 1] || '—')}</span>
+                <span class="font-label text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">${esc(months[i] || '')}</span>
+                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface text-left">${esc(row[i + 1] || '—')}</span>
               </div>
             `).join('')}
           </div>
@@ -1403,7 +1631,7 @@ globalThis.tailwind.config = {
         <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
           <div class="flex flex-wrap items-center gap-1.5">${phonesHtml}</div>
           ${detail.targetPath ? `
-            <button type="button" onclick="navigateTo('${esc(detail.targetPath)}')" class="inline-flex items-center gap-1 h-8 px-3 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-[12.5px] transition-colors">
+            <button type="button" onclick="navigateTo('${esc(detail.targetPath)}')" class="inline-flex items-center gap-1 h-8 px-3 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors">
               <span>${esc(sv.openEquipmentLabel || 'לענף הציוד')}</span>
               <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_left</span>
             </button>
@@ -1574,9 +1802,9 @@ globalThis.tailwind.config = {
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
             <td class="py-2.5 px-3">
               <div class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(r.name)}</div>
-              ${r.notes ? `<div class="text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">${esc(r.notes)}</div>` : ''}
+              ${r.notes ? `<div class="text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">${esc(r.notes)}</div>` : ''}
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-[12px]">${esc(r.domain)}</span></td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(r.domain)}</span></td>
             <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(r.dept)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface dark:text-dark-on-surface font-bold">${esc(r.qty)}</td>
             <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(r.vendor || '—')}</td>
@@ -1642,7 +1870,7 @@ globalThis.tailwind.config = {
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.exam ?? 0)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.cribs ?? 0)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right font-bold ${b.highlight ? 'text-racing' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(b.total)}</td>
-            <td class="py-2.5 px-3 text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.note || '—')}</td>
+            <td class="py-2.5 px-3 text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.note || '—')}</td>
           </tr>
         `).join('');
       }
@@ -1666,7 +1894,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">${esc(card.title)}</h2>
-              <span class="px-2.5 py-1 rounded-[8px] font-label text-[12px] tabular-nums shrink-0 ${card.countTone === 'accent' ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(card.count)}</span>
+              <span class="px-2.5 py-1 rounded-[8px] font-label text-tech-sm tabular-nums shrink-0 ${card.countTone === 'accent' ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(card.count)}</span>
             </div>
             <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(card.description)}</p>
           </div>
@@ -1735,7 +1963,7 @@ globalThis.tailwind.config = {
         <article id="fault-item-${idx}" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-[12px]">${esc(f.deptLabel || '')}</span>
+              <span class="px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(f.deptLabel || '')}</span>
               ${f.code
                 ? `<span dir="ltr" class="px-2.5 py-1 rounded-sm eh-badge-accent font-tech text-tech-sm tabular-nums">${esc(f.code)}</span>`
                 : `<span dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">#${esc(f.id ?? idx + 1)}</span>`}
@@ -1746,7 +1974,7 @@ globalThis.tailwind.config = {
           <div class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-3">
             ${f.fix
               ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold text-light-on-surface dark:text-dark-on-surface">${esc(fv.fixPrefix || '')}</strong>${esc(f.fix)}</p>`
-              : `<p class="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>`}
+              : `<p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>`}
           </div>
         </article>
       `).join('');
@@ -1784,47 +2012,96 @@ globalThis.tailwind.config = {
     }
 
     // ==========================================================
-    //  VIEW: CONTACTS & VENDORS (Search + Domain Filter + Multi-Phone)
+    //  VIEW: CONTACTS & VENDORS (Category Counts + Option-A Rows)
     // ==========================================================
     let activeContactsCat = 'all';
+    let contactCopyTimers = {};
+
+    function handleContactsScroll(el) {
+      const topBtn = document.getElementById('contacts-scroll-top');
+      if (!topBtn || !el) return;
+      topBtn.classList.toggle('hidden', el.scrollTop <= 55);
+    }
+
+    function scrollContactsToTop() {
+      const area = document.getElementById('contacts-scroll-area');
+      if (area) area.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const CONTACTS_COPY_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const CONTACTS_CHECK_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    async function copyContactPhone(idx, phone) {
+      if (!phone) return;
+      try {
+        await navigator.clipboard.writeText(phone);
+      } catch {
+        const el = document.createElement('textarea');
+        el.value = phone;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      }
+      const btn = document.getElementById(`contact-copy-btn-${idx}`);
+      if (!btn) return;
+      if (contactCopyTimers[idx]) window.clearTimeout(contactCopyTimers[idx]);
+      btn.innerHTML = CONTACTS_CHECK_ICON;
+      contactCopyTimers[idx] = window.setTimeout(() => {
+        btn.innerHTML = CONTACTS_COPY_ICON;
+      }, 1300);
+    }
 
     function renderContactsCards() {
       const cv = CONTENT.contactsView || {};
       const list = (CONTENT.itemsByPath && CONTENT.itemsByPath.contacts) || [];
-      const searchEl = document.getElementById('contacts-search-input');
-      const q = ((searchEl && searchEl.value) || '').trim().toLowerCase();
       const grid = document.getElementById('contacts-cards-grid');
-      const countEl = document.getElementById('contacts-count');
 
-      const filtered = list.filter(c => {
-        const catOk = activeContactsCat === 'all' || c.category === activeContactsCat;
-        if (!catOk) return false;
-        if (!q) return true;
-        const hay = `${c.title || ''} ${c.domain || ''} ${c.meta || ''} ${c.notes || ''} ${c.phone || ''}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      if (countEl) countEl.textContent = `מציג ${filtered.length} מתוך ${list.length} ספקים`;
+      const filtered = list.filter(c => activeContactsCat === 'all' || c.category === activeContactsCat);
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-md soft-card border border-light-outline-variant dark:border-dark-outline-variant p-6 text-center text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(CONTENT.search.noResults)}</div>`;
+        grid.innerHTML = `<div class="rounded-[12px] soft-card border border-light-outline-variant dark:border-dark-outline-variant p-6 text-center text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(CONTENT.search.noResults)}</div>`;
         return;
       }
 
+      const phoneIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+      const mailIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+
       grid.innerHTML = filtered.map((c, idx) => {
-        const phonesHtml = renderPhoneChips(c.phone);
+        const rawPhone = (c.phone || '').trim();
+        const primaryPhone = rawPhone.split(/[\/,]/)[0].trim();
+        const telHref = primaryPhone.replace(/[^0-9+*#]/g, '');
+        const hasPhone = Boolean(telHref);
+        const hasEmail = Boolean((c.email || '').trim());
+        const detailText = c.meta || c.domain || c.notes || '';
+
+        const callAction = hasPhone
+          ? `<a href="tel:${esc(telHref)}" title="חיוג אל ${esc(primaryPhone)}" aria-label="חיוג אל ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${phoneIcon}</a>`
+          : `<span title="${esc(cv.noPhoneLabel || 'ממתין לאימות')}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] opacity-35 text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed">${phoneIcon}</span>`;
+
+        const mailAction = hasEmail
+          ? `<a href="mailto:${esc(c.email)}" title="שלח מייל אל ${esc(c.email)}" aria-label="שלח מייל אל ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${mailIcon}</a>`
+          : '';
+
+        const copyAction = hasPhone
+          ? `<button id="contact-copy-btn-${idx}" type="button" onclick="copyContactPhone(${idx}, '${esc(primaryPhone).replace(/'/g, "\\'")}')" title="העתק מספר" aria-label="העתק מספר טלפון של ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${CONTACTS_COPY_ICON}</button>`
+          : `<span class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] opacity-35 text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed">${CONTACTS_COPY_ICON}</span>`;
+
         return `
-          <article id="contact-item-${idx}" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
-            <div class="flex flex-col gap-2">
-              <div class="flex items-center justify-between gap-2">
-                <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">${esc(c.title)}</h2>
-                ${c.domain ? `<span class="px-2.5 py-0.5 rounded-sm eh-badge-neutral font-label text-[12px] shrink-0">${esc(c.domain)}</span>` : ''}
-              </div>
-              ${c.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(c.meta)}</p>` : ''}
-              ${c.notes ? `<p class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-80">${esc(c.notes)}</p>` : ''}
+          <article id="contact-item-${idx}" class="soft-card rounded-[12px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            <div class="flex-1 min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-right">
+              <span class="text-title-sm font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">${esc(c.title)}</span>
+              ${detailText ? `<span class="text-racing font-bold select-none" aria-hidden="true">|</span><span class="text-body-md font-normal text-light-on-surface/80 dark:text-dark-on-surface/80">${esc(detailText)}</span>` : ''}
             </div>
-            <div class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-3 min-h-[45px] flex flex-wrap items-center gap-2">
-              ${phonesHtml || `<span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(cv.noPhoneLabel || 'ממתין לאימות')}</span>`}
+            <div class="shrink-0 flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+              <span dir="ltr" class="font-tech tabular-nums font-medium text-title-sm ${hasPhone ? 'text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-75'} text-left whitespace-nowrap">
+                ${esc(rawPhone || cv.noPhoneLabel || 'ממתין לאימות')}
+              </span>
+              <div dir="ltr" class="flex items-center gap-1.5 shrink-0">
+                ${callAction}
+                ${mailAction}
+                ${copyAction}
+              </div>
             </div>
           </article>
         `;
@@ -1837,8 +2114,8 @@ globalThis.tailwind.config = {
         const active = btn.getAttribute('data-ccat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
+          ? 'breadcrumb-current text-title-sm font-label cursor-pointer whitespace-nowrap px-2.5 py-1'
+          : 'breadcrumb-link text-title-sm font-label cursor-pointer whitespace-nowrap px-2.5 py-1';
       });
       renderContactsCards();
     }
@@ -1846,17 +2123,16 @@ globalThis.tailwind.config = {
     function initContactsView() {
       const cv = CONTENT.contactsView;
       if (!cv) return;
+      const list = (CONTENT.itemsByPath && CONTENT.itemsByPath.contacts) || [];
       document.getElementById('contacts-title').textContent = cv.title || '';
       document.getElementById('contacts-subtitle').textContent = cv.subtitle || '';
-      const searchEl = document.getElementById('contacts-search-input');
-      if (searchEl) {
-        searchEl.placeholder = cv.searchPlaceholder || CONTENT.search.placeholder;
-        searchEl.addEventListener('input', renderContactsCards);
-      }
       const tabs = document.getElementById('contacts-cat-tabs');
-      tabs.innerHTML = (cv.categories || []).map(c => `
-        <button type="button" role="tab" data-ccat="${c.id}" aria-selected="${c.id === activeContactsCat}" onclick="setContactsCat('${c.id}')">${esc(c.label)}</button>
-      `).join('');
+      const cats = cv.categories || [];
+      tabs.innerHTML = cats.map((c, idx) => {
+        const count = c.id === 'all' ? list.length : list.filter(item => item.category === c.id).length;
+        const sep = idx > 0 ? `<span class="w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>` : '';
+        return `${sep}<button type="button" role="tab" data-ccat="${c.id}" aria-selected="${c.id === activeContactsCat}" onclick="setContactsCat('${c.id}')"><span>${esc(c.label)}</span><span dir="ltr" class="font-tech tabular-nums text-tech-sm opacity-75">(${count})</span></button>`;
+      }).join('');
       setContactsCat('all');
     }
 
@@ -1909,8 +2185,8 @@ globalThis.tailwind.config = {
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
             <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${esc(d.title)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-[12px]">${esc(d.categoryLabel || '')}</span></td>
-            <td class="py-2.5 px-3 whitespace-nowrap"><span dir="ltr" class="px-2 py-0.5 rounded-sm font-tech text-[11px] uppercase ${isPdf ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(d.fileType || '')}</span></td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(d.categoryLabel || '')}</span></td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span dir="ltr" class="px-2 py-0.5 rounded-sm font-tech text-tech-sm uppercase ${isPdf ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(d.fileType || '')}</span></td>
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right whitespace-nowrap">${esc(sizeTxt)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">${esc(d.updated || '—')}</td>
           </tr>
@@ -1983,7 +2259,7 @@ globalThis.tailwind.config = {
         } else {
           draftsEl.innerHTML = drafts.map(d => `
             <div class="flex items-center justify-between gap-2 p-2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
-              <span class="text-label-md text-light-on-surface dark:text-dark-on-surface">${esc(d.title)} <span dir="ltr" class="font-tech text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">(${esc(d.date)})</span></span>
+              <span class="text-label-md text-light-on-surface dark:text-dark-on-surface">${esc(d.title)} <span dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">(${esc(d.date)})</span></span>
               <button type="button" onclick="continueDraftInspection()" class="text-racing text-label-md shrink-0 hover:underline">${esc(notif.continueLabel || '')}</button>
             </div>
           `).join('');
@@ -1999,9 +2275,9 @@ globalThis.tailwind.config = {
             <div class="flex items-center justify-between gap-2 p-2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-external">
               <div class="flex flex-col min-w-0">
                 <span class="text-label-md text-light-on-surface dark:text-dark-on-surface truncate">${esc(def.item)}</span>
-                <span dir="ltr" class="font-tech text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">${esc(def.date)}</span>
+                <span dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">${esc(def.date)}</span>
               </div>
-              <button type="button" onclick="closeDefect(${idx})" class="px-2 py-1 rounded-sm eh-badge-external text-[12px] shrink-0">${esc(notif.closeDefectLabel || '')}</button>
+              <button type="button" onclick="closeDefect(${idx})" class="px-2 py-1 rounded-sm eh-badge-external text-tech-sm shrink-0">${esc(notif.closeDefectLabel || '')}</button>
             </div>
           `).join('');
         }
@@ -2028,11 +2304,11 @@ globalThis.tailwind.config = {
         const s = btn.getAttribute('data-status');
         const active = s === status;
         if (active && s === 'ok') {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] eh-pill-active font-label text-[12.5px] transition-colors';
+          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] eh-pill-active font-label text-label-md transition-colors';
         } else if (active && s === 'defect') {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-external text-white font-label text-[12.5px] transition-colors';
+          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-external text-white font-label text-label-md transition-colors';
         } else {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-[12.5px] transition-colors';
+          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
         }
       });
     }
@@ -2434,27 +2710,29 @@ globalThis.tailwind.config = {
     }
 
     function renderBreadcrumbs(path) {
-      const bar = document.getElementById('breadcrumb-bar');
       const trailEl = document.getElementById('breadcrumb-trail');
+      if (!trailEl) return;
       if (path === 'home' || !PATH_MAP[path]) {
-        bar.classList.add('hidden');
-        bar.classList.remove('flex');
+        trailEl.innerHTML = '';
+        trailEl.classList.add('hidden');
         return;
       }
-      bar.classList.remove('hidden');
-      bar.classList.add('flex');
+      trailEl.classList.remove('hidden');
 
       const homeLabel = PATH_MAP['home'] ? PATH_MAP['home'].node.label : 'בית';
       const segments = [{ path: 'home', label: homeLabel }, ...PATH_MAP[path].trail];
 
-      trailEl.innerHTML = segments.map((seg, idx) => {
+      const homeIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`;
+      const sepSvg = `<span class="breadcrumb-sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span>`;
+
+      trailEl.innerHTML = `<ol class="breadcrumb-list">${segments.map((seg, idx) => {
         const isLast = idx === segments.length - 1;
-        const sep = idx > 0 ? `<span class="text-light-outline-variant dark:text-dark-outline-variant px-0.5">/</span>` : '';
         if (isLast) {
-          return `${sep}<span class="text-racing font-title">${esc(seg.label)}</span>`;
+          return `<li class="breadcrumb-item"><span class="breadcrumb-current" aria-current="page">${esc(seg.label)}</span></li>`;
         }
-        return `${sep}<button type="button" onclick="navigateTo('${seg.path}')" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing transition-colors">${esc(seg.label)}</button>`;
-      }).join('');
+        const icon = idx === 0 ? homeIconSvg : '';
+        return `<li class="breadcrumb-item"><a href="#${esc(seg.path)}" onclick="event.preventDefault(); navigateTo('${seg.path}')" class="breadcrumb-link">${icon}<span>${esc(seg.label)}</span></a>${sepSvg}</li>`;
+      }).join('')}</ol>`;
     }
 
     function navigateBack() {
@@ -2500,6 +2778,7 @@ globalThis.tailwind.config = {
         activeViewEl = document.getElementById('view-home');
         activeViewEl.classList.remove('hidden');
         activeViewEl.classList.add('flex');
+        if (typeof window.__loadHomeIsland === 'function') window.__loadHomeIsland();
       } else if (path === 'schedule') {
         activeViewEl = document.getElementById('view-schedule');
         activeViewEl.classList.remove('hidden');
@@ -2753,8 +3032,8 @@ globalThis.tailwind.config = {
       const dBtn = document.getElementById('pref-theme-dark');
       const lBtn = document.getElementById('pref-theme-light');
       if (dBtn && lBtn) {
-        dBtn.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
-        lBtn.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${!isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        dBtn.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        lBtn.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${!isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
       }
     }
     function setThemeMode(mode) {
@@ -2775,14 +3054,14 @@ globalThis.tailwind.config = {
       const dn = document.getElementById('pref-density-normal');
       const dc = document.getElementById('pref-density-compact');
       if (dn && dc) {
-        dn.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${!compact ? 'eh-pill-active' : 'eh-pill-idle'}`;
-        dc.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${compact ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        dn.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${!compact ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        dc.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${compact ? 'eh-pill-active' : 'eh-pill-idle'}`;
       }
       const mf = document.getElementById('pref-motion-full');
       const mr = document.getElementById('pref-motion-reduced');
       if (mf && mr) {
-        mf.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${!reduced ? 'eh-pill-active' : 'eh-pill-idle'}`;
-        mr.className = `px-3 py-1 rounded-[8px] font-label text-[13px] transition-colors ${reduced ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        mf.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${!reduced ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        mr.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${reduced ? 'eh-pill-active' : 'eh-pill-idle'}`;
       }
       const summary = document.getElementById('pref-storage-summary');
       if (summary) {
@@ -3052,6 +3331,6 @@ globalThis.tailwind.config = {
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
   </script>
-  <script type="module" src="/src/home-entry.jsx"></script>
+  <script type="module" src="/src/app-entry.js"></script>
 </body>
 </html>
