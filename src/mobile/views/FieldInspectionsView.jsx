@@ -187,7 +187,7 @@ export default function FieldInspectionsView() {
 
   return (
     <>
-      <div className="flex flex-col gap-3 pb-6 no-print">
+      <div className="flex flex-col gap-3 pb-10 no-print">
         {/* Template Switcher + Mark All OK */}
         <div className="eh-shell flex flex-col gap-2.5">
           <div className="grid grid-cols-2 gap-1.5">

@@ -211,7 +211,7 @@ export default function MobileFieldApp({ onSwitchToDesktop }) {
         subtitle="ספקים לחיוג מיידי וספר תקלות"
       >
         <div className="flex flex-col gap-3">
-          <div className="tactile-search flex items-center gap-2 px-3 h-10">
+          <div className="tactile-search flex items-center gap-2.5 px-3 h-10">
             <IconSearch className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
             <input
               type="search"
@@ -219,7 +219,7 @@ export default function MobileFieldApp({ onSwitchToDesktop }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="הקלד שם ספק, מכונה או קוד תקלה..."
-              className="w-full bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface focus:ring-0"
+              className="w-full min-w-0 flex-1 bg-transparent border-0 p-0 pr-1 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"
             />
           </div>
 
