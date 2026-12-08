@@ -54,6 +54,9 @@
         if (localStorage.getItem('electrohub_reduced_motion') === 'true') {
           document.documentElement.classList.add('eh-reduced-motion');
         }
+        if (window.matchMedia('(max-width: 767px)').matches && sessionStorage.getItem('electrohub_force_desktop') !== '1') {
+          document.documentElement.classList.add('eh-mobile-mode');
+        }
       } catch {}
     })();
   </script>
@@ -821,9 +824,24 @@
         display: block !important;
       }
     }
+
+    html.eh-mobile-mode #main-workspace-content,
+    html.eh-mobile-mode #side-drawer,
+    html.eh-mobile-mode #drawer-backdrop,
+    html.eh-mobile-mode .eh-ambient-backdrop {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="architectural-grid bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change ease-state-change overflow-x-hidden">
+
+  <!-- Dedicated Mobile Field App Root (<768px) -->
+  <div id="mobile-field-root"></div>
+
+  <!-- Return to Mobile Field Mode Pill (shown only when mobile user forced desktop view) -->
+  <button id="return-mobile-mode-btn" type="button" onclick="window.__returnToMobileMode && window.__returnToMobileMode()" class="hidden no-print fixed bottom-4 left-4 z-50 h-10 px-4 rounded-full eh-pill-active font-title text-label-md shadow-lg">
+    חזור למצב שטח (מובייל)
+  </button>
 
   <!-- Subtle Ambient Cinematic Spotlights -->
   <div class="eh-ambient-backdrop no-print" aria-hidden="true">
