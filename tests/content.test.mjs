@@ -99,6 +99,11 @@ test('index.html and public PWA assets exist and are valid', () => {
   assert.ok(html.includes('/favicon.svg'), 'index.html must link /favicon.svg');
   assert.ok(html.includes('/manifest.webmanifest'), 'index.html must link /manifest.webmanifest');
 
+  assert.ok(!html.includes('cdn.tailwindcss.com'), 'index.html must bundle Tailwind locally instead of cdn.tailwindcss.com');
+
+  const swPublicPath = path.join(ROOT_DIR, 'public', 'sw.js');
+  assert.ok(fs.existsSync(swPublicPath), 'public/sw.js must exist');
+
   const faviconPath = path.join(ROOT_DIR, 'public', 'favicon.svg');
   assert.ok(fs.existsSync(faviconPath), 'public/favicon.svg must exist');
   assert.ok(fs.readFileSync(faviconPath, 'utf8').trim().length > 0, 'public/favicon.svg must not be empty');
@@ -120,12 +125,15 @@ test('build output includes content.js and public assets when present', () => {
   if (!fs.existsSync(assetsDir)) {
     return;
   }
-  for (const requiredFile of ['index.html', 'content.js', 'favicon.svg', 'electrohub-logo.svg', 'manifest.webmanifest']) {
+  for (const requiredFile of ['index.html', 'content.js', 'sw.js', 'favicon.svg', 'electrohub-logo.svg', 'manifest.webmanifest']) {
     assert.ok(
       fs.existsSync(path.join(assetsDir, requiredFile)),
       `Build output missing required file "${requiredFile}" in ${assetsDir}`
     );
   }
+  const builtSw = fs.readFileSync(path.join(assetsDir, 'sw.js'), 'utf8');
+  assert.ok(!builtSw.includes('__EH_CACHE_VERSION__'), 'built sw.js must have injected cache version');
+  assert.ok(!builtSw.includes('__EH_PRECACHE_URLS__'), 'built sw.js must have injected precache URLs');
 });
 
 test('structured real hospital datasets exist and forbidden Stitch artifacts are excluded', () => {

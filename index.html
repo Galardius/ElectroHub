@@ -12,67 +12,6 @@
 
   <!-- קובץ התוכן והתצורה המרכזי -->
   <script src="content.js"></script>
-
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'racing': 'var(--eh-accent)',
-        'on-racing': 'var(--eh-on-accent)',
-        'racing-bright': 'var(--eh-accent-bright)',
-        'racing-deep': 'var(--eh-accent-deep)',
-        'external': 'var(--eh-external)',
-        'external-bright': 'var(--eh-external-bright)',
-        'light-surface': 'var(--eh-light-bg)',
-        'light-surface-container': 'var(--eh-light-card)',
-        'light-surface-container-high': 'var(--eh-light-card-high)',
-        'light-on-surface': 'var(--eh-light-text)',
-        'light-on-surface-variant': 'var(--eh-light-text-muted)',
-        'light-outline-variant': 'var(--eh-hairline-light)',
-        'dark-surface': 'var(--eh-dark-bg)',
-        'dark-surface-container': 'var(--eh-dark-card)',
-        'dark-surface-container-high': 'var(--eh-dark-card-high)',
-        'dark-on-surface': 'var(--eh-dark-text)',
-        'dark-on-surface-variant': 'var(--eh-dark-text-muted)',
-        'dark-outline-variant': 'var(--eh-hairline-dark)',
-      },
-      borderRadius: {
-        'sm': '10px',
-        'DEFAULT': '14px',
-        'md': '16px',
-        'lg': '20px',
-        'full': '9999px',
-      },
-      fontFamily: {
-        'title': ['"Heebo"', 'sans-serif'],
-        'body': ['"Heebo"', 'sans-serif'],
-        'label': ['"Heebo"', 'sans-serif'],
-        'tech': ['"Play"', 'sans-serif'],
-      },
-      fontSize: {
-        'page-title': ['26px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '800' }],
-        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
-        'title-sm': ['15px', { lineHeight: '21px', fontWeight: '700' }],
-        'body-md': ['14px', { lineHeight: '22px', fontWeight: '500' }],
-        'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
-        'tech-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
-      },
-      transitionDuration: {
-        'state-change': '180ms',
-        'pill-glide': '300ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'pill-glide': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-      },
-    },
-  },
-};
-</script>
   <script>
     (function () {
       const savedTheme = localStorage.getItem('electrohub_theme');
@@ -121,7 +60,7 @@ globalThis.tailwind.config = {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Play:wght@400;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
     :root {
       /* Global Color Tokens — Monochrome Minimalist UI (One UI / Linear / React Bits) */
