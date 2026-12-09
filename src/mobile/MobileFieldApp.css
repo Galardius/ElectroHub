@@ -6,7 +6,7 @@
   flex-direction: column;
   background-color: var(--eh-light-bg);
   color: var(--eh-light-text);
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
 html.dark .eh-mob-root {
