@@ -2,22 +2,22 @@
 
 מערכת לניהול ציוד ותחזוקת מערכות בתחום אלקטרו-מכניקה, המחלקה לשירותים טכניים, המרכז הרפואי האוניברסיטאי ברזילי.
 
-## שפת עיצוב וחוויית משתמש
-- **Modern Dark Minimalist UI (Linear / React Bits):** משטחי מאט כהים מקוננים (מעטפת Obsidian `#14141B` וכרטיס פנימי Charcoal-Slate `#1E1E27`), פינות מעוגלות קונצנטריות, קווי הפרדה דקים `1px rgba(255, 255, 255, 0.08)` ותגי אייקון מונוכרומטיים נקיים.
-- **RTL Branched Menu:** תפריט צד עם קו גזע וחיבורי SVG מעוגלים המתארכים אל הפריט הנבחר.
-- **GSAP AnimatedContent:** מעברי כניסה מדורגים בכל דף עם כיבוד `prefers-reduced-motion`.
+## ארכיטקטורה ושפת עיצוב (Industrial Sci-Fi HUD)
+- **בסיס קוד רספונסיבי אחוד:** כל הרזולוציות (דסקטופ, טאבלט ומובייל) רצות מתוך בסיס קוד אחד, עם מתג תצוגה `רגיל | מותאם` (`Reactor Cockpit` לעומת `AdaptedHome` ממוקד שטח).
+- **Industrial Sci-Fi HUD:** קנבס Obsidian (`#090D12`) ופלטת המרכז הרפואי ברזילי (`#0093C9`, `#005B9F`, `#B51E7B`, `#FF5500`) עם תמיכה במצב בהיר (`Cool Slate AA`).
+- **Open HUD Layout:** ללא קופסאות מקוננות במובייל — מפרידי קו דקים (`1px solid rgba(0, 147, 201, 0.18)`) וסוגרי פינה.
+- **RTL וטיפוגרפיה:** ממשק עברית מלא ב-RTL (`Heebo`), ומדדי טלמטריה, שעונים ומספרים סידוריים ב-`Play` ו-`JetBrains Mono`.
 
 ## פיתוח, בדיקות ובנייה
-- `npm install` — התקנת חבילות (`react`, `ogl`, `gsap`, `vite`)
-- `npm run dev` — שרת פיתוח בכתובת `http://localhost:3000`
+- `npm run dev` — שרת פיתוח מקומי בכתובת `http://localhost:3000`
 - `npm test` — הרצת בדיקות תקינות וסנכרון (`tests/content.test.mjs`)
-- `npm run build` — יצירת גרסת הפצה נקייה
-- `npm run preview` — הצגת גרסת ההפצה המקומית
+- `npm run build` — בניית גרסת הפצה נקייה (`dist/`)
+- `npm run preview` — תצוגה מקומית של גרסת ההפצה
 - `npm run deploy` — פריסה ל-Cloudflare
 
 ## מבנה קבצים עיקרי
-- `index.html` — שלד הממשק, טוקני העיצוב והלוגיקה בצד הלקוח
-- `content.js` — מקור האמת היחיד לתוכן, עץ הניווט, לוח הטיפולים, מלאי הציוד (114 פריטים + 14 סידוריים + 24 מחלקות מיטות), 27 תקלות, 21 ספקים ו-33 מסמכים תפעוליים
-- `src/components/HomeScreen.jsx` + `HomeScreen.css` — מסך הבית ורכיב `ElectricLogo.jsx`
-- `src/animations/pageMotion.js` + `src/components/AnimatedContent.jsx` — מנוע מעברי הדף מבוסס GSAP
-- `AGENTS.md` — הנחיות פיתוח, עיצוב וארכיטקטורה מלאות
+- `index.html` — שלד הממשק, טוקני העיצוב, ערכות הנושא והלוגיקה בצד הלקוח
+- `content.js` — מקור האמת היחיד לתוכן, עץ הניווט, נתוני הציוד, התקלות ו-10 טפסי הביקורת
+- `src/components/HomeScreen.jsx` — תצוגת ה-Reactor Cockpit (`רגיל`) ותצוגת השטח (`מותאם`)
+- `src/animations/pageMotion.js` — מנוע מעברי הדף מבוסס GSAP עם תמיכה ב-`prefers-reduced-motion`
+- `AGENTS.md` — הנחיות פיתוח, עיצוב, ארכיטקטורה וכללי Git
