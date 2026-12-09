@@ -2141,7 +2141,7 @@
         return `
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
-            <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${esc(d.title)}</td>
+            <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="noopener" class="underline decoration-dotted underline-offset-4 hover:text-racing">${esc(d.title)}</a>` : esc(d.title)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(d.categoryLabel || '')}</span></td>
             <td class="py-2.5 px-3 whitespace-nowrap"><span dir="ltr" class="px-2 py-0.5 rounded-sm font-tech text-tech-sm uppercase ${isPdf ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(d.fileType || '')}</span></td>
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right whitespace-nowrap">${esc(sizeTxt)}</td>

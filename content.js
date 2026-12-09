@@ -3274,7 +3274,8 @@ window.ELECTROHUB_CONTENT = {
         "categoryLabel": "טפסי ביקורת ומעקב",
         "fileType": "pdf",
         "sizeKb": 1921.6,
-        "updated": "2026-06-30 11:22"
+        "updated": "2026-06-30 11:22",
+        "href": "/documents/follow-up-forms.pdf"
       },
       {
         "id": 28,
