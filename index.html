@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#FF5500">
+  <meta name="theme-color" content="#005B9F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ElectroHub">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -21,44 +21,20 @@
         document.documentElement.classList.add('dark');
       }
       try {
-        const savedAccent = localStorage.getItem('electrohub_accent');
-        function applyBootColorVars(prefix, rawHex) {
-          if (!rawHex || !/^#[0-9A-Fa-f]{6}$/.test(rawHex)) return;
-          const hex = rawHex.toUpperCase();
-          const r = parseInt(hex.slice(1, 3), 16);
-          const g = parseInt(hex.slice(3, 5), 16);
-          const b = parseInt(hex.slice(5, 7), 16);
-          const max = Math.max(r, g, b), min = Math.min(r, g, b);
-          const sat = max === 0 ? 0 : (max - min) / max;
-          const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-          let deep = hex;
-          if (sat < 0.15 && lum > 0.65) {
-            deep = '#18181B';
-          } else if (lum > 0.28) {
-            const f = 0.24 / lum;
-            const dr = Math.max(0, Math.round(r * f));
-            const dg = Math.max(0, Math.round(g * f));
-            const db = Math.max(0, Math.round(b * f));
-            deep = '#' + [dr, dg, db].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-          }
-          const br = Math.min(255, Math.round(r + (255 - r) * 0.2));
-          const bg = Math.min(255, Math.round(g + (255 - g) * 0.2));
-          const bb = Math.min(255, Math.round(b + (255 - b) * 0.2));
-          const bright = '#' + [br, bg, bb].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-          document.documentElement.style.setProperty(prefix, hex);
-          document.documentElement.style.setProperty(`${prefix}-deep`, deep);
-          document.documentElement.style.setProperty(`${prefix}-bright`, bright);
-        }
-        applyBootColorVars('--eh-accent', localStorage.getItem('electrohub_accent'));
-        applyBootColorVars('--eh-external', localStorage.getItem('electrohub_secondary'));
+        const THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
+        const savedTheme = localStorage.getItem('electrohub_color_theme');
+        document.documentElement.setAttribute('data-eh-theme', THEME_IDS.includes(savedTheme) ? savedTheme : 'core');
+        ['electrohub_accent', 'electrohub_secondary', 'electrohub_color_tokens', 'electrohub_saved_swatches'].forEach(k => localStorage.removeItem(k));
         if (localStorage.getItem('electrohub_density') === 'compact') {
           document.documentElement.classList.add('eh-compact');
         }
         if (localStorage.getItem('electrohub_reduced_motion') === 'true') {
           document.documentElement.classList.add('eh-reduced-motion');
         }
-        if (window.matchMedia('(max-width: 767px)').matches && sessionStorage.getItem('electrohub_force_desktop') !== '1') {
-          document.documentElement.classList.add('eh-mobile-mode');
+        const savedViewMode = sessionStorage.getItem('electrohub_view_mode');
+        const isAdapted = savedViewMode ? savedViewMode === 'adapted' : window.matchMedia('(max-width: 767px)').matches;
+        if (isAdapted) {
+          document.documentElement.classList.add('eh-adapted-mode');
         }
       } catch {}
     })();
@@ -69,35 +45,34 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Global Color Tokens — Reactor Magenta & Cyan Defaults (user-customizable in Settings) */
-      --eh-accent: #EC4899;
-      --eh-on-accent: #09090B;
-      --eh-accent-bright: #F472B6;
-      --eh-accent-deep: #BE185D;
-      --eh-external: #38BDF8;
-      --eh-external-bright: #7DD3FC;
-      --eh-external-deep: #0369A1;
+      /* Barzilai University Medical Center — official brand palette (source of truth) */
+      --barzilai-blue-primary: #005B9F;
+      --barzilai-cyan: #0093C9;
+      --barzilai-navy: #1C2F85;
+      --barzilai-purple: #7E287D;
+      --barzilai-magenta: #B51E7B;
+      /* --eh-accent / --eh-external are set per theme preset below (data-eh-theme) */
 
       /* Nested Matte Dark Surfaces (Reactor Obsidian -> Card -> Elevated) */
-      --eh-dark-bg: #090B0E;
-      --eh-dark-card: #11141A;
-      --eh-dark-card-high: #181C24;
-      --eh-dark-text: #FFFFFF;
-      --eh-dark-text-muted: #9CA3AF;
-      --eh-dark-border: #262B35;
+      --eh-dark-bg: #080B12;
+      --eh-dark-card: #10141C;
+      --eh-dark-card-high: #171C26;
+      --eh-dark-text: #F8FAFC;
+      --eh-dark-text-muted: #A8B1C0;   /* 8.4:1 on card — AA */
+      --eh-dark-border: #2A3242;
 
       /* Cool Slate Light Surfaces (Soft Cool Gray Canvas + Crisp Slate Cards) */
-      --eh-light-bg: #E8EDF3;
+      --eh-light-bg: #E6ECF3;
       --eh-light-card: #F8FAFC;
-      --eh-light-card-high: #F1F5F9;
+      --eh-light-card-high: #EEF2F7;
       --eh-light-text: #0F172A;
-      --eh-light-text-muted: #475569;
-      --eh-light-border: #CBD5E1;
+      --eh-light-text-muted: #3F4C5F;  /* 8.6:1 on card — AA */
+      --eh-light-border: #B4C0CF;
 
       /* Hairline Translucent Borders & Concentric Radii */
-      --eh-hairline-dark: rgba(255, 255, 255, 0.09);
+      --eh-hairline-dark: rgba(255, 255, 255, 0.13);
       --eh-hairline-dark-hover: rgba(255, 255, 255, 0.2);
-      --eh-hairline-light: rgba(15, 23, 42, 0.12);
+      --eh-hairline-light: rgba(15, 23, 42, 0.18);
       --eh-hairline-light-hover: rgba(15, 23, 42, 0.24);
       --eh-radius-outer: 20px;
       --eh-radius-inner: 14px;
@@ -439,6 +414,126 @@
       background-color: color-mix(in srgb, var(--eh-dark-card) 72%, transparent);
     }
 
+    /* ===== Reactor Theme Presets (Barzilai brand palette, AA-tuned per mode) ===== */
+    :root, [data-eh-theme="core"] {
+      --eh-accent: var(--barzilai-blue-primary);
+      --eh-accent-bright: var(--barzilai-blue-primary);
+      --eh-accent-deep: var(--barzilai-blue-primary);
+      --eh-external: #006E9C;
+      --eh-external-bright: var(--barzilai-cyan);
+      --eh-external-deep: #006E9C;
+      --eh-on-accent: #FFFFFF;
+    }
+    html.dark, html.dark [data-eh-theme="core"] {
+      --eh-accent: #5AA9E6;
+      --eh-accent-bright: #8FC6F0;
+      --eh-accent-deep: #5AA9E6;
+      --eh-external: #38B6E8;
+      --eh-external-bright: #7FD0F0;
+      --eh-external-deep: #38B6E8;
+      --eh-on-accent: #09090B;
+    }
+    :root[data-eh-theme="plasma"], [data-eh-theme="plasma"] {
+      --eh-accent: var(--barzilai-magenta);
+      --eh-accent-bright: var(--barzilai-magenta);
+      --eh-accent-deep: var(--barzilai-magenta);
+      --eh-external: #006E9C;
+      --eh-external-bright: var(--barzilai-cyan);
+      --eh-external-deep: #006E9C;
+      --eh-on-accent: #FFFFFF;
+    }
+    html.dark[data-eh-theme="plasma"], html.dark [data-eh-theme="plasma"] {
+      --eh-accent: #F06AB8;
+      --eh-accent-bright: #F6A0D2;
+      --eh-accent-deep: #F06AB8;
+      --eh-external: #38B6E8;
+      --eh-external-bright: #7FD0F0;
+      --eh-external-deep: #38B6E8;
+      --eh-on-accent: #09090B;
+    }
+    :root[data-eh-theme="nebula"], [data-eh-theme="nebula"] {
+      --eh-accent: var(--barzilai-purple);
+      --eh-accent-bright: var(--barzilai-purple);
+      --eh-accent-deep: var(--barzilai-purple);
+      --eh-external: var(--barzilai-magenta);
+      --eh-external-bright: var(--barzilai-magenta);
+      --eh-external-deep: var(--barzilai-magenta);
+      --eh-on-accent: #FFFFFF;
+    }
+    html.dark[data-eh-theme="nebula"], html.dark [data-eh-theme="nebula"] {
+      --eh-accent: #D08BD0;
+      --eh-accent-bright: #E2B2E2;
+      --eh-accent-deep: #D08BD0;
+      --eh-external: #F06AB8;
+      --eh-external-bright: #F6A0D2;
+      --eh-external-deep: #F06AB8;
+      --eh-on-accent: #09090B;
+    }
+    :root[data-eh-theme="orbit"], [data-eh-theme="orbit"] {
+      --eh-accent: var(--barzilai-navy);
+      --eh-accent-bright: var(--barzilai-navy);
+      --eh-accent-deep: var(--barzilai-navy);
+      --eh-external: #006E9C;
+      --eh-external-bright: var(--barzilai-cyan);
+      --eh-external-deep: #006E9C;
+      --eh-on-accent: #FFFFFF;
+    }
+    html.dark[data-eh-theme="orbit"], html.dark [data-eh-theme="orbit"] {
+      --eh-accent: #8C9BF0;
+      --eh-accent-bright: #B4BEF6;
+      --eh-accent-deep: #8C9BF0;
+      --eh-external: #38B6E8;
+      --eh-external-bright: #7FD0F0;
+      --eh-external-deep: #38B6E8;
+      --eh-on-accent: #09090B;
+    }
+    :root[data-eh-theme="quantum"], [data-eh-theme="quantum"] {
+      --eh-accent: #006E9C;
+      --eh-accent-bright: var(--barzilai-cyan);
+      --eh-accent-deep: #006E9C;
+      --eh-external: var(--barzilai-purple);
+      --eh-external-bright: var(--barzilai-purple);
+      --eh-external-deep: var(--barzilai-purple);
+      --eh-on-accent: #FFFFFF;
+    }
+    html.dark[data-eh-theme="quantum"], html.dark [data-eh-theme="quantum"] {
+      --eh-accent: #38B6E8;
+      --eh-accent-bright: #7FD0F0;
+      --eh-accent-deep: #38B6E8;
+      --eh-external: #D08BD0;
+      --eh-external-bright: #E2B2E2;
+      --eh-external-deep: #D08BD0;
+      --eh-on-accent: #09090B;
+    }
+    :root[data-eh-theme="fusion"], [data-eh-theme="fusion"] {
+      --eh-accent: var(--barzilai-magenta);
+      --eh-accent-bright: var(--barzilai-magenta);
+      --eh-accent-deep: var(--barzilai-magenta);
+      --eh-external: var(--barzilai-blue-primary);
+      --eh-external-bright: var(--barzilai-blue-primary);
+      --eh-external-deep: var(--barzilai-blue-primary);
+      --eh-on-accent: #FFFFFF;
+    }
+    html.dark[data-eh-theme="fusion"], html.dark [data-eh-theme="fusion"] {
+      --eh-accent: #F06AB8;
+      --eh-accent-bright: #F6A0D2;
+      --eh-accent-deep: #F06AB8;
+      --eh-external: #5AA9E6;
+      --eh-external-bright: #8FC6F0;
+      --eh-external-deep: #5AA9E6;
+      --eh-on-accent: #09090B;
+    }
+    .eh-theme-card { position: relative; text-align: right; }
+    .eh-theme-card[aria-pressed="true"] { border-color: var(--eh-accent) !important; box-shadow: 0 0 0 1px var(--eh-accent), 0 0 22px color-mix(in srgb, var(--eh-accent) 22%, transparent); }
+    .eh-theme-reactor { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+    .eh-theme-reactor span { position: absolute; border-radius: 9999px; }
+    .eh-theme-reactor .r1 { inset: 0; border: 1.5px dashed var(--eh-external); opacity: .7; animation: rxSpin 14s linear infinite; }
+    .eh-theme-reactor .r2 { inset: 8px; border: 3px solid var(--eh-accent); border-right-color: transparent; animation: rxSpinRev 9s linear infinite; }
+    .eh-theme-reactor .r3 { inset: 19px; background: var(--eh-accent); box-shadow: 0 0 14px var(--eh-accent); }
+    .eh-theme-chip { width: 14px; height: 14px; border-radius: 9999px; border: 1px solid var(--eh-hairline-light); }
+    html.dark .eh-theme-chip { border-color: var(--eh-hairline-dark); }
+    @media (prefers-reduced-motion: reduce) { .eh-theme-reactor span { animation: none !important; } }
+
     /* Minimal Monochrome & Semantic Hairline Badges */
     .eh-badge-accent {
       background-color: color-mix(in srgb, var(--eh-accent) 12%, transparent);
@@ -461,7 +556,7 @@
       color: rgba(255, 255, 255, 0.78);
     }
 
-    /* React Bits Style Interactive 2D Color Picker (unclipped handle) */
+
     .rb-sv-pad {
       position: relative;
       width: 100%;
@@ -885,10 +980,10 @@
         padding: 0 !important;
         filter: none !important;
       }
-      html:not(.eh-mobile-mode) #main-workspace-content > *:not(#desktop-print-sheet) {
+      #main-workspace-content > *:not(#desktop-print-sheet) {
         display: none !important;
       }
-      html:not(.eh-mobile-mode) #desktop-print-sheet {
+      #desktop-print-sheet {
         display: block !important;
         background: #ffffff !important;
         color: #121318 !important;
@@ -988,23 +1083,67 @@
       }
     }
 
-    html.eh-mobile-mode #main-workspace-content,
-    html.eh-mobile-mode #side-drawer,
-    html.eh-mobile-mode #drawer-backdrop,
-    html.eh-mobile-mode .eh-ambient-backdrop {
-      display: none !important;
+    /* Adapted Mode (Mobile / Field-Ready Unified Mode) */
+    #adapted-bottom-nav {
+      display: none;
+    }
+    html.eh-adapted-mode {
+      scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    html.eh-adapted-mode #workspace-views {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    html.eh-adapted-mode #adapted-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--eh-hairline-light);
+      background-color: color-mix(in srgb, var(--eh-light-card) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    html.dark.eh-adapted-mode #adapted-bottom-nav {
+      border-top-color: var(--eh-hairline-dark);
+      background-color: color-mix(in srgb, var(--eh-dark-card) 92%, transparent);
+    }
+    .eh-adapted-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 50px;
+      border-radius: 12px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--eh-light-text-muted);
+      transition: color 150ms ease, background-color 150ms ease, transform 120ms ease;
+    }
+    html.dark .eh-adapted-nav-btn {
+      color: var(--eh-dark-text-muted);
+    }
+    .eh-adapted-nav-btn.is-active {
+      color: var(--eh-accent);
+      background-color: color-mix(in srgb, var(--eh-accent) 12%, transparent);
+      font-weight: 700;
+    }
+    .eh-adapted-nav-btn:active {
+      transform: scale(0.95);
+    }
+    @media print {
+      #adapted-bottom-nav {
+        display: none !important;
+      }
     }
   </style>
 </head>
 <body class="architectural-grid bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change ease-state-change overflow-x-hidden">
-
-  <!-- Dedicated Mobile Field App Root (<768px) -->
-  <div id="mobile-field-root"></div>
-
-  <!-- Return to Mobile Field Mode Pill (shown only when mobile user forced desktop view) -->
-  <button id="return-mobile-mode-btn" type="button" onclick="window.__returnToMobileMode && window.__returnToMobileMode()" class="hidden no-print fixed bottom-4 left-4 z-50 h-10 px-4 rounded-full eh-pill-active font-title text-label-md shadow-lg">
-    חזור למצב שטח (מובייל)
-  </button>
 
   <!-- Subtle Ambient Cinematic Spotlights -->
   <div class="eh-ambient-backdrop no-print" aria-hidden="true">
@@ -1049,8 +1188,12 @@
             <!-- Desktop Quick-Nav Matte Pill Tray (Fits cleanly from 1180px+) -->
             <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1180px]:flex items-center gap-0.5 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-1 min-w-0"></nav>
 
-            <!-- Left Edge: Date + Clock Only -->
+            <!-- Left Edge: Mode Toggle + Date + Clock -->
             <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
+              <div id="view-mode-toggle" role="group" aria-label="מצב תצוגה" class="no-print inline-flex items-center rounded-[10px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface p-0.5 shrink-0">
+                <button type="button" data-mode-btn="desktop" onclick="window.setViewMode && window.setViewMode('desktop')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-active" aria-pressed="true">רגיל</button>
+                <button type="button" data-mode-btn="adapted" onclick="window.setViewMode && window.setViewMode('adapted')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-idle" aria-pressed="false">מותאם</button>
+              </div>
               <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
               <span class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
               <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00:00</span>
@@ -1436,63 +1579,72 @@
         <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-1 pt-1 max-w-4xl mx-auto w-full">
           <div class="flex flex-col gap-2">
             <h1 id="settings-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">התאמת צבע ההדגשה והעדפות התצוגה של הממשק.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">בחירת ערכת נושא והעדפות התצוגה של הממשק.</p>
             <div class="eh-divider eh-divider--animated mt-1"></div>
           </div>
 
-          <!-- 1. Untitled UI Dual Color Picker (Primary + Secondary) -->
+          <!-- 1. Reactor Color Themes (Barzilai brand palette) -->
           <div class="eh-shell">
-            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-5">
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
-                <div class="flex flex-col">
-                  <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבעי המערכת (Untitled UI Picker)</h2>
-                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">בחר והתאם את 2 הגוונים העיקריים של ה-Reactor והממשק</span>
-                </div>
-                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant" role="tablist" aria-label="בחירת ערוץ צבע">
-                  <button type="button" id="cp-channel-primary" role="tab" aria-selected="true" onclick="setActiveColorChannel('primary')" class="px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors eh-pill-active">
-                    <span id="cp-dot-primary" class="w-3 h-3 rounded-full border border-black/20 dark:border-white/30 shrink-0" style="background-color:#EC4899;"></span>
-                    <span>צבע ראשי</span>
-                  </button>
-                  <button type="button" id="cp-channel-secondary" role="tab" aria-selected="false" onclick="setActiveColorChannel('secondary')" class="px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors eh-pill-idle">
-                    <span id="cp-dot-secondary" class="w-3 h-3 rounded-full border border-black/20 dark:border-white/30 shrink-0" style="background-color:#38BDF8;"></span>
-                    <span>צבע משני</span>
-                  </button>
-                </div>
+            <div class="flex flex-col gap-4 p-1">
+              <div class="flex flex-col gap-0.5 px-1">
+                <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">ערכות נושא לריאקטור</h2>
+                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כל הערכות מבוססות על צבעי המותג של ברזילי ומכוונות לניגודיות AA במצב כהה ובהיר.</span>
               </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                <!-- Untitled UI 14x8 Swatch Matrix -->
-                <div class="md:col-span-7 flex flex-col gap-3" dir="ltr">
-                  <div id="uui-swatch-grid" class="grid grid-cols-14 rounded-[12px] overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
-                </div>
-
-                <!-- Hex Input, Actions & Saved Swatches -->
-                <div class="md:col-span-5 flex flex-col gap-4">
-                  <div class="flex flex-col gap-1.5">
-                    <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">קוד HEX</span>
-                    <div class="flex items-center gap-2" dir="ltr">
-                      <span class="h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center select-none">Hex</span>
-                      <div class="flex-1 h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center gap-2 focus-within:border-racing">
-                        <span id="hex-active-preview" class="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0" style="background-color:#EC4899;"></span>
-                        <input id="hex-studio-input" type="text" dir="ltr" maxlength="7" value="#EC4899" aria-label="קוד HEX לצבע הנבחר" class="w-full bg-transparent border-0 p-0 font-tech text-title-sm tabular-nums text-left text-light-on-surface dark:text-dark-on-surface focus:ring-0 focus:outline-none">
-                      </div>
-                    </div>
-                    <span id="rgb-readout" dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant text-left">RGB(236, 72, 153)</span>
-                  </div>
-
-                  <div class="flex flex-col gap-2 pt-1 border-t border-light-outline-variant dark:border-dark-outline-variant">
-                    <div class="flex items-center justify-between">
-                      <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">צבעים שמורים (Saved)</span>
-                      <button type="button" onclick="saveCurrentColorSwatch()" class="font-label text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing transition-colors">+ הוסף</button>
-                    </div>
-                    <div id="accent-presets" class="flex flex-wrap items-center gap-2"></div>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button type="button" onclick="copyActiveHex()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors">העתק HEX</button>
-                    <button type="button" onclick="resetAccentColor()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">איפוס צבעים</button>
-                  </div>
-                </div>
+              <div id="theme-grid" role="group" aria-label="בחירת ערכת נושא" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" data-eh-theme="core" data-theme-card="core" aria-pressed="false" onclick="applyColorTheme('core')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
+                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                  <span class="flex flex-col gap-1 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ליבת ברזילי</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">BARZILAI CORE</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כחול המותג וציאן — ערכת הבית הרשמית</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                </button>
+                <button type="button" data-eh-theme="plasma" data-theme-card="plasma" aria-pressed="false" onclick="applyColorTheme('plasma')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
+                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                  <span class="flex flex-col gap-1 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">פלזמה</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">MAGENTA PLASMA</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה חמה מול ציאן קר — אנרגיה גבוהה</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                </button>
+                <button type="button" data-eh-theme="nebula" data-theme-card="nebula" aria-pressed="false" onclick="applyColorTheme('nebula')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
+                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                  <span class="flex flex-col gap-1 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ערפילית</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">NEBULA DRIFT</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">סגול ומג׳נטה — עומק קוסמי רך</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                </button>
+                <button type="button" data-eh-theme="orbit" data-theme-card="orbit" aria-pressed="false" onclick="applyColorTheme('orbit')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
+                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                  <span class="flex flex-col gap-1 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">DEEP ORBIT</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">נייבי וציאן — שקט ומבצעי</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                </button>
+                <button type="button" data-eh-theme="quantum" data-theme-card="quantum" aria-pressed="false" onclick="applyColorTheme('quantum')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
+                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                  <span class="flex flex-col gap-1 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">שדה קוונטי</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">QUANTUM FIELD</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ציאן מוביל עם הילה סגולה</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                </button>
+                <button type="button" data-eh-theme="fusion" data-theme-card="fusion" aria-pressed="false" onclick="applyColorTheme('fusion')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
+                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                  <span class="flex flex-col gap-1 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">היתוך</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">FUSION CORE</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה וכחול — ליבת היתוך</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                </button>
               </div>
             </div>
           </div>
@@ -1552,6 +1704,26 @@
     <!-- Dedicated Desktop A4 Print Sheet (Visible ONLY in @media print) -->
     <div id="desktop-print-sheet" dir="rtl"></div>
   </div>
+
+  <!-- Fixed Bottom Navigation Bar (Visible ONLY in Adapted Mode) -->
+  <nav id="adapted-bottom-nav" class="no-print" aria-label="ניווט מהיר במצב מותאם">
+    <button type="button" data-adapted-tab="inspections" onclick="navigateTo('inspections')" class="eh-adapted-nav-btn">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment</span>
+      <span>ביקורות</span>
+    </button>
+    <button type="button" data-adapted-tab="faults" onclick="navigateTo('faults')" class="eh-adapted-nav-btn">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">build</span>
+      <span>תקלות</span>
+    </button>
+    <button type="button" data-adapted-tab="schedule" onclick="navigateTo('schedule')" class="eh-adapted-nav-btn">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+      <span>טיפולים</span>
+    </button>
+    <button type="button" data-adapted-tab="equipment" onclick="navigateTo('equipment')" class="eh-adapted-nav-btn">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">precision_manufacturing</span>
+      <span>חיפוש ציוד</span>
+    </button>
+  </nav>
 
   <!-- Slide-Out Side Navigation Drawer (Right Edge — Tree Navigation) -->
   <aside id="side-drawer" aria-label="ניווט צדדי" aria-hidden="true" class="eh-glass-drawer fixed top-3 bottom-3 right-3 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-3 translate-x-[115%] opacity-0 pointer-events-none transition-[transform,opacity] duration-pill-glide ease-pill-glide">
@@ -2573,8 +2745,7 @@
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         function getStrokeColor() {
-          const val = getComputedStyle(document.documentElement).getPropertyValue('--eh-accent').trim();
-          return /^#[0-9A-Fa-f]{6}$/.test(val) ? val : '#FF5500';
+          return '#111111';
         }
         function getPos(e) {
           const rect = sigCanvas.getBoundingClientRect();
@@ -3224,10 +3395,28 @@
 
       let activeViewEl = null;
 
-      const isReactor = path === 'home' || REACTOR_TABS.includes(path);
+      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      const isReactor = !isAdapted && (path === 'home' || REACTOR_TABS.includes(path));
       document.documentElement.classList.toggle('rx-cockpit-mode', isReactor);
 
-      if (isReactor) {
+      if (isAdapted && path === 'home') {
+        activeViewEl = document.getElementById('view-home');
+        if (activeViewEl) {
+          activeViewEl.classList.remove('hidden');
+          activeViewEl.classList.add('flex');
+        }
+        if (typeof window.__loadHomeIsland === 'function') window.__loadHomeIsland();
+      } else if (isAdapted && REACTOR_TABS.includes(path)) {
+        activeViewEl = document.getElementById(`view-${path}`);
+        if (activeViewEl) {
+          if (path === 'inspections') {
+            const dateEl = document.getElementById('insp-date');
+            if (dateEl) dateEl.value = formatStamp();
+          }
+          activeViewEl.classList.remove('hidden');
+          activeViewEl.classList.add('flex');
+        }
+      } else if (isReactor) {
         const homeEl = document.getElementById('view-home');
         if (homeEl) {
           homeEl.classList.remove('hidden');
@@ -3337,6 +3526,8 @@
       renderBreadcrumbs(path);
       renderDrawerTree();
       renderDesktopQuickNav();
+      syncAdaptedBottomNav(path);
+      syncViewModeUI();
 
       if (!skipHash && window.location.hash !== '#' + path) {
         history.pushState(null, '', '#' + path);
@@ -3350,6 +3541,46 @@
         window.EH_ANIMATE_VIEW(activeViewEl);
       }
     }
+
+    function syncAdaptedBottomNav(path) {
+      const nav = document.getElementById('adapted-bottom-nav');
+      if (!nav) return;
+      nav.querySelectorAll('[data-adapted-tab]').forEach(btn => {
+        const tab = btn.getAttribute('data-adapted-tab');
+        const active = path === tab || path.startsWith(tab + '/');
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+    }
+
+    function syncViewModeUI() {
+      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      document.querySelectorAll('#view-mode-toggle [data-mode-btn]').forEach(btn => {
+        const mode = btn.getAttribute('data-mode-btn');
+        const active = (mode === 'adapted') === isAdapted;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('eh-pill-active', active);
+        btn.classList.toggle('eh-pill-idle', !active);
+      });
+    }
+
+    window.setViewMode = function(mode) {
+      const nextMode = mode === 'adapted' ? 'adapted' : 'desktop';
+      try {
+        sessionStorage.setItem('electrohub_view_mode', nextMode);
+      } catch {}
+      document.documentElement.classList.toggle('eh-adapted-mode', nextMode === 'adapted');
+      syncViewModeUI();
+      window.dispatchEvent(new CustomEvent('eh-view-mode-change', {
+        detail: { mode: nextMode, isAdapted: nextMode === 'adapted' }
+      }));
+      navigateTo(currentPath || 'home', false, true);
+    };
+
+    window.toggleViewMode = function() {
+      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      window.setViewMode(isAdapted ? 'desktop' : 'adapted');
+    };
     window.navigateTo = navigateTo;
 
     // Global Search across all tree branches + itemsByPath
@@ -3539,249 +3770,24 @@
     }
 
     // ==========================================================
-    //  Untitled UI Dual Color Picker (Primary + Secondary HEX)
+    //  Reactor Color Themes (Barzilai brand palette presets)
     // ==========================================================
-    const DEFAULT_PRIMARY_HEX = '#EC4899';
-    const DEFAULT_SECONDARY_HEX = '#38BDF8';
-    const DEFAULT_SAVED_SWATCHES = [
-      '#16A34A', '#2563EB', '#4F46E5', '#EC4899', '#38BDF8',
-      '#DB2777', '#DC2626', '#FF5500', '#8B5CF6',
-    ];
+    const COLOR_THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
 
-    // 14 hues x 8 lightness/saturation steps (Untitled UI discrete swatch matrix)
-    const UUI_HUES = [142, 162, 178, 196, 214, 232, 252, 272, 295, 326, 348, 8, 26, 44];
-    const UUI_STEPS = [
-      { s: 0.25, v: 0.98 },
-      { s: 0.42, v: 0.96 },
-      { s: 0.58, v: 0.95 },
-      { s: 0.72, v: 0.92 },
-      { s: 0.85, v: 0.88 },
-      { s: 0.92, v: 0.74 },
-      { s: 0.94, v: 0.54 },
-      { s: 0.95, v: 0.34 },
-    ];
-
-    let activeColorChannel = 'primary';
-
-    function hexToRgb(hex) {
-      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 236, g: 72, b: 153 };
-    }
-
-    function rgbToHex(r, g, b) {
-      return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
-    }
-
-    function hsvToRgb(h, s, v) {
-      const c = v * s;
-      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-      const m = v - c;
-      let r = 0, g = 0, b = 0;
-      if (h < 60) [r, g, b] = [c, x, 0];
-      else if (h < 120) [r, g, b] = [x, c, 0];
-      else if (h < 180) [r, g, b] = [0, c, x];
-      else if (h < 240) [r, g, b] = [0, x, c];
-      else if (h < 300) [r, g, b] = [x, 0, c];
-      else [r, g, b] = [c, 0, x];
-      return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
-    }
-
-    function normalizeHexInput(raw) {
-      let s = String(raw || '').trim().replace(/^#+/, '').replace(/[^0-9A-Fa-f]/g, '');
-      if (s.length === 3) {
-        s = s.split('').map(ch => ch + ch).join('');
-      }
-      if (s.length !== 6) return null;
-      return '#' + s.toUpperCase();
-    }
-
-    function getChannelColorHex(channel = activeColorChannel) {
-      const varName = channel === 'secondary' ? '--eh-external' : '--eh-accent';
-      const fallback = channel === 'secondary' ? DEFAULT_SECONDARY_HEX : DEFAULT_PRIMARY_HEX;
-      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-      return /^#[0-9A-Fa-f]{6}$/.test(val) ? val.toUpperCase() : fallback;
-    }
-
-    function getCurrentAccentHex() {
-      return getChannelColorHex('primary');
-    }
-
-    function computeAccentVariants(hex) {
-      const { r, g, b } = hexToRgb(hex);
-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
-      const sat = max === 0 ? 0 : (max - min) / max;
-      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-      let deep = hex.toUpperCase();
-      if (sat < 0.15 && lum > 0.65) {
-        deep = '#18181B';
-      } else if (lum > 0.28) {
-        const f = 0.24 / lum;
-        deep = rgbToHex(Math.max(0, r * f), Math.max(0, g * f), Math.max(0, b * f));
-      }
-      const bright = rgbToHex(
-        Math.min(255, r + (255 - r) * 0.2),
-        Math.min(255, g + (255 - g) * 0.2),
-        Math.min(255, b + (255 - b) * 0.2)
-      );
-      return { deep, bright };
-    }
-
-    function applyChannelColor(channel, hex, updateInput = true) {
-      const normalized = normalizeHexInput(hex);
-      if (!normalized) return;
-      const { deep, bright } = computeAccentVariants(normalized);
-      const prefix = channel === 'secondary' ? '--eh-external' : '--eh-accent';
-      const storeKey = channel === 'secondary' ? 'electrohub_secondary' : 'electrohub_accent';
-
-      document.documentElement.style.setProperty(prefix, normalized);
-      document.documentElement.style.setProperty(`${prefix}-deep`, deep);
-      document.documentElement.style.setProperty(`${prefix}-bright`, bright);
-      try { localStorage.setItem(storeKey, normalized); } catch {}
-
-      syncColorPickerUI(updateInput);
-    }
-
-    function applyAccentColor(hex, syncPicker = true) {
-      applyChannelColor('primary', hex, syncPicker);
-    }
-
-    function setActiveColorChannel(channel) {
-      activeColorChannel = channel === 'secondary' ? 'secondary' : 'primary';
-      const pBtn = document.getElementById('cp-channel-primary');
-      const sBtn = document.getElementById('cp-channel-secondary');
-      if (pBtn && sBtn) {
-        const isP = activeColorChannel === 'primary';
-        pBtn.setAttribute('aria-selected', String(isP));
-        sBtn.setAttribute('aria-selected', String(!isP));
-        pBtn.className = `px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors ${isP ? 'eh-pill-active' : 'eh-pill-idle'}`;
-        sBtn.className = `px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors ${!isP ? 'eh-pill-active' : 'eh-pill-idle'}`;
-      }
-      syncColorPickerUI(true);
-    }
-
-    function syncColorPickerUI(updateInput = true) {
-      const primaryHex = getChannelColorHex('primary');
-      const secondaryHex = getChannelColorHex('secondary');
-      const activeHex = activeColorChannel === 'secondary' ? secondaryHex : primaryHex;
-      const rgb = hexToRgb(activeHex);
-
-      const pDot = document.getElementById('cp-dot-primary');
-      const sDot = document.getElementById('cp-dot-secondary');
-      if (pDot) pDot.style.backgroundColor = primaryHex;
-      if (sDot) sDot.style.backgroundColor = secondaryHex;
-
-      const preview = document.getElementById('hex-active-preview');
-      if (preview) preview.style.backgroundColor = activeHex;
-
-      const inputEl = document.getElementById('hex-studio-input');
-      if (inputEl && updateInput && document.activeElement !== inputEl) {
-        inputEl.value = activeHex;
-      } else if (inputEl && updateInput === 'force') {
-        inputEl.value = activeHex;
-      }
-
-      const readout = document.getElementById('rgb-readout');
-      if (readout) readout.textContent = `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`;
-
-      document.querySelectorAll('[data-uui-hex]').forEach(btn => {
-        const match = btn.getAttribute('data-uui-hex') === activeHex;
-        btn.classList.toggle('ring-2', match);
-        btn.classList.toggle('ring-inset', match);
-        btn.classList.toggle('ring-white', match);
-        btn.classList.toggle('z-10', match);
-      });
-
-      document.querySelectorAll('[data-preset-hex]').forEach(btn => {
-        const match = btn.getAttribute('data-preset-hex') === activeHex;
-        btn.classList.toggle('ring-2', match);
-        btn.classList.toggle('ring-white', match);
-        btn.classList.toggle('ring-offset-2', match);
-        btn.classList.toggle('ring-offset-dark-surface-container-high', match);
+    function syncThemeCards() {
+      const current = document.documentElement.getAttribute('data-eh-theme') || 'core';
+      document.querySelectorAll('[data-theme-card]').forEach(card => {
+        card.setAttribute('aria-pressed', String(card.getAttribute('data-theme-card') === current));
       });
     }
 
-    function renderUuiSwatchGrid() {
-      const grid = document.getElementById('uui-swatch-grid');
-      if (!grid) return;
-      const cells = [];
-      for (const step of UUI_STEPS) {
-        for (const h of UUI_HUES) {
-          const rgb = hsvToRgb(h, step.s, step.v);
-          const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-          cells.push(
-            `<button type="button" data-uui-hex="${hex}" title="${hex}" aria-label="${hex}" onclick="applyChannelColor(activeColorChannel, '${hex}', 'force')" class="h-6 w-full transition-transform hover:scale-110 hover:z-20 focus:outline-none" style="background-color:${hex};"></button>`
-          );
-        }
-      }
-      grid.innerHTML = cells.join('');
+    function applyColorTheme(id) {
+      const themeId = COLOR_THEME_IDS.includes(id) ? id : 'core';
+      document.documentElement.setAttribute('data-eh-theme', themeId);
+      try { localStorage.setItem('electrohub_color_theme', themeId); } catch {}
+      syncThemeCards();
     }
-
-    function getSavedSwatches() {
-      try {
-        const raw = localStorage.getItem('electrohub_saved_colors');
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length) return arr;
-        }
-      } catch {}
-      return DEFAULT_SAVED_SWATCHES;
-    }
-
-    function saveCurrentColorSwatch() {
-      const hex = getChannelColorHex(activeColorChannel);
-      const list = getSavedSwatches();
-      if (!list.includes(hex)) {
-        const next = [...list, hex].slice(-16);
-        try { localStorage.setItem('electrohub_saved_colors', JSON.stringify(next)); } catch {}
-        renderAccentPresets();
-      }
-    }
-
-    function renderAccentPresets() {
-      const container = document.getElementById('accent-presets');
-      if (!container) return;
-      const current = getChannelColorHex(activeColorChannel);
-      const swatches = getSavedSwatches();
-      container.innerHTML = swatches.map(hex => `
-        <button type="button" data-preset-hex="${hex}" title="${hex}" aria-label="${hex}" onclick="applyChannelColor(activeColorChannel, '${hex}', 'force')" class="w-6 h-6 rounded-full border border-black/15 dark:border-white/20 transition-transform hover:scale-110 ${current === hex ? 'ring-2 ring-white ring-offset-2 ring-offset-dark-surface-container-high' : ''}" style="background-color:${hex};"></button>
-      `).join('');
-    }
-
-    function setupDragPicker() {
-      renderUuiSwatchGrid();
-      const inputEl = document.getElementById('hex-studio-input');
-      if (!inputEl) return;
-
-      const handleHexChange = (forceFormat) => {
-        const parsed = normalizeHexInput(inputEl.value);
-        if (parsed) {
-          applyChannelColor(activeColorChannel, parsed, forceFormat ? 'force' : false);
-        }
-      };
-
-      inputEl.addEventListener('input', () => handleHexChange(false));
-      inputEl.addEventListener('change', () => handleHexChange(true));
-      inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleHexChange(true);
-          inputEl.blur();
-        }
-      });
-    }
-
-    function copyActiveHex() {
-      const val = getChannelColorHex(activeColorChannel);
-      if (navigator.clipboard) navigator.clipboard.writeText(val);
-    }
-
-    function resetAccentColor() {
-      localStorage.removeItem('electrohub_accent');
-      localStorage.removeItem('electrohub_secondary');
-      localStorage.removeItem('electrohub_color_tokens');
-      applyChannelColor('primary', DEFAULT_PRIMARY_HEX, 'force');
-      applyChannelColor('secondary', DEFAULT_SECONDARY_HEX, 'force');
-    }
+    window.applyColorTheme = applyColorTheme;
 
     // Live Clock (Header HH:MM:SS + Reactor HH:MM)
     function updateHeaderClock() {
@@ -3826,17 +3832,15 @@
     hydrateStaticContent();
     syncThemeUI();
     syncPreferencesUI();
-    renderAccentPresets();
-    setupDragPicker();
-    applyChannelColor('primary', getChannelColorHex('primary'), true);
-    applyChannelColor('secondary', getChannelColorHex('secondary'), true);
+    syncThemeCards();
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
+    syncViewModeUI();
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
     document.addEventListener('DOMContentLoaded', () => {
-      if ((currentPath === 'home' || REACTOR_TABS.includes(currentPath)) &&
-          !document.documentElement.classList.contains('eh-mobile-mode') &&
+      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      if ((currentPath === 'home' || (!isAdapted && REACTOR_TABS.includes(currentPath))) &&
           typeof window.__loadHomeIsland === 'function') {
         window.__loadHomeIsland();
       }

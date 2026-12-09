@@ -13,52 +13,31 @@ window.__loadHomeIsland = () => {
 
 const mobileMql = window.matchMedia('(max-width: 767px)');
 
-function shouldUseMobileMode() {
+function syncAutoAdaptedMode() {
+  let hasManualOverride = false;
   try {
-    return mobileMql.matches && sessionStorage.getItem('electrohub_force_desktop') !== '1';
-  } catch {
-    return mobileMql.matches;
-  }
-}
-
-async function syncViewportMode() {
-  const isMobile = shouldUseMobileMode();
-  const returnBtn = document.getElementById('return-mobile-mode-btn');
-
-  if (isMobile) {
-    document.documentElement.classList.add('eh-mobile-mode');
-    if (returnBtn) returnBtn.classList.add('hidden');
-    const mod = await import('./mobile-entry.jsx');
-    mod.mountMobileFieldApp(() => {
-      try {
-        sessionStorage.setItem('electrohub_force_desktop', '1');
-      } catch {}
-      syncViewportMode();
-    });
-  } else {
-    document.documentElement.classList.remove('eh-mobile-mode');
-    if (returnBtn) {
-      returnBtn.classList.toggle('hidden', !mobileMql.matches);
-    }
-    try {
-      const mod = await import('./mobile-entry.jsx');
-      mod.unmountMobileFieldApp();
-    } catch {}
-    if ((window.location.hash.replace('#', '') || 'home') === 'home') {
-      window.__loadHomeIsland();
-    }
-  }
-}
-
-window.__returnToMobileMode = () => {
-  try {
-    sessionStorage.removeItem('electrohub_force_desktop');
+    hasManualOverride = Boolean(sessionStorage.getItem('electrohub_view_mode'));
   } catch {}
-  syncViewportMode();
-};
+  if (hasManualOverride) return;
 
-mobileMql.addEventListener('change', syncViewportMode);
-syncViewportMode();
+  const isAdapted = mobileMql.matches;
+  document.documentElement.classList.toggle('eh-adapted-mode', isAdapted);
+  window.dispatchEvent(
+    new CustomEvent('eh-view-mode-change', {
+      detail: { mode: isAdapted ? 'adapted' : 'desktop', isAdapted },
+    })
+  );
+  if (typeof window.navigateTo === 'function') {
+    const hashPath = window.location.hash.replace('#', '') || 'home';
+    window.navigateTo(hashPath, false, true);
+  }
+}
+
+mobileMql.addEventListener('change', syncAutoAdaptedMode);
+
+if ((window.location.hash.replace('#', '') || 'home') === 'home' || !document.documentElement.classList.contains('eh-adapted-mode')) {
+  window.__loadHomeIsland();
+}
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

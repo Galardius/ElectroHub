@@ -10,6 +10,8 @@ const EMPTY_CONTENT = {
   focusSlides: [],
   navTree: [],
   itemsByPath: {},
+  equipmentView: { inventory: [] },
+  scheduleView: { quarters: {} },
 };
 
 /** Curved connector arms in 1200x460 viewBox, mirrored for RTL. */
@@ -39,9 +41,481 @@ function navigate(path) {
   else window.location.hash = path;
 }
 
+function readLocalArray(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function getCurrentQuarterKey() {
+  const m = new Date().getMonth();
+  return `q${Math.floor(m / 3) + 1}`;
+}
+
+function normText(v) {
+  return String(v ?? '')
+    .toLowerCase()
+    .replace(/[\u0591-\u05C7"׳״'`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function collectBranches(nodes, prefix = '', out = []) {
+  for (const n of nodes || []) {
+    const p = prefix ? `${prefix}/${n.id}` : n.id;
+    if (n.id !== 'home' && n.id !== 'settings') {
+      out.push({ path: p, label: n.label, subtitle: n.subtitle || '' });
+    }
+    if (Array.isArray(n.children) && n.children.length) {
+      collectBranches(n.children, p, out);
+    }
+  }
+  return out;
+}
+
+function AdaptedHome({ content }) {
+  const [fieldQuery, setFieldQuery] = useState('');
+  const [drafts, setDrafts] = useState(() => readLocalArray('electrohub_drafts'));
+  const [defects, setDefects] = useState(() => readLocalArray('electrohub_defects'));
+  const [fieldFaults, setFieldFaults] = useState(() =>
+    readLocalArray('electrohub_field_faults').filter((f) => f.status !== 'resolved')
+  );
+
+  useEffect(() => {
+    const refresh = () => {
+      setDrafts(readLocalArray('electrohub_drafts'));
+      setDefects(readLocalArray('electrohub_defects'));
+      setFieldFaults(readLocalArray('electrohub_field_faults').filter((f) => f.status !== 'resolved'));
+    };
+    window.addEventListener('storage', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
+  const qKey = getCurrentQuarterKey();
+  const quarter = content.scheduleView?.quarters?.[qKey] || {};
+  const monthIdx = new Date().getMonth() % 3;
+  const currentMonthName = quarter.months?.[monthIdx] || '';
+
+  const monthlyTreatments = useMemo(() => {
+    const rows = quarter.rows || [];
+    const list = [];
+    for (const row of rows) {
+      const groupName = row[0];
+      const cell = row[monthIdx + 1] || '—';
+      if (cell && cell !== '—') {
+        list.push({ groupName, cell });
+      }
+    }
+    return list;
+  }, [quarter, monthIdx]);
+
+  const allBranches = useMemo(() => collectBranches(content.navTree || []), [content.navTree]);
+
+  const quickResults = useMemo(() => {
+    const q = normText(fieldQuery);
+    if (!q) return null;
+
+    const equipment = (content.equipmentView?.inventory || [])
+      .filter((item) => normText(`${item.name || ''} ${item.location || ''} ${item.department || ''} ${item.manufacturer || ''} ${item.model || ''}`).includes(q))
+      .slice(0, 4);
+
+    const faults = (content.itemsByPath?.faults || [])
+      .filter((f) => normText(`${f.title || ''} ${f.code || ''} ${f.deptLabel || ''} ${f.fix || ''}`).includes(q))
+      .slice(0, 4);
+
+    const locations = allBranches
+      .filter((b) => normText(`${b.label} ${b.subtitle}`).includes(q))
+      .slice(0, 4);
+
+    const contacts = (content.itemsByPath?.contacts || [])
+      .filter((c) => normText(`${c.title || ''} ${c.domain || ''} ${c.phone || ''}`).includes(q))
+      .slice(0, 3);
+
+    return { equipment, faults, locations, contacts };
+  }, [fieldQuery, content, allBranches]);
+
+  const openFaultsCount = defects.length + fieldFaults.length;
+
+  return (
+    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-4 pt-1" dir="rtl">
+      {/* 1. Quick Touch-Friendly Field Search Bar (No CTRL+K tag) */}
+      <div className="eh-shell">
+        <div className="flex items-center gap-3 px-3.5 h-12 rounded-[12px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface focus-within:border-racing transition-colors">
+          <span className="material-symbols-outlined text-[22px] text-racing shrink-0" aria-hidden="true">
+            search
+          </span>
+          <input
+            type="search"
+            autoComplete="off"
+            value={fieldQuery}
+            onChange={(e) => setFieldQuery(e.target.value)}
+            placeholder="חיפוש מהיר: ציוד, מיקום, תקלה או ספק..."
+            aria-label="חיפוש ציוד, מיקום או תקלה בשטח"
+            className="w-full min-w-0 flex-1 bg-transparent border-0 p-0 text-[15px] font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"
+          />
+          {fieldQuery && (
+            <button
+              type="button"
+              onClick={() => setFieldQuery('')}
+              aria-label="נקה חיפוש"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[8px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                close
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* Live Inline Field Search Results */}
+        {quickResults && (
+          <div className="mt-3 flex flex-col gap-2">
+            {quickResults.equipment.length === 0 &&
+            quickResults.faults.length === 0 &&
+            quickResults.locations.length === 0 &&
+            quickResults.contacts.length === 0 ? (
+              <div className="soft-card p-3.5 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                לא נמצאו תוצאות עבור &ldquo;{fieldQuery}&rdquo;
+              </div>
+            ) : (
+              <>
+                {quickResults.equipment.map((eq, idx) => (
+                  <button
+                    key={`eq-${idx}-${eq.name}`}
+                    type="button"
+                    onClick={() => navigate('equipment')}
+                    className="soft-card p-3.5 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                        {eq.name}
+                      </div>
+                      <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                        {[eq.department, eq.location, eq.manufacturer].filter(Boolean).join(' · ')}
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">
+                      ציוד
+                    </span>
+                  </button>
+                ))}
+
+                {quickResults.faults.map((f, idx) => (
+                  <button
+                    key={`flt-${idx}-${f.title}`}
+                    type="button"
+                    onClick={() => navigate('faults')}
+                    className="soft-card p-3.5 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                        {f.title}
+                      </div>
+                      <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                        {f.fix || f.deptLabel}
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-tech text-tech-sm shrink-0" dir="ltr">
+                      {f.code || 'תקלה'}
+                    </span>
+                  </button>
+                ))}
+
+                {quickResults.locations.map((loc) => (
+                  <button
+                    key={loc.path}
+                    type="button"
+                    onClick={() => navigate(loc.path)}
+                    className="soft-card p-3.5 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                        {loc.label}
+                      </div>
+                      {loc.subtitle && (
+                        <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                          {loc.subtitle}
+                        </div>
+                      )}
+                    </div>
+                    <span className="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">
+                      chevron_left
+                    </span>
+                  </button>
+                ))}
+
+                {quickResults.contacts.map((c, idx) => (
+                  <div
+                    key={`cnt-${idx}-${c.title}`}
+                    className="soft-card p-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                        {c.title}
+                      </div>
+                      <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                        {c.domain}
+                      </div>
+                    </div>
+                    {c.phone && (
+                      <a
+                        href={`tel:${String(c.phone).split('/')[0].replace(/[^0-9+*]/g, '')}`}
+                        dir="ltr"
+                        className="h-9 px-3 rounded-[10px] eh-pill-active inline-flex items-center gap-1.5 font-tech text-tech-sm shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                          call
+                        </span>
+                        <span>{c.phone}</span>
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 2. Large Primary Action Buttons */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => navigate('inspections')}
+          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-pill-active font-title text-[16px] font-bold inline-flex items-center justify-center gap-2.5 shadow-sm"
+        >
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+            assignment
+          </span>
+          <span>התחל טופס ביקורת</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('faults')}
+          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-btn-tactile border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] hover:border-racing font-title text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center gap-2.5"
+        >
+          <span className="material-symbols-outlined text-[22px] text-racing" aria-hidden="true">
+            build
+          </span>
+          <span>מציאת / דיווח תקלה</span>
+        </button>
+      </div>
+
+      {/* 3. Concise, Spacious Cards: Inspection Drafts, Open Faults & Monthly Maintenance */}
+      <div className="grid grid-cols-1 gap-4">
+        {/* Inspection Drafts */}
+        <section className="eh-shell flex flex-col gap-3" aria-label="טיוטות ביקורת">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
+                edit_document
+              </span>
+              <h2 className="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                טיוטות ביקורת
+              </h2>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full eh-badge-accent font-tech text-tech-sm tabular-nums" dir="ltr">
+              {drafts.length}
+            </span>
+          </div>
+
+          {drafts.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => navigate('inspections')}
+              className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                  אין טיוטות שמורות כרגע
+                </span>
+                <span className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  לחץ לפתיחת אחד מ-10 טפסי הביקורת הרשמיים
+                </span>
+              </div>
+              <span className="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">
+                chevron_left
+              </span>
+            </button>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {drafts.map((d, i) => (
+                <button
+                  key={`${d.title}-${i}`}
+                  type="button"
+                  onClick={() => navigate('inspections')}
+                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                      {d.title}
+                    </div>
+                    <div className="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">
+                      {d.date}
+                    </div>
+                  </div>
+                  <span className="px-3 py-1.5 rounded-[10px] eh-pill-active font-label text-label-md shrink-0">
+                    המשך
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Open Faults */}
+        <section className="eh-shell flex flex-col gap-3" aria-label="תקלות פתוחות">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
+                warning
+              </span>
+              <h2 className="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                תקלות פתוחות
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('faults')}
+              className="inline-flex items-center gap-1.5 font-label text-label-md text-racing"
+            >
+              <span>ספר תקלות ({(content.itemsByPath?.faults || []).length})</span>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                chevron_left
+              </span>
+            </button>
+          </div>
+
+          {openFaultsCount === 0 ? (
+            <button
+              type="button"
+              onClick={() => navigate('faults')}
+              className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                  אין ליקויים או תקלות פתוחות
+                </span>
+                <span className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  לחץ לחיפוש פתרונות וקודי תקלה בספר התקלות
+                </span>
+              </div>
+              <span className="px-2.5 py-1 rounded-full eh-badge-accent font-tech text-tech-sm tabular-nums shrink-0" dir="ltr">
+                0
+              </span>
+            </button>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {defects.slice(0, 4).map((def, idx) => (
+                <button
+                  key={`def-${idx}-${def.item}`}
+                  type="button"
+                  onClick={() => navigate('faults')}
+                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                      {def.item}
+                    </div>
+                    <div className="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">
+                      {def.date}
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">
+                    ליקוי מביקורת
+                  </span>
+                </button>
+              ))}
+              {fieldFaults.slice(0, 4).map((ff, idx) => (
+                <button
+                  key={`ff-${idx}-${ff.title || ff.id}`}
+                  type="button"
+                  onClick={() => navigate('faults')}
+                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                      {ff.title || ff.machine}
+                    </div>
+                    <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {ff.location || ff.notes}
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">
+                    פתוחה
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Monthly Maintenance */}
+        <section className="eh-shell flex flex-col gap-3" aria-label="טיפולי החודש">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
+                calendar_month
+              </span>
+              <h2 className="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                טיפולי החודש {currentMonthName ? `· ${currentMonthName}` : ''}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('schedule')}
+              className="inline-flex items-center gap-1 font-label text-label-md text-racing"
+            >
+              <span>לוח מלא</span>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                chevron_left
+              </span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {monthlyTreatments.slice(0, 6).map((t) => (
+              <button
+                key={t.groupName}
+                type="button"
+                onClick={() => navigate('schedule')}
+                className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                    {t.groupName}
+                  </div>
+                  <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    {t.cell}
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm shrink-0" dir="ltr">
+                  {qKey.toUpperCase()}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 export default function HomeScreen() {
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
+  );
+  const [isAdapted, setIsAdapted] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('eh-adapted-mode') : false
   );
   const [activeTab, setActiveTab] = useState(() =>
     typeof window !== 'undefined' && window.__reactorActiveTab ? window.__reactorActiveTab : 'schedule'
@@ -57,14 +531,24 @@ export default function HomeScreen() {
   const focusSlides = Array.isArray(content.focusSlides) ? content.focusSlides : [];
   const activeSlide = focusSlides[focusIdx] || focusSlides[0] || null;
 
-  // Keep the theme toggle in sync with the site-wide mechanism (localStorage via window.toggleTheme).
+  // Keep the theme & mode toggles in sync with <html> classes.
   useEffect(() => {
     const html = document.documentElement;
-    const sync = () => setIsDark(html.classList.contains('dark'));
+    const sync = () => {
+      setIsDark(html.classList.contains('dark'));
+      setIsAdapted(html.classList.contains('eh-adapted-mode'));
+    };
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(html, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
+    const onModeChange = (e) => {
+      if (typeof e?.detail?.isAdapted === 'boolean') setIsAdapted(e.detail.isAdapted);
+    };
+    window.addEventListener('eh-view-mode-change', onModeChange);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('eh-view-mode-change', onModeChange);
+    };
   }, []);
 
   // Keep the highlighted pod synced with the embedded workspace tab below the Reactor.
@@ -109,9 +593,19 @@ export default function HomeScreen() {
     }
   };
 
+  const setViewMode = (mode) => {
+    if (typeof window.setViewMode === 'function') {
+      window.setViewMode(mode);
+    }
+  };
+
   const openSearch = (value = '') => {
     if (typeof window.openSmartSearch === 'function') window.openSmartSearch(value);
   };
+
+  if (isAdapted) {
+    return <AdaptedHome content={content} />;
+  }
 
   const primaryTelemetry = telemetry[0] || null;
   const secondaryTelemetry = telemetry[1] || null;
@@ -181,6 +675,34 @@ export default function HomeScreen() {
               </span>
             </button>
           )}
+
+          {/* 2-Mode Switcher (רגיל / מותאם) */}
+          <div
+            role="group"
+            aria-label="מצב תצוגה"
+            className="inline-flex items-center rounded-[10px] border border-[var(--rx-line)] bg-[var(--rx-card)] p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('desktop')}
+              aria-pressed={!isAdapted}
+              className={`px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors ${
+                !isAdapted ? 'eh-pill-active' : 'eh-pill-idle'
+              }`}
+            >
+              רגיל
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('adapted')}
+              aria-pressed={isAdapted}
+              className={`px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors ${
+                isAdapted ? 'eh-pill-active' : 'eh-pill-idle'
+              }`}
+            >
+              מותאם
+            </button>
+          </div>
 
           <button
             type="button"

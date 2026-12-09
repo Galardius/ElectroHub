@@ -6,8 +6,8 @@
   "dir": "rtl",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0D10",
-  "theme_color": "#FF5500",
+  "background_color": "#080B12",
+  "theme_color": "#005B9F",
   "icons": [
     {
       "src": "/favicon.svg",

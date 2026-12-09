@@ -4,8 +4,8 @@
    ========================================================================== */
 
 :root {
-  /* Crisp AA-safe text inks in Cool Slate Light Mode */
-  --eh-accent-ink: var(--eh-accent-deep);
+  /* Keep primary accent vibrant and identical in both Light and Dark mode */
+  --eh-accent-ink: var(--eh-accent);
   --eh-external-ink: var(--eh-external-deep, var(--eh-external));
 }
 
