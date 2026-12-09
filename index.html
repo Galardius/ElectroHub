@@ -791,12 +791,28 @@
       animation: none !important;
     }
 
+    #desktop-print-sheet {
+      display: none;
+    }
+
+    .rx-embedded-tab {
+      border-top: 1px solid var(--eh-hairline-light);
+      padding-top: 1.5rem;
+      margin-top: 0.5rem;
+      max-width: 1200px;
+      margin-inline: auto;
+      width: 100%;
+    }
+    html.dark .rx-embedded-tab {
+      border-top-color: var(--eh-hairline-dark);
+    }
+
     @media print {
-      @page { size: A4; margin: 14mm; }
+      @page { size: A4 portrait; margin: 12mm; }
       html, body {
         background: #ffffff !important;
         background-image: none !important;
-        color: #111418 !important;
+        color: #121318 !important;
         direction: rtl !important;
       }
       #side-drawer,
@@ -813,15 +829,106 @@
         padding: 0 !important;
         filter: none !important;
       }
-      #view-inspections * {
-        background: #ffffff !important;
-        color: #111418 !important;
-        border-color: #333333 !important;
-        box-shadow: none !important;
-        backdrop-filter: none !important;
+      html:not(.eh-mobile-mode) #main-workspace-content > *:not(#desktop-print-sheet) {
+        display: none !important;
       }
-      #print-sig-preview {
+      html:not(.eh-mobile-mode) #desktop-print-sheet {
         display: block !important;
+        background: #ffffff !important;
+        color: #121318 !important;
+        font-family: 'Heebo', sans-serif;
+        direction: rtl;
+        width: 100%;
+      }
+      .eh-dprint-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        border-bottom: 2px solid #121318;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+      .eh-dprint-org {
+        font-size: 11px;
+        color: #575b68;
+        margin-bottom: 4px;
+      }
+      .eh-dprint-header h1 {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0;
+        color: #121318;
+      }
+      .eh-dprint-meta {
+        font-family: 'Play', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #121318;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .eh-dprint-info {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+        font-size: 12.5px;
+        border: 1px solid #cfd4dc;
+        padding: 8px 10px;
+        background: #f9fafb;
+      }
+      .eh-dprint-note {
+        border: 1px solid #cfd4dc;
+        padding: 8px 10px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        color: #121318;
+      }
+      .eh-dprint-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+        font-size: 11.5px;
+      }
+      .eh-dprint-table th,
+      .eh-dprint-table td {
+        border: 1px solid #9ca3af;
+        padding: 6px 8px;
+        text-align: right;
+        color: #121318;
+      }
+      .eh-dprint-table th {
+        background: #f2f3f6;
+        font-weight: 700;
+      }
+      .eh-dprint-notes {
+        border: 1px solid #9ca3af;
+        padding: 8px 10px;
+        margin-bottom: 16px;
+        font-size: 12.5px;
+        min-height: 44px;
+      }
+      .eh-dprint-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-top: 16px;
+        padding-top: 10px;
+        border-top: 1px solid #cfd4dc;
+      }
+      .eh-dprint-sig-img {
+        display: block;
+        max-height: 70px;
+        max-width: 240px;
+        margin-top: 6px;
+        border-bottom: 1px solid #121318;
+      }
+      .eh-dprint-sig-line {
+        width: 220px;
+        height: 44px;
+        border-bottom: 1px solid #121318;
       }
     }
 
@@ -953,7 +1060,7 @@
       <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4 pb-6">
 
         <!-- HOME VIEW (React + OGL ElectricLogo Island) -->
-        <section id="view-home" class="hidden flex-col flex-1">
+        <section id="view-home" class="hidden flex-col shrink-0">
           <div id="home-react-root" class="w-full flex-1 flex flex-col">
             <!-- Initial Skeleton Shimmer while React island mounts -->
             <div role="status" aria-label="טוען מסך בית..." class="w-full flex-1 flex flex-col gap-5 px-1 pt-2">
@@ -1240,6 +1347,15 @@
               </div>
             </div>
           </div>
+
+          <!-- Binder Archive (Signed Inspections saved in localStorage, shared with Mobile) -->
+          <div id="insp-archive-section" class="no-print eh-shell flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">ארכיון קלסר ביקורות חתומות</h2>
+              <span id="insp-archive-count" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0</span>
+            </div>
+            <div id="insp-archive-list" class="flex flex-col gap-2"></div>
+          </div>
         </section>
 
         <!-- DYNAMIC BRANCH / PAGE VIEW (Handles contacts, documents & all sub-branches cleanly) -->
@@ -1360,6 +1476,8 @@
 
       </main>
     </div>
+    <!-- Dedicated Desktop A4 Print Sheet (Visible ONLY in @media print) -->
+    <div id="desktop-print-sheet" dir="rtl"></div>
   </div>
 
   <!-- Slide-Out Side Navigation Drawer (Right Edge — Tree Navigation) -->
@@ -2032,11 +2150,21 @@
 
       grid.innerHTML = filtered.map((c, idx) => {
         const rawPhone = (c.phone || '').trim();
-        const primaryPhone = rawPhone.split(/[\/,]/)[0].trim();
+        const phoneParts = rawPhone.split(/[\/,]/).map(p => p.trim()).filter(Boolean);
+        const primaryPhone = phoneParts[0] || '';
         const telHref = primaryPhone.replace(/[^0-9+*#]/g, '');
         const hasPhone = Boolean(telHref);
         const hasEmail = Boolean((c.email || '').trim());
         const detailText = c.meta || c.domain || c.notes || '';
+
+        const phoneLinksHtml = hasPhone
+          ? phoneParts.map(p => {
+              const t = p.replace(/[^0-9+*#]/g, '');
+              return t
+                ? `<a href="tel:${esc(t)}" dir="ltr" class="hover:text-racing hover:underline underline-offset-4 transition-colors">${esc(p)}</a>`
+                : esc(p);
+            }).join(' <span class="opacity-40 select-none">/</span> ')
+          : esc(cv.noPhoneLabel || 'ממתין לאימות');
 
         const callAction = hasPhone
           ? `<a href="tel:${esc(telHref)}" title="חיוג אל ${esc(primaryPhone)}" aria-label="חיוג אל ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${phoneIcon}</a>`
@@ -2058,7 +2186,7 @@
             </div>
             <div class="shrink-0 flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
               <span dir="ltr" class="font-tech tabular-nums font-medium text-title-sm ${hasPhone ? 'text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-75'} text-left whitespace-nowrap">
-                ${esc(rawPhone || cv.noPhoneLabel || 'ממתין לאימות')}
+                ${phoneLinksHtml}
               </span>
               <div dir="ltr" class="flex items-center gap-1.5 shrink-0">
                 ${callAction}
@@ -2295,6 +2423,11 @@
       document.getElementById('print-binder-btn').textContent = ip.printBinderLabel || '';
 
       const checklistEl = document.getElementById('insp-checklist');
+      const techInput = document.getElementById('insp-tech');
+      if (techInput && !techInput.value) {
+        try { techInput.value = localStorage.getItem('electrohub_tech_name') || ''; } catch {}
+      }
+
       const forms = (CONTENT.inspectionForms && CONTENT.inspectionForms.length)
         ? CONTENT.inspectionForms
         : [{ id: 'pilot', title: ip.title, frequency: '', units: [], checks: ip.checklist || [], draftTitle: ip.draftTitle }];
@@ -2316,13 +2449,11 @@
           noteEl.classList.toggle('hidden', !curForm.note);
         }
         const groups = (curForm.units && curForm.units.length) ? curForm.units : [null];
-        let n = 0;
         checklistEl.innerHTML = groups.map(unit => {
           const rows = (curForm.checks || []).map(check => {
-            n += 1;
             const item = [formTitle(curForm), unit, check].filter(Boolean).join(' · ');
             return `
-              <div class="${rowCls}" data-item="${esc(item)}">
+              <div class="${rowCls}" data-item="${esc(item)}" data-unit="${esc(unit || '')}" data-check="${esc(check)}">
                 <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${esc(check)}</span>
                 ${toggleHtml}
               </div>`;
@@ -2330,7 +2461,7 @@
           const dates = (curForm.dateFields || []).map(label => `
               <label class="insp-date-field flex flex-wrap items-center justify-between gap-3 px-3.5 py-2">
                 <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(label)}</span>
-                <input type="date" dir="ltr" data-label="${esc([unit, label].filter(Boolean).join(' · '))}" class="h-9 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-tech text-tech-sm tabular-nums">
+                <input type="date" dir="ltr" data-unit="${esc(unit || '')}" data-df="${esc(label)}" data-label="${esc([unit, label].filter(Boolean).join(' · '))}" class="h-9 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-tech text-tech-sm tabular-nums">
               </label>`).join('');
           const head = unit ? `<h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface pt-2">${esc(unit)}</h2>` : '';
           return `<div class="flex flex-col gap-2">${head}${rows}${dates}</div>`;
@@ -2362,8 +2493,8 @@
       // Touch & Mouse Signature Canvas
       const sigCanvas = document.getElementById('sig-canvas');
       const sigClearBtn = document.getElementById('sig-clear-btn');
-      const printSigImg = document.getElementById('print-sig-preview');
       let drawing = false;
+      let hasSigStroke = false;
       if (sigCanvas) {
         const ctx = sigCanvas.getContext('2d');
         ctx.lineWidth = 2.5;
@@ -2383,6 +2514,7 @@
         }
         function startDraw(e) {
           drawing = true;
+          hasSigStroke = true;
           ctx.strokeStyle = getStrokeColor();
           const p = getPos(e);
           ctx.beginPath();
@@ -2403,8 +2535,222 @@
         sigCanvas.addEventListener('touchstart', startDraw, { passive: true });
         sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
         sigCanvas.addEventListener('touchend', endDraw);
-        sigClearBtn.addEventListener('click', () => ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height));
+        sigClearBtn.addEventListener('click', () => {
+          ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+          hasSigStroke = false;
+        });
       }
+
+      // Normalize signature strokes to clean black ink (#121318) on transparent background for crisp A4 printing
+      function exportCleanBlackSignature(canvas) {
+        if (!canvas || !hasSigStroke) return '';
+        const out = document.createElement('canvas');
+        out.width = canvas.width;
+        out.height = canvas.height;
+        const octx = out.getContext('2d');
+        octx.drawImage(canvas, 0, 0);
+        const imgData = octx.getImageData(0, 0, out.width, out.height);
+        const d = imgData.data;
+        let nonEmpty = false;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] > 10) {
+            nonEmpty = true;
+            d[i] = 18;
+            d[i + 1] = 19;
+            d[i + 2] = 24;
+          }
+        }
+        if (!nonEmpty) return '';
+        octx.putImageData(imgData, 0, 0);
+        return out.toDataURL('image/png');
+      }
+
+      function collectCurrentDesktopInspection(stampOverride) {
+        const stamp = stampOverride || document.getElementById('insp-date').value || formatStamp();
+        const tech = (techInput ? techInput.value : '').trim();
+        const notes = (document.getElementById('insp-notes')?.value || '').trim();
+        const items = [];
+        checklistEl.querySelectorAll('.insp-row').forEach(r => {
+          const unit = r.getAttribute('data-unit') || '';
+          const check = r.getAttribute('data-check') || '';
+          const status = r.getAttribute('data-status') || 'ok';
+          items.push({
+            unit,
+            check,
+            label: unit ? `${unit} · ${check}` : check,
+            status,
+            note: '',
+          });
+        });
+        const dateValues = [];
+        checklistEl.querySelectorAll('.insp-date-field input[type="date"]').forEach(inp => {
+          dateValues.push({
+            unit: inp.getAttribute('data-unit') || '',
+            label: inp.getAttribute('data-df') || '',
+            value: inp.value || '',
+          });
+        });
+        const defectsCount = items.filter(it => it.status === 'defect').length;
+        return {
+          id: `insp-${Date.now()}`,
+          formId: curForm.id,
+          title: formTitle(curForm),
+          frequency: curForm.frequency || '',
+          unitLabel: curForm.unitLabel || 'מיקום',
+          note: curForm.note || '',
+          source: curForm.source || null,
+          tech,
+          date: stamp,
+          units: Array.isArray(curForm.units) ? curForm.units : [],
+          checks: Array.isArray(curForm.checks) ? curForm.checks : [],
+          dateFields: Array.isArray(curForm.dateFields) ? curForm.dateFields : [],
+          items,
+          dateValues,
+          notes,
+          defectsCount,
+          signatureUrl: exportCleanBlackSignature(sigCanvas),
+        };
+      }
+
+      function buildDesktopPrintHTML(rec) {
+        const units = Array.isArray(rec.units) ? rec.units : [];
+        const checks = Array.isArray(rec.checks) ? rec.checks : [];
+        const dateFields = Array.isArray(rec.dateFields) ? rec.dateFields : [];
+        const items = Array.isArray(rec.items) ? rec.items : [];
+        const dateValues = Array.isArray(rec.dateValues) ? rec.dateValues : [];
+        const hasMatrix = units.length > 0 && (checks.length > 0 || dateFields.length > 0);
+        const defectsCount = items.filter(it => it.status === 'defect').length;
+        const sourceMeta = rec.source && rec.source.file
+          ? `מקור: ${esc(rec.source.file)}${rec.source.pages ? ` (עמ׳ ${esc(rec.source.pages)})` : ''}`
+          : '';
+
+        let tableHtml = '';
+        if (hasMatrix) {
+          const headCols = [
+            '<th>#</th>',
+            `<th>${esc(rec.unitLabel || 'מיקום')}</th>`,
+            ...checks.map(c => `<th>${esc(c)}</th>`),
+            ...dateFields.map(df => `<th>${esc(df)}</th>`),
+          ].join('');
+          const bodyRows = units.map((unit, uIdx) => {
+            const checkCells = checks.map(chk => {
+              const m = items.find(it => it.unit === unit && (it.check === chk || it.label === `${unit} · ${chk}`));
+              const isDef = m && m.status === 'defect';
+              return `<td>${isDef ? `✗ ליקוי${m.note ? ` (${esc(m.note)})` : ''}` : '✓ תקין'}</td>`;
+            }).join('');
+            const dateCells = dateFields.map(df => {
+              const dv = dateValues.find(d => d.unit === unit && d.label === df);
+              return `<td dir="ltr">${esc((dv && dv.value) || '—')}</td>`;
+            }).join('');
+            return `<tr><td dir="ltr">${uIdx + 1}</td><td><strong>${esc(unit)}</strong></td>${checkCells}${dateCells}</tr>`;
+          }).join('');
+          tableHtml = `<table class="eh-dprint-table"><thead><tr>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+        } else {
+          const bodyRows = items.map((it, idx) => `
+            <tr>
+              <td dir="ltr">${idx + 1}</td>
+              <td>${esc(it.check || it.label || '')}</td>
+              <td>${it.status === 'defect' ? '✗ ליקוי' : '✓ תקין'}</td>
+              <td>${esc(it.note || '—')}</td>
+            </tr>
+          `).join('');
+          tableHtml = `<table class="eh-dprint-table"><thead><tr><th>#</th><th>סעיף בדיקה</th><th>תוצאה</th><th>הערות</th></tr></thead><tbody>${bodyRows}</tbody></table>`;
+        }
+
+        const sigHtml = rec.signatureUrl
+          ? `<img src="${rec.signatureUrl}" alt="חתימת טכנאי" class="eh-dprint-sig-img" />`
+          : `<div class="eh-dprint-sig-line"></div>`;
+
+        return `
+          <div class="eh-dprint-header">
+            <div>
+              <div class="eh-dprint-org">המרכז הרפואי האוניברסיטאי ברזילי · המחלקה לשירותים טכניים · תחום אלקטרו-מכניקה</div>
+              <h1>${esc(rec.title || '')}</h1>
+              ${sourceMeta ? `<div class="eh-dprint-org">${sourceMeta}</div>` : ''}
+            </div>
+            <div class="eh-dprint-meta" dir="ltr">${esc(rec.date || '')}</div>
+          </div>
+          <div class="eh-dprint-info">
+            <div><strong>שם הטכנאי המבצע:</strong> ${esc(rec.tech || '—')}</div>
+            <div><strong>תדירות:</strong> ${esc(rec.frequency || '—')}</div>
+            <div><strong>סיכום:</strong> ${defectsCount > 0 ? `${defectsCount} ליקויים` : 'תקין'}</div>
+          </div>
+          ${rec.note ? `<div class="eh-dprint-note"><strong>הנחיית טופס:</strong> ${esc(rec.note)}</div>` : ''}
+          ${tableHtml}
+          <div class="eh-dprint-notes">
+            <strong>הערות וממצאים:</strong>
+            <div>${esc(rec.notes || '—')}</div>
+          </div>
+          <div class="eh-dprint-footer">
+            <div>
+              <strong>חתימת הטכנאי:</strong>
+              ${sigHtml}
+            </div>
+            <div class="eh-dprint-org">תורן אלקטרו-מכניקה: 4507 · המחלקה לשירותים טכניים, ביה״ח ברזילי</div>
+          </div>
+        `;
+      }
+
+      function printDesktopInspection(rec) {
+        const sheet = document.getElementById('desktop-print-sheet');
+        if (!sheet) return;
+        sheet.innerHTML = buildDesktopPrintHTML(rec);
+        window.print();
+      }
+      window.printDesktopInspection = printDesktopInspection;
+
+      function renderInspectionArchive() {
+        const listEl = document.getElementById('insp-archive-list');
+        const countEl = document.getElementById('insp-archive-count');
+        if (!listEl) return;
+        const history = loadStore('electrohub_field_insp_history');
+        if (countEl) countEl.textContent = String(history.length);
+        if (!history.length) {
+          listEl.innerHTML = `<p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant px-1 py-2">טרם נחתמו ביקורות בארכיון הקלסר המקומי. חתום על טופס למעלה כדי לשמור ולהדפיס מחדש ב-A4.</p>`;
+          return;
+        }
+        listEl.innerHTML = history.slice(0, 12).map((rec, idx) => `
+          <div class="soft-card rounded-[12px] border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${esc(rec.title || 'ביקורת')}</span>
+              <span dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">
+                ${esc(rec.date || '')} · ${esc(rec.tech || 'ללא שם')} · ${rec.defectsCount > 0 ? `${rec.defectsCount} ליקויים` : 'תקין'}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-arch-print="${idx}" class="h-8 px-3 rounded-[8px] eh-pill-active font-label text-tech-sm inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
+                <span>הדפס A4</span>
+              </button>
+              <button type="button" data-arch-del="${idx}" aria-label="מחק רשומה מהארכיון" class="h-8 w-8 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const archiveListEl = document.getElementById('insp-archive-list');
+      if (archiveListEl) {
+        archiveListEl.addEventListener('click', (e) => {
+          const printBtn = e.target.closest('[data-arch-print]');
+          if (printBtn) {
+            const idx = Number(printBtn.getAttribute('data-arch-print'));
+            const history = loadStore('electrohub_field_insp_history');
+            if (history[idx]) printDesktopInspection(history[idx]);
+            return;
+          }
+          const delBtn = e.target.closest('[data-arch-del]');
+          if (delBtn) {
+            const idx = Number(delBtn.getAttribute('data-arch-del'));
+            const history = loadStore('electrohub_field_insp_history').filter((_, i) => i !== idx);
+            saveStore('electrohub_field_insp_history', history);
+            renderInspectionArchive();
+          }
+        });
+      }
+      renderInspectionArchive();
+      window.addEventListener('eh-field-storage-sync', renderInspectionArchive);
 
       const feedbackEl = document.getElementById('insp-feedback');
       function showFeedback(msg) {
@@ -2413,6 +2759,9 @@
       }
 
       document.getElementById('save-draft-btn').addEventListener('click', () => {
+        if (techInput && techInput.value.trim()) {
+          try { localStorage.setItem('electrohub_tech_name', techInput.value.trim()); } catch {}
+        }
         const drafts = loadStore('electrohub_drafts');
         drafts.push({ title: curForm.draftTitle || formTitle(curForm), date: formatStamp() });
         saveStore('electrohub_drafts', drafts);
@@ -2423,6 +2772,9 @@
       document.getElementById('sign-finish-btn').addEventListener('click', () => {
         const stamp = formatStamp();
         document.getElementById('insp-date').value = stamp;
+        if (techInput && techInput.value.trim()) {
+          try { localStorage.setItem('electrohub_tech_name', techInput.value.trim()); } catch {}
+        }
         const defects = loadStore('electrohub_defects');
         let defectCount = 0;
         checklistEl.querySelectorAll('.insp-row').forEach(r => {
@@ -2432,7 +2784,15 @@
           }
         });
         saveStore('electrohub_defects', defects);
+
+        // Save signed inspection to shared binder archive (with clean black signature for A4 reprinting)
+        const record = collectCurrentDesktopInspection(stamp);
+        const history = loadStore('electrohub_field_insp_history');
+        const nextHistory = [record, ...history].slice(0, 25);
+        saveStore('electrohub_field_insp_history', nextHistory);
+        renderInspectionArchive();
         renderBell();
+
         if (defectCount > 0) {
           showFeedback((ip.signedDefectsTemplate || '').replace('{count}', String(defectCount)));
         } else {
@@ -2441,8 +2801,8 @@
       });
 
       document.getElementById('print-binder-btn').addEventListener('click', () => {
-        if (sigCanvas && printSigImg) printSigImg.src = sigCanvas.toDataURL('image/png');
-        window.print();
+        const record = collectCurrentDesktopInspection();
+        printDesktopInspection(record);
       });
 
       // Bell Toggle
@@ -2747,6 +3107,18 @@
       navigateTo(target, false);
     }
 
+    const REACTOR_TABS = ['schedule', 'equipment', 'inspections', 'faults', 'contacts', 'documents'];
+    window.__reactorActiveTab = 'schedule';
+    let preserveReactorScroll = false;
+
+    function selectReactorTab(tabId) {
+      if (!REACTOR_TABS.includes(tabId)) return navigateTo(tabId);
+      preserveReactorScroll = true;
+      navigateTo(tabId, false, false);
+      preserveReactorScroll = false;
+    }
+    window.selectReactorTab = selectReactorTab;
+
     function navigateTo(path, closeDrawerAfter = false, skipHash = false) {
       if (!PATH_MAP[path]) path = 'home';
       currentPath = path;
@@ -2774,42 +3146,32 @@
       allViews.forEach(v => {
         if (!v) return;
         v.classList.add('hidden');
-        v.classList.remove('flex');
+        v.classList.remove('flex', 'rx-embedded-tab');
       });
 
       let activeViewEl = null;
 
-      if (path === 'home') {
-        activeViewEl = document.getElementById('view-home');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
+      if (path === 'home' || REACTOR_TABS.includes(path)) {
+        const homeEl = document.getElementById('view-home');
+        if (homeEl) {
+          homeEl.classList.remove('hidden');
+          homeEl.classList.add('flex');
+        }
+        const activeTab = path === 'home' ? (window.__reactorActiveTab || 'schedule') : path;
+        window.__reactorActiveTab = activeTab;
+
+        activeViewEl = document.getElementById(`view-${activeTab}`);
+        if (activeViewEl) {
+          if (activeTab === 'inspections') {
+            const dateEl = document.getElementById('insp-date');
+            if (dateEl) dateEl.value = formatStamp();
+          }
+          activeViewEl.classList.remove('hidden');
+          activeViewEl.classList.add('flex', 'rx-embedded-tab');
+        }
+
         if (typeof window.__loadHomeIsland === 'function') window.__loadHomeIsland();
-      } else if (path === 'schedule') {
-        activeViewEl = document.getElementById('view-schedule');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
-      } else if (path === 'equipment') {
-        activeViewEl = document.getElementById('view-equipment');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
-      } else if (path === 'faults') {
-        activeViewEl = document.getElementById('view-faults');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
-      } else if (path === 'contacts') {
-        activeViewEl = document.getElementById('view-contacts');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
-      } else if (path === 'documents') {
-        activeViewEl = document.getElementById('view-documents');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
-      } else if (path === 'inspections') {
-        activeViewEl = document.getElementById('view-inspections');
-        const dateEl = document.getElementById('insp-date');
-        if (dateEl) dateEl.value = formatStamp();
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
+        window.dispatchEvent(new CustomEvent('eh-reactor-tab-change', { detail: { tab: activeTab } }));
       } else if (path === 'settings') {
         document.getElementById('settings-title').textContent = PATH_MAP[path].node.label;
         activeViewEl = document.getElementById('view-settings');
@@ -2904,7 +3266,9 @@
         history.pushState(null, '', '#' + path);
       }
       if (closeDrawerAfter && drawerOpen) toggleDrawer(false);
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!preserveReactorScroll) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
 
       if (activeViewEl && typeof window.EH_ANIMATE_VIEW === 'function') {
         window.EH_ANIMATE_VIEW(activeViewEl);
@@ -3340,6 +3704,13 @@
     setInterval(updateHeaderClock, 1000);
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
+    document.addEventListener('DOMContentLoaded', () => {
+      if ((currentPath === 'home' || REACTOR_TABS.includes(currentPath)) &&
+          !document.documentElement.classList.contains('eh-mobile-mode') &&
+          typeof window.__loadHomeIsland === 'function') {
+        window.__loadHomeIsland();
+      }
+    });
   </script>
   <script type="module" src="/src/app-entry.js"></script>
 </body>

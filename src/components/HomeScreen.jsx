@@ -12,7 +12,7 @@ const EMPTY_CONTENT = {
   itemsByPath: {},
 };
 
-/** Straight-from-the-viewBox arm paths (1200x460), mirrored for RTL. */
+/** Curved connector arms in 1200x460 viewBox, mirrored for RTL. */
 const ARMS = [
   { d: 'M 675 205 C 745 205, 760 75, 845 75', tone: 'a', alt: false },
   { d: 'M 695 230 C 750 230, 790 230, 845 230', tone: 'b', alt: true },
@@ -21,6 +21,17 @@ const ARMS = [
   { d: 'M 505 230 C 450 230, 410 230, 355 230', tone: 'b', alt: false },
   { d: 'M 525 255 C 455 255, 440 385, 355 385', tone: 'a', alt: true },
 ];
+
+function selectTab(tabId) {
+  if (!tabId || typeof window === 'undefined') return;
+  if (typeof window.selectReactorTab === 'function') {
+    window.selectReactorTab(tabId);
+  } else if (typeof window.navigateTo === 'function') {
+    window.navigateTo(tabId);
+  } else {
+    window.location.hash = tabId;
+  }
+}
 
 function navigate(path) {
   if (!path || typeof window === 'undefined') return;
@@ -31,6 +42,9 @@ function navigate(path) {
 export default function HomeScreen() {
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
+  );
+  const [activeTab, setActiveTab] = useState(() =>
+    typeof window !== 'undefined' && window.__reactorActiveTab ? window.__reactorActiveTab : 'schedule'
   );
   const [focusIdx, setFocusIdx] = useState(0);
   const [query, setQuery] = useState('');
@@ -51,6 +65,16 @@ export default function HomeScreen() {
     const observer = new MutationObserver(sync);
     observer.observe(html, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
+  }, []);
+
+  // Keep the highlighted pod synced with the embedded workspace tab below the Reactor.
+  useEffect(() => {
+    const onTabChange = (e) => {
+      if (e?.detail?.tab) setActiveTab(e.detail.tab);
+    };
+    window.addEventListener('eh-reactor-tab-change', onTabChange);
+    if (window.__reactorActiveTab) setActiveTab(window.__reactorActiveTab);
+    return () => window.removeEventListener('eh-reactor-tab-change', onTabChange);
   }, []);
 
   // Rotate weekly focus slide (disabled under reduced motion).
@@ -85,7 +109,6 @@ export default function HomeScreen() {
     }
   };
 
-  // Hand typed text over to the smart-search palette (src/search/smartSearch.js).
   const openSearch = (value = '') => {
     if (typeof window.openSmartSearch === 'function') window.openSmartSearch(value);
   };
@@ -97,13 +120,18 @@ export default function HomeScreen() {
 
   const renderPod = (node, orderIdx) => {
     const tone = orderIdx % 2 === 0 ? 'a' : 'b';
-    const isFocus = Boolean(activeSlide) && focusPath === node.id;
+    const isSelected = activeTab === node.id;
     return (
       <button
         key={node.id}
         type="button"
-        className={`rx-pod rx-tone-${tone}${isFocus ? ' is-active' : ''}`}
-        onClick={() => navigate(node.id)}
+        data-tab={node.id}
+        aria-pressed={isSelected}
+        className={`rx-pod rx-tone-${tone}${isSelected ? ' is-active' : ''}`}
+        onClick={() => {
+          setActiveTab(node.id);
+          selectTab(node.id);
+        }}
       >
         <span className="rx-pod-top">
           <span className="rx-pod-code" dir="ltr">
@@ -199,7 +227,7 @@ export default function HomeScreen() {
         </div>
       </header>
 
-      <main className="rx-cockpit">
+      <div className="rx-cockpit" role="region" aria-label="לוח בקרה ראשי">
         <svg
           className="rx-arms"
           viewBox="0 0 1200 460"
@@ -245,7 +273,10 @@ export default function HomeScreen() {
                   <button
                     type="button"
                     className={`rx-dial-focus ${isExternalFocus ? 'is-external' : 'is-accent'}`}
-                    onClick={() => navigate(focusPath)}
+                    onClick={() => {
+                      setActiveTab(focusPath);
+                      selectTab(focusPath);
+                    }}
                     title={activeSlide.desc}
                   >
                     {activeSlide.title}
@@ -258,7 +289,7 @@ export default function HomeScreen() {
 
           <div className="rx-col">{leftPods.map((n, i) => renderPod(n, i + 3))}</div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
