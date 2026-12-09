@@ -159,6 +159,18 @@ export default function HomeScreen() {
           <button
             type="button"
             className="rx-chip"
+            onClick={() => typeof window.toggleDrawer === 'function' && window.toggleDrawer()}
+            aria-label="פתח תפריט ניווט"
+          >
+            <span className="material-symbols-outlined rx-chip-icon" aria-hidden="true">
+              menu
+            </span>
+            <span className="rx-chip-text">תפריט</span>
+          </button>
+
+          <button
+            type="button"
+            className="rx-chip"
             onClick={toggleTheme}
             aria-label="החלף מצב בהיר או כהה"
             aria-pressed={isDark}
@@ -171,6 +183,7 @@ export default function HomeScreen() {
               {isDark ? 'DARK' : 'LIGHT'}
             </span>
           </button>
+
           {settingsNode && (
             <button type="button" className="rx-chip" onClick={() => navigate(settingsNode.id)}>
               <span className="material-symbols-outlined rx-chip-icon" aria-hidden="true">
@@ -179,6 +192,13 @@ export default function HomeScreen() {
               <span className="rx-chip-text">{settingsNode.label}</span>
             </button>
           )}
+
+          <div className="rx-chip rx-clock-pill" aria-label="שעה נוכחית">
+            <span className="rx-clock-dot" aria-hidden="true" />
+            <span id="rx-clock" className="rx-clock-val" dir="ltr">
+              {new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false })}
+            </span>
+          </div>
         </div>
 
         <div className="rx-heading">
@@ -277,12 +297,11 @@ export default function HomeScreen() {
                       setActiveTab(focusPath);
                       selectTab(focusPath);
                     }}
-                    title={activeSlide.desc}
+                    title={`${activeSlide.label} — ${activeSlide.title}: ${activeSlide.desc}`}
                   >
                     {activeSlide.title}
                   </button>
                 )}
-                {activeSlide && <span className="rx-dial-focus-label">{activeSlide.label}</span>}
               </div>
             </div>
           </div>

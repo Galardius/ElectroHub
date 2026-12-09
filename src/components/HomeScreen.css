@@ -4,17 +4,14 @@
    ========================================================================== */
 
 :root {
-  --eh-external: #9333ea;
-  --eh-external-bright: #a855f7;
-
   /* AA-safe text inks (light mode default) */
   --eh-accent-ink: color-mix(in srgb, var(--eh-accent-deep) 78%, black);
-  --eh-external-ink: color-mix(in srgb, var(--eh-external) 82%, black);
+  --eh-external-ink: color-mix(in srgb, var(--eh-external-deep, var(--eh-external)) 82%, black);
 }
 
 html.dark {
-  --eh-accent-ink: var(--eh-accent-bright);
-  --eh-external-ink: var(--eh-external-bright);
+  --eh-accent-ink: var(--eh-accent);
+  --eh-external-ink: var(--eh-external);
 }
 
 .rx-root {
@@ -31,12 +28,18 @@ html.dark {
 
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
   direction: rtl;
   color: var(--rx-ink);
+  background-image: radial-gradient(
+    circle 420px at 50% 340px,
+    color-mix(in srgb, var(--rx-a) 14%, transparent) 0%,
+    color-mix(in srgb, var(--rx-b) 6%, transparent) 45%,
+    transparent 75%
+  );
 }
 
 html.dark .rx-root {
@@ -53,8 +56,8 @@ html.dark .rx-root {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding-bottom: 24px;
+  gap: 14px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--rx-line);
 }
 
@@ -62,6 +65,7 @@ html.dark .rx-root {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   width: 100%;
 }
@@ -70,8 +74,8 @@ html.dark .rx-root {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding-inline: 14px;
+  height: 34px;
+  padding-inline: 13px;
   border-radius: 9999px;
   border: 1px solid var(--rx-line);
   background: var(--rx-card);
@@ -93,6 +97,7 @@ html.dark .rx-root {
   height: 8px;
   border-radius: 9999px;
   background: var(--rx-b);
+  box-shadow: 0 0 8px var(--rx-b);
 }
 
 .rx-chip-label {
@@ -105,6 +110,31 @@ html.dark .rx-root {
 .rx-chip .rx-chip-icon {
   font-size: 18px;
   color: var(--rx-a-ink);
+}
+
+.rx-clock-pill {
+  cursor: default;
+}
+
+.rx-clock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--rx-a);
+  animation: rxClockPulse 2s ease-in-out infinite;
+}
+
+.rx-clock-val {
+  font-family: 'Play', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rx-a-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rxClockPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .rx-heading {
@@ -385,37 +415,39 @@ html.dark .rx-root {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 52px;
+  gap: 5px;
+  padding: 58px 52px;
   text-align: center;
 }
 
 .rx-dial-kicker {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--rx-b-ink);
+  max-width: 138px;
 }
 
 .rx-dial-value {
   font-family: 'Play', sans-serif;
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .rx-dial-meta {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--rx-muted);
+  max-width: 142px;
 }
 
 .rx-dial-focus {
-  max-width: 100%;
+  max-width: 142px;
   margin-top: 4px;
-  padding: 3px 12px;
+  padding: 2px 10px;
   border-radius: 9999px;
   border: 1px solid transparent;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   overflow: hidden;

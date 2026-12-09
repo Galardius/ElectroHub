@@ -22,8 +22,9 @@
       }
       try {
         const savedAccent = localStorage.getItem('electrohub_accent');
-        if (savedAccent && /^#[0-9A-Fa-f]{6}$/.test(savedAccent)) {
-          const hex = savedAccent.toUpperCase();
+        function applyBootColorVars(prefix, rawHex) {
+          if (!rawHex || !/^#[0-9A-Fa-f]{6}$/.test(rawHex)) return;
+          const hex = rawHex.toUpperCase();
           const r = parseInt(hex.slice(1, 3), 16);
           const g = parseInt(hex.slice(3, 5), 16);
           const b = parseInt(hex.slice(5, 7), 16);
@@ -44,10 +45,12 @@
           const bg = Math.min(255, Math.round(g + (255 - g) * 0.2));
           const bb = Math.min(255, Math.round(b + (255 - b) * 0.2));
           const bright = '#' + [br, bg, bb].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-          document.documentElement.style.setProperty('--eh-accent', hex);
-          document.documentElement.style.setProperty('--eh-accent-deep', deep);
-          document.documentElement.style.setProperty('--eh-accent-bright', bright);
+          document.documentElement.style.setProperty(prefix, hex);
+          document.documentElement.style.setProperty(`${prefix}-deep`, deep);
+          document.documentElement.style.setProperty(`${prefix}-bright`, bright);
         }
+        applyBootColorVars('--eh-accent', localStorage.getItem('electrohub_accent'));
+        applyBootColorVars('--eh-external', localStorage.getItem('electrohub_secondary'));
         if (localStorage.getItem('electrohub_density') === 'compact') {
           document.documentElement.classList.add('eh-compact');
         }
@@ -66,13 +69,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Global Color Tokens — Monochrome Minimalist UI (One UI / Linear / React Bits) */
-      --eh-accent: #FF5500;
+      /* Global Color Tokens — Reactor Magenta & Cyan Defaults (user-customizable in Settings) */
+      --eh-accent: #EC4899;
       --eh-on-accent: #09090B;
-      --eh-accent-bright: #FF7733;
-      --eh-accent-deep: #D94800;
-      --eh-external: #8B5CF6;
-      --eh-external-bright: #A78BFA;
+      --eh-accent-bright: #F472B6;
+      --eh-accent-deep: #BE185D;
+      --eh-external: #38BDF8;
+      --eh-external-bright: #7DD3FC;
+      --eh-external-deep: #0369A1;
 
       /* Nested Matte Dark Surfaces (Deep Obsidian -> Outer Shell -> Charcoal-Slate Card) */
       --eh-dark-bg: #09090B;
@@ -797,14 +801,40 @@
 
     .rx-embedded-tab {
       border-top: 1px solid var(--eh-hairline-light);
-      padding-top: 1.5rem;
-      margin-top: 0.5rem;
+      padding-top: 1.25rem;
+      margin-top: 0.25rem;
       max-width: 1200px;
       margin-inline: auto;
       width: 100%;
     }
     html.dark .rx-embedded-tab {
       border-top-color: var(--eh-hairline-dark);
+    }
+
+    @media (min-width: 768px) {
+      html.rx-cockpit-mode #desktop-top-header {
+        display: none !important;
+      }
+      html.rx-cockpit-mode #main-workspace-content {
+        padding-top: 0.5rem;
+      }
+    }
+
+    .rx-embedded-tab.flex {
+      gap: 0.875rem;
+    }
+    .rx-embedded-tab > .chamfer-panel:first-child {
+      padding: 0.65rem 1rem !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .rx-embedded-tab > .chamfer-panel:first-child h1 {
+      font-size: 18px !important;
+      line-height: 24px !important;
+    }
+    .rx-embedded-tab > .eh-divider {
+      display: none !important;
     }
 
     @media print {
@@ -964,7 +994,7 @@
     <div class="w-full max-w-[1440px] mx-auto min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2rem)] flex flex-col gap-4">
 
       <!-- 1. TOP HEADER BAR + DOCKED BREADCRUMBS & UTILITY ICONS (Unified Single Panel) -->
-      <header class="w-full relative z-30">
+      <header id="desktop-top-header" class="w-full relative z-30">
         <div class="eh-glass-bar w-full rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-visible">
           <!-- Top Half: Brand + Quick Nav + Date/Time Pinned Left -->
           <div class="w-full px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
@@ -1384,40 +1414,57 @@
             <div class="eh-divider eh-divider--animated mt-1"></div>
           </div>
 
-          <!-- 1. Accent Color Only (Nested Matte Shell) -->
+          <!-- 1. Untitled UI Dual Color Picker (Primary + Secondary) -->
           <div class="eh-shell">
             <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-5">
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
-                <div class="flex items-center gap-3">
-                  <span id="hex-active-preview" class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant shrink-0" style="background-color:#FF5500;"></span>
-                  <div class="flex flex-col">
-                    <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבע הדגשה</h2>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">משפיע על קו הענפים, סמנים והדגשות נקודתיות בלבד</span>
-                  </div>
+                <div class="flex flex-col">
+                  <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">צבעי המערכת (Untitled UI Picker)</h2>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">בחר והתאם את 2 הגוונים העיקריים של ה-Reactor והממשק</span>
                 </div>
-                <div id="accent-presets" class="flex flex-wrap items-center gap-2"></div>
+                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant" role="tablist" aria-label="בחירת ערוץ צבע">
+                  <button type="button" id="cp-channel-primary" role="tab" aria-selected="true" onclick="setActiveColorChannel('primary')" class="px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors eh-pill-active">
+                    <span id="cp-dot-primary" class="w-3 h-3 rounded-full border border-black/20 dark:border-white/30 shrink-0" style="background-color:#EC4899;"></span>
+                    <span>צבע ראשי</span>
+                  </button>
+                  <button type="button" id="cp-channel-secondary" role="tab" aria-selected="false" onclick="setActiveColorChannel('secondary')" class="px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors eh-pill-idle">
+                    <span id="cp-dot-secondary" class="w-3 h-3 rounded-full border border-black/20 dark:border-white/30 shrink-0" style="background-color:#38BDF8;"></span>
+                    <span>צבע משני</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                <div class="md:col-span-6 flex flex-col gap-3" dir="ltr">
-                  <div id="rb-sv-pad" class="rb-sv-pad" style="background-color: #FF5500;">
-                    <div class="rb-sv-white"></div>
-                    <div class="rb-sv-black"></div>
-                    <div id="rb-sv-handle" class="rb-handle" style="left: 100%; top: 0%;"></div>
-                  </div>
-                  <div id="rb-hue-bar" class="rb-hue-bar">
-                    <div id="rb-hue-handle" class="rb-hue-handle" style="left: 5.5%; background-color: #FF5500;"></div>
-                  </div>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                <!-- Untitled UI 14x8 Swatch Matrix -->
+                <div class="md:col-span-7 flex flex-col gap-3" dir="ltr">
+                  <div id="uui-swatch-grid" class="grid grid-cols-14 rounded-[12px] overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
                 </div>
 
-                <div class="md:col-span-6 flex flex-col gap-3">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <input id="hex-studio-input" type="text" dir="ltr" maxlength="7" value="#FF5500" aria-label="קוד HEX לצבע הדגשה" class="w-28 h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-tech text-title-sm tabular-nums text-center text-light-on-surface dark:text-dark-on-surface focus:border-racing focus:ring-0">
-                    <span id="rgb-readout" dir="ltr" class="h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center">RGB(255, 85, 0)</span>
+                <!-- Hex Input, Actions & Saved Swatches -->
+                <div class="md:col-span-5 flex flex-col gap-4">
+                  <div class="flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">קוד HEX</span>
+                    <div class="flex items-center gap-2" dir="ltr">
+                      <span class="h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center select-none">Hex</span>
+                      <div class="flex-1 h-10 px-3 rounded-[10px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center gap-2 focus-within:border-racing">
+                        <span id="hex-active-preview" class="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0" style="background-color:#EC4899;"></span>
+                        <input id="hex-studio-input" type="text" dir="ltr" maxlength="7" value="#EC4899" aria-label="קוד HEX לצבע הנבחר" class="w-full bg-transparent border-0 p-0 font-tech text-title-sm tabular-nums text-left text-light-on-surface dark:text-dark-on-surface focus:ring-0 focus:outline-none">
+                      </div>
+                    </div>
+                    <span id="rgb-readout" dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant text-left">RGB(236, 72, 153)</span>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2">
+
+                  <div class="flex flex-col gap-2 pt-1 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                    <div class="flex items-center justify-between">
+                      <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">צבעים שמורים (Saved)</span>
+                      <button type="button" onclick="saveCurrentColorSwatch()" class="font-label text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing transition-colors">+ הוסף</button>
+                    </div>
+                    <div id="accent-presets" class="flex flex-wrap items-center gap-2"></div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
                     <button type="button" onclick="copyActiveHex()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors">העתק HEX</button>
-                    <button type="button" onclick="resetAccentColor()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">איפוס לברירת מחדל</button>
+                    <button type="button" onclick="resetAccentColor()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">איפוס צבעים</button>
                   </div>
                 </div>
               </div>
@@ -3151,7 +3198,10 @@
 
       let activeViewEl = null;
 
-      if (path === 'home' || REACTOR_TABS.includes(path)) {
+      const isReactor = path === 'home' || REACTOR_TABS.includes(path);
+      document.documentElement.classList.toggle('rx-cockpit-mode', isReactor);
+
+      if (isReactor) {
         const homeEl = document.getElementById('view-home');
         if (homeEl) {
           homeEl.classList.remove('hidden');
@@ -3463,41 +3513,37 @@
     }
 
     // ==========================================================
-    //  Accent-Only Picker (HSV <-> HEX + Curated Minimal Presets)
+    //  Untitled UI Dual Color Picker (Primary + Secondary HEX)
     // ==========================================================
-    const ACCENT_PRESETS = [
-      { name: 'כתום', hex: '#FF5500' },
-      { name: 'לבן מונוכרום', hex: '#E5E7EB' },
-      { name: 'כחול', hex: '#3B82F6' },
-      { name: 'אזמרגד', hex: '#10B981' },
-      { name: 'סגול', hex: '#8B5CF6' },
-      { name: 'ענבר', hex: '#F59E0B' },
+    const DEFAULT_PRIMARY_HEX = '#EC4899';
+    const DEFAULT_SECONDARY_HEX = '#38BDF8';
+    const DEFAULT_SAVED_SWATCHES = [
+      '#16A34A', '#2563EB', '#4F46E5', '#EC4899', '#38BDF8',
+      '#DB2777', '#DC2626', '#FF5500', '#8B5CF6',
     ];
-    let pickerHSV = { h: 20, s: 1, v: 1 };
+
+    // 14 hues x 8 lightness/saturation steps (Untitled UI discrete swatch matrix)
+    const UUI_HUES = [142, 162, 178, 196, 214, 232, 252, 272, 295, 326, 348, 8, 26, 44];
+    const UUI_STEPS = [
+      { s: 0.25, v: 0.98 },
+      { s: 0.42, v: 0.96 },
+      { s: 0.58, v: 0.95 },
+      { s: 0.72, v: 0.92 },
+      { s: 0.85, v: 0.88 },
+      { s: 0.92, v: 0.74 },
+      { s: 0.94, v: 0.54 },
+      { s: 0.95, v: 0.34 },
+    ];
+
+    let activeColorChannel = 'primary';
 
     function hexToRgb(hex) {
       const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 255, g: 85, b: 0 };
+      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 236, g: 72, b: 153 };
     }
 
     function rgbToHex(r, g, b) {
       return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
-    }
-
-    function rgbToHsv(r, g, b) {
-      r /= 255; g /= 255; b /= 255;
-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
-      const d = max - min;
-      let h = 0;
-      if (d !== 0) {
-        if (max === r) h = ((g - b) / d) % 6;
-        else if (max === g) h = (b - r) / d + 2;
-        else h = (r - g) / d + 4;
-        h = Math.round(h * 60);
-        if (h < 0) h += 360;
-      }
-      const s = max === 0 ? 0 : d / max;
-      return { h, s, v: max };
     }
 
     function hsvToRgb(h, s, v) {
@@ -3514,30 +3560,24 @@
       return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
     }
 
-    function getCurrentAccentHex() {
-      const val = getComputedStyle(document.documentElement).getPropertyValue('--eh-accent').trim();
-      return /^#[0-9A-Fa-f]{6}$/.test(val) ? val.toUpperCase() : '#FF5500';
+    function normalizeHexInput(raw) {
+      let s = String(raw || '').trim().replace(/^#+/, '').replace(/[^0-9A-Fa-f]/g, '');
+      if (s.length === 3) {
+        s = s.split('').map(ch => ch + ch).join('');
+      }
+      if (s.length !== 6) return null;
+      return '#' + s.toUpperCase();
     }
 
-    function updatePickerVisuals() {
-      const pureHueRgb = hsvToRgb(pickerHSV.h, 1, 1);
-      const pureHueHex = rgbToHex(pureHueRgb.r, pureHueRgb.g, pureHueRgb.b);
-      const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
-      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+    function getChannelColorHex(channel = activeColorChannel) {
+      const varName = channel === 'secondary' ? '--eh-external' : '--eh-accent';
+      const fallback = channel === 'secondary' ? DEFAULT_SECONDARY_HEX : DEFAULT_PRIMARY_HEX;
+      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return /^#[0-9A-Fa-f]{6}$/.test(val) ? val.toUpperCase() : fallback;
+    }
 
-      document.getElementById('rb-sv-pad').style.backgroundColor = pureHueHex;
-      const svHandle = document.getElementById('rb-sv-handle');
-      svHandle.style.left = `${pickerHSV.s * 100}%`;
-      svHandle.style.top = `${(1 - pickerHSV.v) * 100}%`;
-      svHandle.style.backgroundColor = hex;
-
-      const hueHandle = document.getElementById('rb-hue-handle');
-      hueHandle.style.left = `${(pickerHSV.h / 360) * 100}%`;
-      hueHandle.style.backgroundColor = pureHueHex;
-
-      document.getElementById('hex-active-preview').style.backgroundColor = hex;
-      document.getElementById('hex-studio-input').value = hex;
-      document.getElementById('rgb-readout').textContent = `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    function getCurrentAccentHex() {
+      return getChannelColorHex('primary');
     }
 
     function computeAccentVariants(hex) {
@@ -3560,113 +3600,169 @@
       return { deep, bright };
     }
 
+    function applyChannelColor(channel, hex, updateInput = true) {
+      const normalized = normalizeHexInput(hex);
+      if (!normalized) return;
+      const { deep, bright } = computeAccentVariants(normalized);
+      const prefix = channel === 'secondary' ? '--eh-external' : '--eh-accent';
+      const storeKey = channel === 'secondary' ? 'electrohub_secondary' : 'electrohub_accent';
+
+      document.documentElement.style.setProperty(prefix, normalized);
+      document.documentElement.style.setProperty(`${prefix}-deep`, deep);
+      document.documentElement.style.setProperty(`${prefix}-bright`, bright);
+      try { localStorage.setItem(storeKey, normalized); } catch {}
+
+      syncColorPickerUI(updateInput);
+    }
+
     function applyAccentColor(hex, syncPicker = true) {
-      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
-      const upper = hex.toUpperCase();
-      const { deep, bright } = computeAccentVariants(upper);
-      document.documentElement.style.setProperty('--eh-accent', upper);
-      document.documentElement.style.setProperty('--eh-accent-deep', deep);
-      document.documentElement.style.setProperty('--eh-accent-bright', bright);
-      try { localStorage.setItem('electrohub_accent', upper); } catch {}
+      applyChannelColor('primary', hex, syncPicker);
+    }
+
+    function setActiveColorChannel(channel) {
+      activeColorChannel = channel === 'secondary' ? 'secondary' : 'primary';
+      const pBtn = document.getElementById('cp-channel-primary');
+      const sBtn = document.getElementById('cp-channel-secondary');
+      if (pBtn && sBtn) {
+        const isP = activeColorChannel === 'primary';
+        pBtn.setAttribute('aria-selected', String(isP));
+        sBtn.setAttribute('aria-selected', String(!isP));
+        pBtn.className = `px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors ${isP ? 'eh-pill-active' : 'eh-pill-idle'}`;
+        sBtn.className = `px-3 py-1.5 rounded-[8px] font-label text-label-md inline-flex items-center gap-2 transition-colors ${!isP ? 'eh-pill-active' : 'eh-pill-idle'}`;
+      }
+      syncColorPickerUI(true);
+    }
+
+    function syncColorPickerUI(updateInput = true) {
+      const primaryHex = getChannelColorHex('primary');
+      const secondaryHex = getChannelColorHex('secondary');
+      const activeHex = activeColorChannel === 'secondary' ? secondaryHex : primaryHex;
+      const rgb = hexToRgb(activeHex);
+
+      const pDot = document.getElementById('cp-dot-primary');
+      const sDot = document.getElementById('cp-dot-secondary');
+      if (pDot) pDot.style.backgroundColor = primaryHex;
+      if (sDot) sDot.style.backgroundColor = secondaryHex;
+
+      const preview = document.getElementById('hex-active-preview');
+      if (preview) preview.style.backgroundColor = activeHex;
+
+      const inputEl = document.getElementById('hex-studio-input');
+      if (inputEl && updateInput && document.activeElement !== inputEl) {
+        inputEl.value = activeHex;
+      } else if (inputEl && updateInput === 'force') {
+        inputEl.value = activeHex;
+      }
+
+      const readout = document.getElementById('rgb-readout');
+      if (readout) readout.textContent = `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+      document.querySelectorAll('[data-uui-hex]').forEach(btn => {
+        const match = btn.getAttribute('data-uui-hex') === activeHex;
+        btn.classList.toggle('ring-2', match);
+        btn.classList.toggle('ring-inset', match);
+        btn.classList.toggle('ring-white', match);
+        btn.classList.toggle('z-10', match);
+      });
+
       document.querySelectorAll('[data-preset-hex]').forEach(btn => {
-        const match = btn.getAttribute('data-preset-hex') === upper;
+        const match = btn.getAttribute('data-preset-hex') === activeHex;
         btn.classList.toggle('ring-2', match);
         btn.classList.toggle('ring-white', match);
         btn.classList.toggle('ring-offset-2', match);
         btn.classList.toggle('ring-offset-dark-surface-container-high', match);
       });
-      if (syncPicker) {
-        const rgb = hexToRgb(upper);
-        pickerHSV = rgbToHsv(rgb.r, rgb.g, rgb.b);
-        updatePickerVisuals();
+    }
+
+    function renderUuiSwatchGrid() {
+      const grid = document.getElementById('uui-swatch-grid');
+      if (!grid) return;
+      const cells = [];
+      for (const step of UUI_STEPS) {
+        for (const h of UUI_HUES) {
+          const rgb = hsvToRgb(h, step.s, step.v);
+          const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+          cells.push(
+            `<button type="button" data-uui-hex="${hex}" title="${hex}" aria-label="${hex}" onclick="applyChannelColor(activeColorChannel, '${hex}', 'force')" class="h-6 w-full transition-transform hover:scale-110 hover:z-20 focus:outline-none" style="background-color:${hex};"></button>`
+          );
+        }
+      }
+      grid.innerHTML = cells.join('');
+    }
+
+    function getSavedSwatches() {
+      try {
+        const raw = localStorage.getItem('electrohub_saved_colors');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length) return arr;
+        }
+      } catch {}
+      return DEFAULT_SAVED_SWATCHES;
+    }
+
+    function saveCurrentColorSwatch() {
+      const hex = getChannelColorHex(activeColorChannel);
+      const list = getSavedSwatches();
+      if (!list.includes(hex)) {
+        const next = [...list, hex].slice(-16);
+        try { localStorage.setItem('electrohub_saved_colors', JSON.stringify(next)); } catch {}
+        renderAccentPresets();
       }
     }
 
     function renderAccentPresets() {
       const container = document.getElementById('accent-presets');
       if (!container) return;
-      const current = getCurrentAccentHex();
-      container.innerHTML = ACCENT_PRESETS.map(p => `
-        <button type="button" data-preset-hex="${p.hex}" title="${esc(p.name)}" aria-label="${esc(p.name)}" onclick="applyAccentColor('${p.hex}', true)" class="w-6 h-6 rounded-full border border-white/20 transition-transform hover:scale-110 ${current === p.hex ? 'ring-2 ring-white ring-offset-2 ring-offset-dark-surface-container-high' : ''}" style="background-color:${p.hex};"></button>
+      const current = getChannelColorHex(activeColorChannel);
+      const swatches = getSavedSwatches();
+      container.innerHTML = swatches.map(hex => `
+        <button type="button" data-preset-hex="${hex}" title="${hex}" aria-label="${hex}" onclick="applyChannelColor(activeColorChannel, '${hex}', 'force')" class="w-6 h-6 rounded-full border border-black/15 dark:border-white/20 transition-transform hover:scale-110 ${current === hex ? 'ring-2 ring-white ring-offset-2 ring-offset-dark-surface-container-high' : ''}" style="background-color:${hex};"></button>
       `).join('');
     }
 
     function setupDragPicker() {
-      const svPad = document.getElementById('rb-sv-pad');
-      const hueBar = document.getElementById('rb-hue-bar');
+      renderUuiSwatchGrid();
+      const inputEl = document.getElementById('hex-studio-input');
+      if (!inputEl) return;
 
-      function handleSV(e) {
-        const rect = svPad.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        pickerHSV.s = x;
-        pickerHSV.v = 1 - y;
-        const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
-        const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-        updatePickerVisuals();
-        applyAccentColor(hex, false);
-      }
+      const handleHexChange = (forceFormat) => {
+        const parsed = normalizeHexInput(inputEl.value);
+        if (parsed) {
+          applyChannelColor(activeColorChannel, parsed, forceFormat ? 'force' : false);
+        }
+      };
 
-      function handleHue(e) {
-        const rect = hueBar.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        pickerHSV.h = Math.round(x * 360) % 360;
-        const rgb = hsvToRgb(pickerHSV.h, pickerHSV.s, pickerHSV.v);
-        const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-        updatePickerVisuals();
-        applyAccentColor(hex, false);
-      }
-
-      svPad.addEventListener('pointerdown', (e) => {
-        svPad.setPointerCapture(e.pointerId);
-        handleSV(e);
-        const onMove = (ev) => handleSV(ev);
-        const onUp = () => {
-          svPad.removeEventListener('pointermove', onMove);
-          svPad.removeEventListener('pointerup', onUp);
-        };
-        svPad.addEventListener('pointermove', onMove);
-        svPad.addEventListener('pointerup', onUp);
-      });
-
-      hueBar.addEventListener('pointerdown', (e) => {
-        hueBar.setPointerCapture(e.pointerId);
-        handleHue(e);
-        const onMove = (ev) => handleHue(ev);
-        const onUp = () => {
-          hueBar.removeEventListener('pointermove', onMove);
-          hueBar.removeEventListener('pointerup', onUp);
-        };
-        hueBar.addEventListener('pointermove', onMove);
-        hueBar.addEventListener('pointerup', onUp);
-      });
-
-      document.getElementById('hex-studio-input').addEventListener('input', (e) => {
-        let v = e.target.value.trim();
-        if (!v.startsWith('#')) v = '#' + v;
-        if (/^#[0-9A-Fa-f]{6}$/.test(v)) applyAccentColor(v, true);
+      inputEl.addEventListener('input', () => handleHexChange(false));
+      inputEl.addEventListener('change', () => handleHexChange(true));
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleHexChange(true);
+          inputEl.blur();
+        }
       });
     }
 
     function copyActiveHex() {
-      const val = document.getElementById('hex-studio-input').value;
+      const val = getChannelColorHex(activeColorChannel);
       if (navigator.clipboard) navigator.clipboard.writeText(val);
     }
 
     function resetAccentColor() {
       localStorage.removeItem('electrohub_accent');
+      localStorage.removeItem('electrohub_secondary');
       localStorage.removeItem('electrohub_color_tokens');
-      document.documentElement.style.removeProperty('--eh-accent');
-      document.documentElement.style.removeProperty('--eh-accent-deep');
-      document.documentElement.style.removeProperty('--eh-accent-bright');
-      applyAccentColor('#FF5500', true);
+      applyChannelColor('primary', DEFAULT_PRIMARY_HEX, 'force');
+      applyChannelColor('secondary', DEFAULT_SECONDARY_HEX, 'force');
     }
 
-    // Live Clock
+    // Live Clock (Header HH:MM:SS + Reactor HH:MM)
     function updateHeaderClock() {
       const now = new Date();
       const dateEl = document.getElementById('header-date');
       const timeEl = document.getElementById('header-time');
+      const rxClockEl = document.getElementById('rx-clock');
       if (dateEl) {
         const weekday = new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(now);
         const day = String(now.getDate()).padStart(2, '0');
@@ -3679,6 +3775,13 @@
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
+          hour12: false,
+        });
+      }
+      if (rxClockEl) {
+        rxClockEl.textContent = now.toLocaleTimeString('he-IL', {
+          hour: '2-digit',
+          minute: '2-digit',
           hour12: false,
         });
       }
@@ -3699,7 +3802,8 @@
     syncPreferencesUI();
     renderAccentPresets();
     setupDragPicker();
-    applyAccentColor(getCurrentAccentHex(), true);
+    applyChannelColor('primary', getChannelColorHex('primary'), true);
+    applyChannelColor('secondary', getChannelColorHex('secondary'), true);
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
     const initialPath = window.location.hash.replace('#', '') || 'home';
