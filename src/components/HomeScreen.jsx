@@ -148,8 +148,8 @@ function AdaptedHome({ content }) {
     <div className="w-full max-w-[820px] mx-auto flex flex-col gap-4 pt-1" dir="rtl">
       {/* 1. Quick Touch-Friendly Field Search Bar (No CTRL+K tag) */}
       <div className="eh-shell">
-        <div className="flex items-center gap-3 px-3.5 h-12 rounded-[12px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface focus-within:border-racing transition-colors">
-          <span className="material-symbols-outlined text-[22px] text-racing shrink-0" aria-hidden="true">
+        <div className="flex items-center gap-2.5 px-3 h-[38px] sm:h-12 rounded-[12px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface focus-within:border-racing transition-colors">
+          <span className="material-symbols-outlined text-[20px] sm:text-[22px] text-racing shrink-0" aria-hidden="true">
             search
           </span>
           <input
@@ -157,9 +157,9 @@ function AdaptedHome({ content }) {
             autoComplete="off"
             value={fieldQuery}
             onChange={(e) => setFieldQuery(e.target.value)}
-            placeholder="חיפוש מהיר: ציוד, מיקום, תקלה או ספק..."
-            aria-label="חיפוש ציוד, מיקום או תקלה בשטח"
-            className="w-full min-w-0 flex-1 bg-transparent border-0 p-0 text-[15px] font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"
+            placeholder="חיפוש..."
+            aria-label="חיפוש ציוד, מיקום או תקלה"
+            className="w-full min-w-0 flex-1 bg-transparent border-0 p-0 text-[14px] sm:text-[15px] font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"
           />
           {fieldQuery && (
             <button
@@ -531,16 +531,19 @@ export default function HomeScreen() {
   const focusSlides = Array.isArray(content.focusSlides) ? content.focusSlides : [];
   const activeSlide = focusSlides[focusIdx] || focusSlides[0] || null;
 
-  // Keep the theme & mode toggles in sync with <html> classes.
+  // Keep the theme, mode, and <meta name="theme-color"> in sync with <html> attributes.
   useEffect(() => {
     const html = document.documentElement;
     const sync = () => {
-      setIsDark(html.classList.contains('dark'));
+      const dark = html.classList.contains('dark');
+      setIsDark(dark);
       setIsAdapted(html.classList.contains('eh-adapted-mode'));
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', dark ? '#090D12' : '#F8FAFC');
     };
     sync();
     const observer = new MutationObserver(sync);
-    observer.observe(html, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(html, { attributes: true, attributeFilter: ['class', 'data-eh-theme'] });
     const onModeChange = (e) => {
       if (typeof e?.detail?.isAdapted === 'boolean') setIsAdapted(e.detail.isAdapted);
     };

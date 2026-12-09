@@ -2,8 +2,8 @@
 <html lang="he" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#005B9F">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090D12">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ElectroHub">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -14,12 +14,15 @@
   <script src="content.js"></script>
   <script>
     (function () {
-      const savedTheme = localStorage.getItem('electrohub_theme');
-      if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
+      const savedMode = localStorage.getItem('electrohub_theme');
+      const isDark = savedMode !== 'light';
+      if (isDark) {
         document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
       }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090D12' : '#F8FAFC');
       try {
         const THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
         const savedTheme = localStorage.getItem('electrohub_color_theme');
@@ -44,6 +47,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Play:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
+    html, body {
+      background-color: var(--eh-light-bg, #E6ECF3);
+      min-height: 100dvh;
+    }
+    html.dark, html.dark body {
+      background-color: var(--eh-dark-bg, #080B12);
+    }
     :root {
       /* Barzilai University Medical Center — official brand palette (source of truth) */
       --barzilai-blue-primary: #005B9F;
@@ -1090,6 +1100,10 @@
     html.eh-adapted-mode {
       scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
     }
+    #main-workspace-content {
+      min-height: 100dvh;
+      padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+    }
     html.eh-adapted-mode #workspace-views {
       padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     }
@@ -1103,13 +1117,28 @@
       z-index: 40;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid var(--eh-hairline-light);
-      background-color: color-mix(in srgb, var(--eh-light-card) 92%, transparent);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(248, 250, 252, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     html.dark.eh-adapted-mode #adapted-bottom-nav {
       border-top-color: var(--eh-hairline-dark);
-      background-color: color-mix(in srgb, var(--eh-dark-card) 92%, transparent);
+      background: rgba(9, 13, 18, 0.96);
+    }
+    @media (max-width: 767px) {
+      #desktop-top-header > .eh-glass-bar > div:first-child {
+        height: 52px;
+        padding-block: 0;
+      }
+      #header-date,
+      #header-time,
+      #header-clock-divider {
+        display: none !important;
+      }
+      html.eh-home-route #desktop-top-header > .eh-divider,
+      html.eh-home-route #breadcrumb-bar {
+        display: none !important;
+      }
     }
     .eh-adapted-nav-btn {
       display: flex;
@@ -1188,14 +1217,23 @@
             <!-- Desktop Quick-Nav Matte Pill Tray (Fits cleanly from 1180px+) -->
             <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1180px]:flex items-center gap-0.5 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-1 min-w-0"></nav>
 
-            <!-- Left Edge: Mode Toggle + Date + Clock -->
+            <!-- Left Edge: Mode Toggle + Theme (Mobile) + Date + Clock -->
             <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
               <div id="view-mode-toggle" role="group" aria-label="מצב תצוגה" class="no-print inline-flex items-center rounded-[10px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface p-0.5 shrink-0">
                 <button type="button" data-mode-btn="desktop" onclick="window.setViewMode && window.setViewMode('desktop')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-active" aria-pressed="true">רגיל</button>
                 <button type="button" data-mode-btn="adapted" onclick="window.setViewMode && window.setViewMode('adapted')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-idle" aria-pressed="false">מותאם</button>
               </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="md:hidden theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </button>
               <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-              <span class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
+              <span id="header-clock-divider" class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
               <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00:00</span>
             </div>
           </div>
@@ -3366,6 +3404,7 @@
     function navigateTo(path, closeDrawerAfter = false, skipHash = false) {
       if (!PATH_MAP[path]) path = 'home';
       currentPath = path;
+      document.documentElement.classList.toggle('eh-home-route', path === 'home');
 
       // Auto-expand ancestors in sidebar tree
       const parts = path.split('/');
@@ -3708,8 +3747,11 @@
     // Theme & Minimalist UI Preferences Logic
     function syncThemeUI() {
       const isDark = document.documentElement.classList.contains('dark');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090D12' : '#F8FAFC');
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.setAttribute('aria-checked', String(isDark));
+      document.querySelectorAll('.theme-square-btn').forEach(el => el.setAttribute('aria-checked', String(isDark)));
       const dBtn = document.getElementById('pref-theme-dark');
       const lBtn = document.getElementById('pref-theme-light');
       if (dBtn && lBtn) {
