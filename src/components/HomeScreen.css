@@ -4,9 +4,9 @@
    ========================================================================== */
 
 :root {
-  /* AA-safe text inks (light mode default) */
-  --eh-accent-ink: color-mix(in srgb, var(--eh-accent-deep) 78%, black);
-  --eh-external-ink: color-mix(in srgb, var(--eh-external-deep, var(--eh-external)) 82%, black);
+  /* Crisp AA-safe text inks in Cool Slate Light Mode */
+  --eh-accent-ink: var(--eh-accent-deep);
+  --eh-external-ink: var(--eh-external-deep, var(--eh-external));
 }
 
 html.dark {
@@ -19,7 +19,7 @@ html.dark {
   --rx-card-hi: var(--eh-light-card-high);
   --rx-ink: var(--eh-light-text);
   --rx-muted: var(--eh-light-text-muted);
-  --rx-line: var(--eh-hairline-light);
+  --rx-line: var(--eh-light-border);
   --rx-line-hover: var(--eh-hairline-light-hover);
   --rx-a: var(--eh-accent);
   --rx-a-ink: var(--eh-accent-ink);
@@ -34,11 +34,11 @@ html.dark {
   margin-inline: auto;
   direction: rtl;
   color: var(--rx-ink);
+  /* Subtle cool-slate depth in Light Mode — zero pink/magenta stain */
   background-image: radial-gradient(
-    circle 420px at 50% 340px,
-    color-mix(in srgb, var(--rx-a) 14%, transparent) 0%,
-    color-mix(in srgb, var(--rx-b) 6%, transparent) 45%,
-    transparent 75%
+    circle 380px at 50% 340px,
+    color-mix(in srgb, var(--rx-b) 4%, transparent) 0%,
+    transparent 70%
   );
 }
 
@@ -47,8 +47,14 @@ html.dark .rx-root {
   --rx-card-hi: var(--eh-dark-card-high);
   --rx-ink: var(--eh-dark-text);
   --rx-muted: var(--eh-dark-text-muted);
-  --rx-line: var(--eh-hairline-dark);
+  --rx-line: var(--eh-dark-border);
   --rx-line-hover: var(--eh-hairline-dark-hover);
+  background-image: radial-gradient(
+    circle 420px at 50% 340px,
+    color-mix(in srgb, var(--rx-a) 13%, transparent) 0%,
+    color-mix(in srgb, var(--rx-b) 5%, transparent) 45%,
+    transparent 75%
+  );
 }
 
 /* ---------------- Header ---------------- */
@@ -66,8 +72,33 @@ html.dark .rx-root {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
+}
+
+.rx-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid var(--rx-line);
+  background: var(--rx-card);
+  color: var(--rx-muted);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.rx-icon-btn:hover,
+.rx-icon-btn:focus-visible {
+  border-color: var(--rx-line-hover);
+  color: var(--rx-ink);
+}
+
+.rx-icon-btn .material-symbols-outlined {
+  font-size: 18px;
+  color: inherit;
 }
 
 .rx-chip {
@@ -359,11 +390,15 @@ html.dark .rx-root {
 .rx-pod-title {
   font-size: 16px;
   font-weight: 700;
+  text-align: right;
+  width: 100%;
 }
 
 .rx-pod-sub {
   font-size: 12.5px;
   color: var(--rx-muted);
+  text-align: right;
+  width: 100%;
 }
 
 /* ---------------- Reactor dial ---------------- */
@@ -534,7 +569,8 @@ html.dark .rx-root {
   .rx-ring-cw,
   .rx-ring-ccw,
   .silk-pulse,
-  .silk-pulse-alt {
+  .silk-pulse-alt,
+  .rx-clock-dot {
     animation: none;
   }
 
@@ -548,7 +584,8 @@ html.dark .rx-root {
 html.eh-reduced-motion .rx-ring-cw,
 html.eh-reduced-motion .rx-ring-ccw,
 html.eh-reduced-motion .silk-pulse,
-html.eh-reduced-motion .silk-pulse-alt {
+html.eh-reduced-motion .silk-pulse-alt,
+html.eh-reduced-motion .rx-clock-dot {
   animation: none;
 }
 

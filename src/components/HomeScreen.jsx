@@ -158,15 +158,29 @@ export default function HomeScreen() {
         <div className="rx-utility">
           <button
             type="button"
-            className="rx-chip"
+            className="rx-icon-btn"
             onClick={() => typeof window.toggleDrawer === 'function' && window.toggleDrawer()}
             aria-label="פתח תפריט ניווט"
+            title="תפריט ניווט"
           >
-            <span className="material-symbols-outlined rx-chip-icon" aria-hidden="true">
+            <span className="material-symbols-outlined" aria-hidden="true">
               menu
             </span>
-            <span className="rx-chip-text">תפריט</span>
           </button>
+
+          {settingsNode && (
+            <button
+              type="button"
+              className="rx-icon-btn"
+              onClick={() => navigate(settingsNode.id)}
+              aria-label={settingsNode.label}
+              title={settingsNode.label}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                {settingsNode.icon || 'settings'}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -183,15 +197,6 @@ export default function HomeScreen() {
               {isDark ? 'DARK' : 'LIGHT'}
             </span>
           </button>
-
-          {settingsNode && (
-            <button type="button" className="rx-chip" onClick={() => navigate(settingsNode.id)}>
-              <span className="material-symbols-outlined rx-chip-icon" aria-hidden="true">
-                {settingsNode.icon || 'settings'}
-              </span>
-              <span className="rx-chip-text">{settingsNode.label}</span>
-            </button>
-          )}
 
           <div className="rx-chip rx-clock-pill" aria-label="שעה נוכחית">
             <span className="rx-clock-dot" aria-hidden="true" />
