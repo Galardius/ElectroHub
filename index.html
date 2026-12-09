@@ -1199,6 +1199,12 @@
                 <button id="mark-all-ok-btn" type="button" class="no-print h-9 px-4 rounded-[10px] eh-pill-active font-title text-label-md hover:opacity-90 transition-opacity shrink-0"></button>
               </div>
 
+              <div id="insp-form-select-wrap" class="no-print flex flex-col gap-1.5">
+                <label id="insp-form-select-label" for="insp-form-select" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+                <select id="insp-form-select" class="w-full h-10 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md focus:border-racing focus:ring-0"></select>
+              </div>
+              <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
                   <label id="insp-tech-label" for="insp-tech" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
@@ -2289,17 +2295,59 @@
       document.getElementById('print-binder-btn').textContent = ip.printBinderLabel || '';
 
       const checklistEl = document.getElementById('insp-checklist');
-      checklistEl.innerHTML = (ip.checklist || []).map((item, idx) => `
-        <div class="insp-row rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3" data-item="${esc(item)}">
-          <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${idx + 1}. ${esc(item)}</span>
+      const forms = (CONTENT.inspectionForms && CONTENT.inspectionForms.length)
+        ? CONTENT.inspectionForms
+        : [{ id: 'pilot', title: ip.title, frequency: '', units: [], checks: ip.checklist || [], draftTitle: ip.draftTitle }];
+      let curForm = forms[0];
+      const formTitle = (f) => [f.title, f.frequency].filter(Boolean).join(' — ');
+      const rowCls = 'insp-row rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3';
+      const toggleHtml = `
           <div class="inline-flex items-center gap-0.5 p-0.5 rounded-[10px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
             <button type="button" data-status="ok" class="insp-toggle">${esc(ip.okLabel || 'תקין')}</button>
             <button type="button" data-status="defect" class="insp-toggle">${esc(ip.defectLabel || 'ליקוי')}</button>
-          </div>
-        </div>
-      `).join('');
+          </div>`;
 
-      checklistEl.querySelectorAll('.insp-row').forEach(r => setInspRowStatus(r, 'ok'));
+      function renderInspectionForm(formId) {
+        curForm = forms.find(f => f.id === formId) || forms[0];
+        document.getElementById('insp-title').textContent = formTitle(curForm);
+        const noteEl = document.getElementById('insp-form-note');
+        if (noteEl) {
+          noteEl.textContent = curForm.note || '';
+          noteEl.classList.toggle('hidden', !curForm.note);
+        }
+        const groups = (curForm.units && curForm.units.length) ? curForm.units : [null];
+        let n = 0;
+        checklistEl.innerHTML = groups.map(unit => {
+          const rows = (curForm.checks || []).map(check => {
+            n += 1;
+            const item = [formTitle(curForm), unit, check].filter(Boolean).join(' · ');
+            return `
+              <div class="${rowCls}" data-item="${esc(item)}">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${esc(check)}</span>
+                ${toggleHtml}
+              </div>`;
+          }).join('');
+          const dates = (curForm.dateFields || []).map(label => `
+              <label class="insp-date-field flex flex-wrap items-center justify-between gap-3 px-3.5 py-2">
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(label)}</span>
+                <input type="date" dir="ltr" data-label="${esc([unit, label].filter(Boolean).join(' · '))}" class="h-9 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-tech text-tech-sm tabular-nums">
+              </label>`).join('');
+          const head = unit ? `<h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface pt-2">${esc(unit)}</h2>` : '';
+          return `<div class="flex flex-col gap-2">${head}${rows}${dates}</div>`;
+        }).join('');
+        checklistEl.querySelectorAll('.insp-row').forEach(r => setInspRowStatus(r, 'ok'));
+      }
+
+      const formSelect = document.getElementById('insp-form-select');
+      const formSelectWrap = document.getElementById('insp-form-select-wrap');
+      if (formSelect) {
+        document.getElementById('insp-form-select-label').textContent = ip.formLabel || '';
+        formSelect.innerHTML = forms.map(f => `<option value="${esc(f.id)}">${esc(formTitle(f))}</option>`).join('');
+        formSelect.addEventListener('change', () => renderInspectionForm(formSelect.value));
+        if (formSelectWrap) formSelectWrap.classList.toggle('hidden', forms.length < 2);
+      }
+      renderInspectionForm(curForm.id);
+
       checklistEl.addEventListener('click', (e) => {
         const btn = e.target.closest('.insp-toggle');
         if (!btn) return;
@@ -2366,7 +2414,7 @@
 
       document.getElementById('save-draft-btn').addEventListener('click', () => {
         const drafts = loadStore('electrohub_drafts');
-        drafts.push({ title: ip.draftTitle || ip.title, date: formatStamp() });
+        drafts.push({ title: curForm.draftTitle || formTitle(curForm), date: formatStamp() });
         saveStore('electrohub_drafts', drafts);
         renderBell();
         showFeedback(ip.draftSavedMessage || '');

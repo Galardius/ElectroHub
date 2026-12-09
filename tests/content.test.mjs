@@ -156,3 +156,19 @@ test('structured real hospital datasets exist and forbidden Stitch artifacts are
     assert.ok(!homeJsx.includes(forbidden), `HomeScreen.jsx must not contain forbidden Stitch artifact "${forbidden}"`);
   }
 });
+
+test('digital inspection forms mirror the 10 forms in טפסי מעקב PDF', () => {
+  const content = loadContent();
+  const forms = content.inspectionForms;
+  assert.equal(forms.length, 10, 'inspectionForms must contain the 10 follow-up forms');
+  const ids = new Set(forms.map((f) => f.id));
+  assert.equal(ids.size, forms.length, 'inspectionForms ids must be unique');
+  for (const f of forms) {
+    assert.ok(f.title && f.frequency, `form ${f.id} needs title and frequency`);
+    assert.ok(f.checks.length > 0 || (f.dateFields || []).length > 0, `form ${f.id} needs checks or date fields`);
+    assert.ok(Array.isArray(f.units), `form ${f.id} needs units array`);
+  }
+  const doc = content.itemsByPath.documents.find((d) => d.href === '/documents/follow-up-forms.pdf');
+  assert.ok(doc, 'documents must link the bundled follow-up forms PDF');
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'public', 'documents', 'follow-up-forms.pdf')));
+});
