@@ -145,11 +145,47 @@ function AdaptedHome({ content }) {
   const openFaultsCount = defects.length + fieldFaults.length;
 
   return (
-    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-4 pt-1" dir="rtl">
+    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-3.5 pt-1" dir="rtl">
+      {/* 0. Zero-Wrap Hero & Sci-Fi Telemetry Gauge */}
+      <section className="relative flex items-center justify-between gap-3 px-3 py-2.5 border-b border-[rgba(0,147,201,0.18)]">
+        <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+        <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-title font-extrabold text-[22px] leading-[1.18] tracking-tight">
+            <span className="block text-light-on-surface dark:text-[#F8FAFC] whitespace-nowrap">אלקטרו-מכניקה חכמה</span>
+            <span className="block text-[#0093C9] whitespace-nowrap">המרכז הרפואי ברזילי</span>
+          </h1>
+          <p className="mt-1 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap overflow-hidden text-ellipsis">
+            המחלקה לשירותים טכניים · בי&quot;ח ברזילי
+          </p>
+        </div>
+
+        {/* Central 690+ Sci-Fi Telemetry Gauge */}
+        <div className="relative shrink-0 w-[76px] h-[76px] flex items-center justify-center" aria-label="מעל 690 פריטי ציוד">
+          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+          <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+            <defs>
+              <linearGradient id="eh-gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#0093C9" />
+                <stop offset="100%" stopColor="#B51E7B" />
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(0,147,201,0.16)" strokeWidth="2" strokeDasharray="2 4" />
+            <circle cx="40" cy="40" r="28" fill="none" stroke="url(#eh-gauge-grad)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="132 44" transform="rotate(-110 40 40)" />
+          </svg>
+          <span dir="ltr" className="absolute font-tech text-[15px] font-bold text-light-on-surface dark:text-[#F8FAFC] tabular-nums">690+</span>
+        </div>
+      </section>
+
       {/* 1. Quick Touch-Friendly Field Search Bar (No CTRL+K tag) */}
       <div className="eh-shell">
-        <div className="flex items-center gap-2.5 px-3 h-[38px] sm:h-12 rounded-[12px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface focus-within:border-racing transition-colors">
-          <span className="material-symbols-outlined text-[20px] sm:text-[22px] text-racing shrink-0" aria-hidden="true">
+        <div className="relative flex items-center gap-2.5 px-3 h-[38px] sm:h-12 rounded-[8px] border border-[rgba(0,147,201,0.28)] bg-light-surface dark:bg-[#090D12] focus-within:border-[#0093C9] transition-colors">
+          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[#0093C9]/60 rounded-tr-[8px]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[#0093C9]/60 rounded-bl-[8px]" aria-hidden="true" />
+          <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-[#0093C9] shrink-0" aria-hidden="true">
             search
           </span>
           <input

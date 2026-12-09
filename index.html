@@ -1094,6 +1094,17 @@
     }
 
     /* Adapted Mode (Mobile / Field-Ready Unified Mode) */
+    :root {
+      --bg-primary: #F8FAFC;
+    }
+    html.dark {
+      --bg-primary: #090D12;
+    }
+    html,
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-primary);
+    }
     #adapted-bottom-nav {
       display: none;
     }
@@ -1116,23 +1127,28 @@
       bottom: 0;
       z-index: 40;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-      border-top: 1px solid var(--eh-hairline-light);
+      border-top: 1px solid rgba(0, 147, 201, 0.4);
+      box-shadow: 0 -4px 16px rgba(0, 147, 201, 0.12);
       background: rgba(248, 250, 252, 0.96);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
     html.dark.eh-adapted-mode #adapted-bottom-nav {
-      border-top-color: var(--eh-hairline-dark);
+      border-top-color: rgba(0, 147, 201, 0.4);
       background: rgba(9, 13, 18, 0.96);
     }
     @media (max-width: 767px) {
+      #desktop-top-header > .eh-glass-bar {
+        border-bottom: 1px solid rgba(0, 147, 201, 0.25);
+        padding-top: env(safe-area-inset-top, 0px);
+      }
       #desktop-top-header > .eh-glass-bar > div:first-child {
         height: 52px;
         padding-block: 0;
       }
       #header-date,
-      #header-time,
-      #header-clock-divider {
+      #header-clock-divider,
+      #desktop-top-header #view-mode-toggle {
         display: none !important;
       }
       html.eh-home-route #desktop-top-header > .eh-divider,
@@ -1204,7 +1220,7 @@
 
               <!-- Brand Logo -->
               <button type="button" onclick="navigateTo('home')" class="font-tech text-[19px] font-bold text-light-on-surface dark:text-dark-on-surface tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-1.5 shrink-0">
-                <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
+                <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-[#0093C9]">Hub</span></span>
               </button>
 
               <span class="hidden sm:inline-block w-px h-[1em] bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
@@ -1234,7 +1250,10 @@
               </button>
               <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
               <span id="header-clock-divider" class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
-              <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00:00</span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="md:hidden inline-block w-1.5 h-1.5 rounded-full bg-[#0093C9] shadow-[0_0_8px_#0093C9]" aria-hidden="true"></span>
+                <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00</span>
+              </span>
             </div>
           </div>
 
@@ -1785,6 +1804,15 @@
 
     <!-- Search Results -->
     <div id="global-search-results" class="hidden flex-col gap-1 overflow-y-auto max-h-60 py-1 border-b border-light-outline-variant dark:border-dark-outline-variant"></div>
+
+    <!-- Mobile View Mode Toggle (moved from header on < 768px) -->
+    <div class="md:hidden flex items-center justify-between gap-2 py-1">
+      <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב תצוגה</span>
+      <div id="drawer-view-mode-toggle" role="group" aria-label="מצב תצוגה" class="inline-flex items-center rounded-[10px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface p-0.5 shrink-0">
+        <button type="button" data-mode-btn="desktop" onclick="window.setViewMode && window.setViewMode('desktop')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-active" aria-pressed="true">רגיל</button>
+        <button type="button" data-mode-btn="adapted" onclick="window.setViewMode && window.setViewMode('adapted')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-idle" aria-pressed="false">מותאם</button>
+      </div>
+    </div>
 
     <!-- Tree Navigation Container -->
     <nav id="drawer-nav-list" aria-label="תפריט ניווט ראשי" class="flex-1 overflow-y-auto py-1 flex flex-col gap-1"></nav>
@@ -3594,7 +3622,7 @@
 
     function syncViewModeUI() {
       const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
-      document.querySelectorAll('#view-mode-toggle [data-mode-btn]').forEach(btn => {
+      document.querySelectorAll('[data-mode-btn]').forEach(btn => {
         const mode = btn.getAttribute('data-mode-btn');
         const active = (mode === 'adapted') === isAdapted;
         btn.setAttribute('aria-pressed', String(active));
@@ -3845,10 +3873,11 @@
         dateEl.textContent = `${weekday}, ${day}.${month}.${year}`;
       }
       if (timeEl) {
+        const isMobileClock = window.matchMedia('(max-width: 767px)').matches;
         timeEl.textContent = now.toLocaleTimeString('he-IL', {
           hour: '2-digit',
           minute: '2-digit',
-          second: '2-digit',
+          ...(isMobileClock ? {} : { second: '2-digit' }),
           hour12: false,
         });
       }
