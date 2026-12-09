@@ -1551,63 +1551,61 @@
         </section>
 
         <!-- INSPECTIONS VIEW (Autoclaves 11-13 Monthly Pilot + Touch Signature + Print) -->
-        <section id="view-inspections" class="hidden flex-col gap-5 flex-1 px-1 pt-1 max-w-3xl mx-auto w-full">
-          <div class="eh-shell">
-            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 sm:p-6 flex flex-col gap-5">
-              <div class="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
-                <div class="flex flex-col gap-1 min-w-0 flex-1">
-                  <span id="insp-badge" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"></span>
-                  <h1 id="insp-title" class="font-title text-headline-md sm:text-page-title leading-snug text-light-on-surface dark:text-dark-on-surface"></h1>
-                </div>
-                <button id="mark-all-ok-btn" type="button" class="no-print h-9 px-4 rounded-[10px] eh-pill-active font-title text-label-md hover:opacity-90 transition-opacity shrink-0"></button>
+        <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 max-w-3xl mx-auto w-full">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-2.5 border-b border-[rgba(0,147,201,0.18)] pb-3.5">
+              <div class="flex flex-col gap-0.5 min-w-0 border-r-2 border-[#0093C9] pr-3">
+                <span id="insp-badge" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"></span>
+                <h1 id="insp-title" class="font-title text-[18px] font-bold leading-snug text-light-on-surface dark:text-dark-on-surface"></h1>
               </div>
+              <button id="mark-all-ok-btn" type="button" class="no-print h-9 w-full sm:w-auto sm:self-start px-4 rounded-[8px] border border-[#0093C9]/60 bg-transparent text-[#0093C9] hover:bg-[#0093C9]/10 font-title text-label-md transition-colors shrink-0"></button>
+            </div>
 
-              <div id="insp-form-select-wrap" class="no-print flex flex-col gap-1.5">
-                <label id="insp-form-select-label" for="insp-form-select" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <select id="insp-form-select" class="w-full h-10 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md focus:border-racing focus:ring-0"></select>
+            <div id="insp-form-select-wrap" class="no-print flex flex-col gap-1.5">
+              <label id="insp-form-select-label" for="insp-form-select" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+              <select id="insp-form-select" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface dark:text-[#CBD5E1] px-3 font-body text-body-md focus:border-[#0093C9] focus:ring-0"></select>
+            </div>
+            <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="flex flex-col gap-1">
+                <label id="insp-tech-label" for="insp-tech" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+                <input id="insp-tech" type="text" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface dark:text-[#CBD5E1] px-2.5 font-tech text-[13px] focus:border-[#0093C9] focus:ring-0">
               </div>
-              <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="flex flex-col gap-1.5">
-                  <label id="insp-tech-label" for="insp-tech" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                  <input id="insp-tech" type="text" class="w-full h-10 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md focus:border-racing focus:ring-0">
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label id="insp-date-label" for="insp-date" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                  <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-10 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant px-3 font-tech text-title-sm tabular-nums text-right">
-                </div>
+              <div class="flex flex-col gap-1">
+                <label id="insp-date-label" for="insp-date" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+                <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface-variant dark:text-[#CBD5E1] px-2.5 font-tech text-[13px] tabular-nums text-right">
               </div>
+            </div>
 
-              <div id="insp-checklist" class="flex flex-col gap-2"></div>
+            <div id="insp-checklist" class="flex flex-col"></div>
 
-              <div class="flex flex-col gap-1.5">
-                <label id="insp-notes-label" for="insp-notes" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <textarea id="insp-notes" rows="3" class="w-full rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 py-2 font-body text-body-md focus:border-racing focus:ring-0"></textarea>
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-[rgba(0,147,201,0.18)]">
+              <label id="insp-notes-label" for="insp-notes" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+              <textarea id="insp-notes" rows="3" class="w-full rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface dark:text-[#CBD5E1] px-3 py-2 font-body text-body-md focus:border-[#0093C9] focus:ring-0"></textarea>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label id="insp-sig-label" for="sig-canvas" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+                <button id="sig-clear-btn" type="button" class="no-print font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
               </div>
+              <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] touch-none cursor-crosshair"></canvas>
+              <img id="print-sig-preview" alt="חתימה דיגיטלית" class="hidden w-64 h-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px]">
+              <p id="insp-feedback" class="hidden font-label text-label-md text-[#0093C9] pt-1"></p>
+            </div>
 
-              <div class="flex flex-col gap-1.5">
-                <div class="flex items-center justify-between">
-                  <label id="insp-sig-label" for="sig-canvas" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                  <button id="sig-clear-btn" type="button" class="no-print font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
-                </div>
-                <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant touch-none cursor-crosshair"></canvas>
-                <img id="print-sig-preview" alt="חתימה דיגיטלית" class="hidden w-64 h-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-[10px]">
-                <p id="insp-feedback" class="hidden font-label text-label-md text-racing pt-1"></p>
-              </div>
-
-              <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
-                <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
-                <button id="sign-finish-btn" type="button" class="h-10 px-4 rounded-[10px] eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
-                <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
-              </div>
+            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[rgba(0,147,201,0.18)]">
+              <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.25)] text-light-on-surface dark:text-dark-on-surface hover:border-[#0093C9] font-title text-label-md transition-colors"></button>
+              <button id="sign-finish-btn" type="button" class="h-10 px-4 rounded-[8px] eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
+              <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.25)] text-light-on-surface dark:text-dark-on-surface hover:border-[#0093C9] font-title text-label-md transition-colors"></button>
             </div>
           </div>
 
           <!-- Binder Archive (Signed Inspections saved in localStorage, shared with Mobile) -->
-          <div id="insp-archive-section" class="no-print eh-shell flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2 px-1">
-              <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">ארכיון קלסר ביקורות חתומות</h2>
+          <div id="insp-archive-section" class="no-print flex flex-col gap-3 pt-4 border-t border-[rgba(0,147,201,0.18)]">
+            <div class="flex items-center justify-between gap-2 border-r-2 border-[#0093C9] pr-3">
+              <h2 class="font-title text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface">ארכיון קלסר ביקורות חתומות</h2>
               <span id="insp-archive-count" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0</span>
             </div>
             <div id="insp-archive-list" class="flex flex-col gap-2"></div>
@@ -2744,7 +2742,7 @@
         : [{ id: 'pilot', title: ip.title, frequency: '', units: [], checks: ip.checklist || [], draftTitle: ip.draftTitle }];
       let curForm = forms[0];
       const formTitle = (f) => [f.title, f.frequency].filter(Boolean).join(' — ');
-      const rowCls = 'insp-row rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3';
+      const rowCls = 'insp-row border-b border-black/10 dark:border-white/[0.06] py-2.5 flex items-center justify-between gap-3';
       const toggleHtml = `
           <div class="inline-flex items-center gap-0.5 p-0.5 rounded-[10px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
             <button type="button" data-status="ok" class="insp-toggle">${esc(ip.okLabel || 'תקין')}</button>
@@ -3167,11 +3165,6 @@
                   </span>
                   ${hasChildren ? `<span class="material-symbols-outlined text-[17px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 ${isExpanded ? '-rotate-90 text-racing' : ''}" aria-hidden="true">chevron_left</span>` : ''}
                 </button>
-                ${hasChildren ? `
-                  <button type="button" onclick="onDrawerPick('${esc(path)}')" title="פתח ${esc(node.label)}" aria-label="פתח ${esc(node.label)}" class="bm-open-btn ${isExactActive ? 'text-racing' : ''}">
-                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">north_west</span>
-                  </button>
-                ` : ''}
               </div>
               ${hasChildren ? `
                 <div class="bm-fold ${isExpanded ? 'is-open' : ''}" data-bm-fold="${esc(path)}">
@@ -3198,11 +3191,6 @@
                 <span class="font-body text-label-md truncate">${esc(node.label)}</span>
                 ${hasChildren ? `<span class="bm-chev material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 shrink-0 ${isExpanded ? '-rotate-90 text-racing' : ''}" aria-hidden="true">chevron_left</span>` : ''}
               </button>
-              ${hasChildren ? `
-                <button type="button" onclick="onDrawerPick('${esc(path)}')" title="פתח ${esc(node.label)}" aria-label="פתח ${esc(node.label)}" class="bm-open-btn ${isExactActive ? 'text-racing' : ''}">
-                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_west</span>
-                </button>
-              ` : ''}
             </div>
             ${hasChildren ? `
               <div class="bm-fold ${isExpanded ? 'is-open' : ''}" data-bm-fold="${esc(path)}">
