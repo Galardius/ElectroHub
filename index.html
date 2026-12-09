@@ -2865,8 +2865,13 @@
     window.navigateTo = navigateTo;
 
     // Global Search across all tree branches + itemsByPath
+    // Normalize Hebrew quotes/geresh/niqqud so גרשיים variants match consistently.
+    function normSearch(str) {
+      return String(str ?? '').toLowerCase().replace(/[\u0591-\u05C7"׳״'`]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
     function handleGlobalSearch(raw) {
-      const q = raw.trim().toLowerCase();
+      const q = normSearch(raw);
       const box = document.getElementById('global-search-results');
       if (!q) {
         box.classList.add('hidden');
@@ -2877,7 +2882,7 @@
 
       const matches = [];
       Object.values(PATH_MAP).forEach(entry => {
-        if (entry.node.label.toLowerCase().includes(q)) {
+        if (normSearch(entry.node.label).includes(q)) {
           const parentLabel = entry.trail.length > 1 ? entry.trail[entry.trail.length - 2].label : 'ראשי';
           matches.push({ path: entry.path, label: entry.node.label, sub: parentLabel, itemIdx: null });
         }
@@ -2886,7 +2891,7 @@
       Object.entries(CONTENT.itemsByPath || {}).forEach(([path, list]) => {
         const sectionLabel = PATH_MAP[path] ? PATH_MAP[path].node.label : path;
         (list || []).forEach((item, idx) => {
-          const hay = `${item.title || ''} ${item.meta || ''} ${item.notes || ''} ${item.domain || ''} ${item.phone || ''} ${item.code || ''} ${item.fix || ''}`.toLowerCase();
+          const hay = normSearch(`${item.title || ''} ${item.meta || ''} ${item.notes || ''} ${item.domain || ''} ${item.phone || ''} ${item.code || ''} ${item.fix || ''}`);
           if (hay.includes(q)) {
             matches.push({ path, label: item.title || '', sub: sectionLabel, itemIdx: idx, query: '' });
           }
@@ -2894,7 +2899,7 @@
       });
 
       ((CONTENT.equipmentView && CONTENT.equipmentView.inventory) || []).forEach(inv => {
-        const hay = `${inv.name || ''} ${inv.domain || ''} ${inv.group || ''} ${inv.dept || ''} ${inv.vendor || ''} ${inv.notes || ''}`.toLowerCase();
+        const hay = normSearch(`${inv.name || ''} ${inv.domain || ''} ${inv.group || ''} ${inv.dept || ''} ${inv.vendor || ''} ${inv.notes || ''}`);
         if (hay.includes(q)) {
           matches.push({ path: 'equipment', label: `${inv.name} (${inv.dept})`, sub: 'מלאי ציוד', itemIdx: null, query: q });
         }

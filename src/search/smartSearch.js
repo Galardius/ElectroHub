@@ -349,10 +349,11 @@ export function initSmartSearch() {
     });
   }
 
-  function openSearch() {
+  function openSearch(initialQuery) {
     index = buildSearchIndex();
     activeCat = 'all';
     activeIdx = 0;
+    if (typeof initialQuery === 'string') input.value = initialQuery;
     modal.classList.remove('hidden');
     updateResults();
     setTimeout(() => input.focus(), 20);
