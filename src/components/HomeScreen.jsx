@@ -124,7 +124,7 @@ function AdaptedHome({ content }) {
     if (!q) return null;
 
     const equipment = (content.equipmentView?.inventory || [])
-      .filter((item) => normText(`${item.name || ''} ${item.location || ''} ${item.department || ''} ${item.manufacturer || ''} ${item.model || ''}`).includes(q))
+      .filter((item) => normText(`${item.name || ''} ${item.dept || ''} ${item.domain || ''} ${item.group || ''} ${item.vendor || ''} ${item.notes || ''}`).includes(q))
       .slice(0, 4);
 
     const faults = (content.itemsByPath?.faults || [])
@@ -235,7 +235,7 @@ function AdaptedHome({ content }) {
                         {eq.name}
                       </div>
                       <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                        {[eq.department, eq.location, eq.manufacturer].filter(Boolean).join(' · ')}
+                        {[eq.dept, eq.domain, eq.vendor].filter(Boolean).join(' · ')}
                       </div>
                     </div>
                     <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">

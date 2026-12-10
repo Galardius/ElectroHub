@@ -102,7 +102,8 @@ function buildSearchIndex() {
 
   // 4. Faults & solutions
   const fv = content.faultsView || {};
-  (fv.faults || []).forEach((f, idx) => {
+  const faults = (content.itemsByPath && content.itemsByPath.faults) || [];
+  faults.forEach((f, idx) => {
     items.push({
       id: `fault:${idx}`,
       category: 'faults',
@@ -116,8 +117,8 @@ function buildSearchIndex() {
   });
 
   // 5. Documents
-  const dv = content.documentsView || {};
-  (dv.docs || []).forEach((d, idx) => {
+  const docs = (content.itemsByPath && content.itemsByPath.documents) || [];
+  docs.forEach((d, idx) => {
     items.push({
       id: `doc:${idx}`,
       category: 'documents',
