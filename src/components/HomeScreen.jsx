@@ -630,11 +630,6 @@ export default function HomeScreen() {
     }
   };
 
-  const setViewMode = (mode) => {
-    if (typeof window.setViewMode === 'function') {
-      window.setViewMode(mode);
-    }
-  };
 
   const openSearch = (value = '') => {
     if (typeof window.openSmartSearch === 'function') window.openSmartSearch(value);

@@ -1228,10 +1228,6 @@
 
             <!-- Left Edge: Mode Toggle + Theme (Mobile) + Date + Clock -->
             <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
-              <div id="view-mode-toggle" role="group" aria-label="מצב תצוגה" class="no-print inline-flex items-center rounded-[10px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface p-0.5 shrink-0">
-                <button type="button" data-mode-btn="desktop" onclick="window.setViewMode && window.setViewMode('desktop')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-active" aria-pressed="true">רגיל</button>
-                <button type="button" data-mode-btn="adapted" onclick="window.setViewMode && window.setViewMode('adapted')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-idle" aria-pressed="false">מותאם</button>
-              </div>
               <button type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="md:hidden theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
                 <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="4"/>
@@ -1657,6 +1653,8 @@
                   <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
                   <span class="flex flex-col gap-1 min-w-0 flex-1">
                     <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">DEEP ORBIT</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">נייבי וציאן — שקט ומבצעי</span>
                   </span>
                   <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
@@ -1879,13 +1877,6 @@
           const tel = p.replace(/[^0-9+*]/g, '');
           if (!tel) return '';
           return `<a href="tel:${tel}" dir="ltr" class="group inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface hover:border-racing text-light-on-surface dark:text-dark-on-surface font-tech text-tech-sm tabular-nums transition-colors whitespace-nowrap"><span class="material-symbols-outlined text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-racing transition-colors" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
-        })
-        .join('');
-    }
-
-    function createEquipmentSkeletonHTML() {
-      return `
-        <div aria-hidden="true" class="rounded-[14px] border border-[var(--eh-ight-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-racing transition-colors" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
         })
         .join('');
     }
@@ -2378,7 +2369,15 @@
     }
 
     // ==========================================================
-    //  VIEW: CONpBtn.classList.toggle('hidden', el.scrollTop <= 55);
+    //  VIEW: CONTACTS & VENDORS (Category Counts + Option-A Rows)
+    // ==========================================================
+    let activeContactsCat = 'all';
+    let contactCopyTimers = {};
+
+    function handleContactsScroll(el) {
+      const topBtn = document.getElementById('contacts-scroll-top');
+      if (!topBtn || !el) return;
+      topBtn.classList.toggle('hidden', el.scrollTop <= 55);
     }
 
     function scrollContactsToTop() {
@@ -2552,7 +2551,6 @@
         return `
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
-            <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="no="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
             <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="noopener" class="underline decoration-dotted underline-offset-4 hover:text-racing">${esc(d.title)}</a>` : esc(d.title)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(d.categoryLabel || '')}</span></td>
             <td class="py-2.5 px-3 whitespace-nowrap"><span dir="ltr" class="px-2 py-0.5 rounded-sm font-tech text-tech-sm uppercase ${isPdf ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(d.fileType || '')}</span></td>
@@ -2696,7 +2694,12 @@
       document.getElementById('insp-notes').placeholder = ip.notesPlaceholder || '';
       document.getElementById('insp-sig-label').textContent = ip.sigLabel || '';
       document.getElementById('sig-clear-btn').textContent = ip.sigClearLabel || '';
-      document.getElementById('save-draft-btn').textnsp-tech');
+      document.getElementById('save-draft-btn').textContent = ip.saveDraftLabel || '';
+      document.getElementById('sign-finish-btn').textContent = ip.signFinishLabel || '';
+      document.getElementById('print-binder-btn').textContent = ip.printBinderLabel || '';
+
+      const checklistEl = document.getElementById('insp-checklist');
+      const techInput = document.getElementById('insp-tech');
       if (techInput && !techInput.value) {
         try { techInput.value = localStorage.getItem('electrohub_tech_name') || ''; } catch {}
       }
@@ -3165,12 +3168,6 @@
                       <path class="bm-svg-trace" d="" opacity="0"></path>
                     </svg>
                     ${renderTreeNodes(node.children, path, depth + 1)}
-        n" data-bm-branch="${esc(path)}">
-                    <svg class="bm-svg" aria-hidden="true">
-                      <path class="bm-svg-base" d=""></path>
-                      <path class="bm-svg-trace" d="" opacity="0"></path>
-                    </svg>
-                    ${renderTreeNodes(node.children, path, depth + 1)}
                   </div>
                 </div>
               </div>
@@ -3525,7 +3522,9 @@
             const hasPhone = Boolean(item.phone && String(item.phone).trim());
             const firstTel = hasPhone ? String(item.phone).split('/')[0].replace(/[^0-9+*]/g, '') : '';
             const actionHtml = firstTel
-              ? `<a href="tel:${firstTel}" aria-label="חייג" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-er-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span></a>`
+              ? `<a href="tel:${firstTel}" aria-label="חייג" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span></a>`
+              : (item.url
+                ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" aria-label="פתח" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span></a>`
                 : '');
 
             return `
