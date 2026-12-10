@@ -13,29 +13,16 @@ window.__loadHomeIsland = () => {
 
 const mobileMql = window.matchMedia('(max-width: 767px)');
 
-function syncAutoAdaptedMode() {
-  let hasManualOverride = false;
-  try {
-    hasManualOverride = Boolean(sessionStorage.getItem('electrohub_view_mode'));
-  } catch {}
-  if (hasManualOverride) return;
-
-  const isAdapted = mobileMql.matches;
-  document.documentElement.classList.toggle('eh-adapted-mode', isAdapted);
-  window.dispatchEvent(
-    new CustomEvent('eh-view-mode-change', {
-      detail: { mode: isAdapted ? 'adapted' : 'desktop', isAdapted },
-    })
-  );
+function syncResponsiveHome() {
   if (typeof window.navigateTo === 'function') {
     const hashPath = window.location.hash.replace('#', '') || 'home';
     window.navigateTo(hashPath, false, true);
   }
 }
 
-mobileMql.addEventListener('change', syncAutoAdaptedMode);
+mobileMql.addEventListener('change', syncResponsiveHome);
 
-if ((window.location.hash.replace('#', '') || 'home') === 'home' || !document.documentElement.classList.contains('eh-adapted-mode')) {
+if ((window.location.hash.replace('#', '') || 'home') === 'home' || !mobileMql.matches) {
   window.__loadHomeIsland();
 }
 

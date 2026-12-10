@@ -145,23 +145,23 @@ function AdaptedHome({ content }) {
   const openFaultsCount = defects.length + fieldFaults.length;
 
   return (
-    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-3.5 pt-1" dir="rtl">
+    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-2.5 pt-0.5" dir="rtl">
       {/* 0. Zero-Wrap Hero & Sci-Fi Telemetry Gauge */}
-      <section className="relative flex items-center justify-between gap-3 px-3 py-2.5 border-b border-[rgba(0,147,201,0.18)]">
+      <section className="relative flex items-center justify-between gap-2.5 px-2.5 py-2 border-b border-[rgba(0,147,201,0.18)]">
         <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
         <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h1 className="font-title font-extrabold text-[22px] leading-[1.18] tracking-tight">
+          <h1 className="font-title font-extrabold text-[20px] sm:text-[22px] leading-[1.15] tracking-tight">
             <span className="block text-light-on-surface dark:text-[#F8FAFC] whitespace-nowrap">אלקטרו-מכניקה חכמה</span>
             <span className="block text-[#0093C9] whitespace-nowrap">המרכז הרפואי ברזילי</span>
           </h1>
-          <p className="mt-1 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap overflow-hidden text-ellipsis">
+          <p className="mt-0.5 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap overflow-hidden text-ellipsis">
             המחלקה לשירותים טכניים · בי&quot;ח ברזילי
           </p>
         </div>
 
         {/* Central 690+ Sci-Fi Telemetry Gauge */}
-        <div className="relative shrink-0 w-[76px] h-[76px] flex items-center justify-center" aria-label="מעל 690 פריטי ציוד">
+        <div className="relative shrink-0 w-[64px] h-[64px] sm:w-[76px] sm:h-[76px] flex items-center justify-center" aria-label="מעל 690 פריטי ציוד">
           <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
           <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
           <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
@@ -551,7 +551,7 @@ export default function HomeScreen() {
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
   const [isAdapted, setIsAdapted] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('eh-adapted-mode') : false
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
   const [activeTab, setActiveTab] = useState(() =>
     typeof window !== 'undefined' && window.__reactorActiveTab ? window.__reactorActiveTab : 'schedule'
@@ -567,26 +567,24 @@ export default function HomeScreen() {
   const focusSlides = Array.isArray(content.focusSlides) ? content.focusSlides : [];
   const activeSlide = focusSlides[focusIdx] || focusSlides[0] || null;
 
-  // Keep the theme, mode, and <meta name="theme-color"> in sync with <html> attributes.
+  // Keep the theme, responsive breakpoint, and <meta name="theme-color"> in sync with <html> attributes.
   useEffect(() => {
     const html = document.documentElement;
+    const mql = window.matchMedia('(max-width: 767px)');
     const sync = () => {
       const dark = html.classList.contains('dark');
       setIsDark(dark);
-      setIsAdapted(html.classList.contains('eh-adapted-mode'));
+      setIsAdapted(mql.matches);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', dark ? '#090D12' : '#F8FAFC');
     };
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(html, { attributes: true, attributeFilter: ['class', 'data-eh-theme'] });
-    const onModeChange = (e) => {
-      if (typeof e?.detail?.isAdapted === 'boolean') setIsAdapted(e.detail.isAdapted);
-    };
-    window.addEventListener('eh-view-mode-change', onModeChange);
+    mql.addEventListener('change', sync);
     return () => {
       observer.disconnect();
-      window.removeEventListener('eh-view-mode-change', onModeChange);
+      mql.removeEventListener('change', sync);
     };
   }, []);
 
@@ -714,34 +712,6 @@ export default function HomeScreen() {
               </span>
             </button>
           )}
-
-          {/* 2-Mode Switcher (רגיל / מותאם) */}
-          <div
-            role="group"
-            aria-label="מצב תצוגה"
-            className="inline-flex items-center rounded-[10px] border border-[var(--rx-line)] bg-[var(--rx-card)] p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => setViewMode('desktop')}
-              aria-pressed={!isAdapted}
-              className={`px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors ${
-                !isAdapted ? 'eh-pill-active' : 'eh-pill-idle'
-              }`}
-            >
-              רגיל
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('adapted')}
-              aria-pressed={isAdapted}
-              className={`px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors ${
-                isAdapted ? 'eh-pill-active' : 'eh-pill-idle'
-              }`}
-            >
-              מותאם
-            </button>
-          </div>
 
           <button
             type="button"

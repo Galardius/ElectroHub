@@ -34,11 +34,6 @@
         if (localStorage.getItem('electrohub_reduced_motion') === 'true') {
           document.documentElement.classList.add('eh-reduced-motion');
         }
-        const savedViewMode = sessionStorage.getItem('electrohub_view_mode');
-        const isAdapted = savedViewMode ? savedViewMode === 'adapted' : window.matchMedia('(max-width: 767px)').matches;
-        if (isAdapted) {
-          document.documentElement.classList.add('eh-adapted-mode');
-        }
       } catch {}
     })();
   </script>
@@ -535,6 +530,7 @@
     }
     .eh-theme-card { position: relative; text-align: right; }
     .eh-theme-card[aria-pressed="true"] { border-color: var(--eh-accent) !important; box-shadow: 0 0 0 1px var(--eh-accent), 0 0 22px color-mix(in srgb, var(--eh-accent) 22%, transparent); }
+    html.dark .eh-theme-card[aria-pressed="true"] { border-color: var(--eh-accent-bright) !important; box-shadow: 0 0 0 1.5px var(--eh-accent-bright), 0 0 26px color-mix(in srgb, var(--eh-accent-bright) 38%, transparent); }
     .eh-theme-reactor { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
     .eh-theme-reactor span { position: absolute; border-radius: 9999px; }
     .eh-theme-reactor .r1 { inset: 0; border: 1.5px dashed var(--eh-external); opacity: .7; animation: rxSpin 14s linear infinite; }
@@ -1108,36 +1104,34 @@
     #adapted-bottom-nav {
       display: none;
     }
-    html.eh-adapted-mode {
-      scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-    }
     #main-workspace-content {
       min-height: 100dvh;
-      padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
-    }
-    html.eh-adapted-mode #workspace-views {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-    }
-    html.eh-adapted-mode #adapted-bottom-nav {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      position: fixed;
-      inset-inline: 0;
-      bottom: 0;
-      z-index: 40;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-      border-top: 1px solid rgba(0, 147, 201, 0.4);
-      box-shadow: 0 -4px 16px rgba(0, 147, 201, 0.12);
-      background: rgba(248, 250, 252, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    html.dark.eh-adapted-mode #adapted-bottom-nav {
-      border-top-color: rgba(0, 147, 201, 0.4);
-      background: rgba(9, 13, 18, 0.96);
     }
     @media (max-width: 767px) {
+      html {
+        scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+      }
+      #workspace-views {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      }
+      #adapted-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 40;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--eh-light-border);
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        background: var(--eh-light-card);
+      }
+      html.dark #adapted-bottom-nav {
+        border-top-color: var(--eh-dark-border);
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.45);
+        background: var(--eh-dark-card);
+      }
       #desktop-top-header > .eh-glass-bar {
         border-bottom: 1px solid rgba(0, 147, 201, 0.25);
         padding-top: env(safe-area-inset-top, 0px);
@@ -1147,8 +1141,7 @@
         padding-block: 0;
       }
       #header-date,
-      #header-clock-divider,
-      #desktop-top-header #view-mode-toggle {
+      #header-clock-divider {
         display: none !important;
       }
       html.eh-home-route #desktop-top-header > .eh-divider,
@@ -1197,15 +1190,15 @@
   </div>
 
   <!-- Blur Backdrop Overlay -->
-  <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-state-change ease-state-change" aria-hidden="true"></div>
+  <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-state-change ease-state-change" aria-hidden="true"></div>
 
-  <!-- Full-Screen Layout with Small Margins -->
-  <div id="main-workspace-content" class="relative z-10 w-full min-h-screen p-3 sm:p-4 overflow-x-clip transition-[filter] duration-state-change ease-state-change">
-    <div class="w-full max-w-[1440px] mx-auto min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2rem)] flex flex-col gap-4">
+  <!-- Full-Screen Layout -->
+  <div id="main-workspace-content" class="relative z-10 w-full min-h-screen overflow-x-clip transition-[filter] duration-state-change ease-state-change">
+    <div class="w-full min-h-screen flex flex-col gap-4">
 
-      <!-- 1. TOP HEADER BAR + DOCKED BREADCRUMBS & UTILITY ICONS (Unified Single Panel) -->
-      <header id="desktop-top-header" class="w-full relative z-30">
-        <div class="eh-glass-bar w-full rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-visible">
+      <!-- 1. TOP HEADER BAR + DOCKED BREADCRUMBS & UTILITY ICONS (Edge-to-Edge) -->
+      <header id="desktop-top-header" class="w-full relative z-30 top-0">
+        <div class="eh-glass-bar w-full border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-visible">
           <!-- Top Half: Brand + Quick Nav + Date/Time Pinned Left -->
           <div class="w-full px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
@@ -1294,19 +1287,6 @@
                   </div>
                 </div>
               </div>
-
-              <span class="w-px h-4 bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>
-
-              <!-- 3. Theme Toggle Icon (Borderless) -->
-              <button id="theme-toggle-btn" type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
-                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4"/>
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                </svg>
-                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                </svg>
-              </button>
             </div>
           </div>
         </div>
@@ -1530,6 +1510,10 @@
               <div class="overflow-x-auto">
                 <table class="w-full min-w-[600px] text-right border-collapse">
                   <thead>
+                    <tr class="border-b borde   <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 sm:p-5 flex flex-col gap-4">
+              <div class="overflow-x-auto">
+                <table class="w-full min-w-[600px] text-right border-collapse">
+                  <thead>
                     <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
                       <th class="py-2.5 px-3 w-12">#</th>
                       <th class="py-2.5 px-3">שם המסמך</th>
@@ -1676,11 +1660,7 @@
                 <button type="button" data-eh-theme="orbit" data-theme-card="orbit" aria-pressed="false" onclick="applyColorTheme('orbit')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
                   <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
                   <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">DEEP ORBIT</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">נייבי וציאן — שקט ומבצעי</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול ע�     <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
                 <button type="button" data-eh-theme="quantum" data-theme-card="quantum" aria-pressed="false" onclick="applyColorTheme('quantum')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
                   <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
@@ -1781,7 +1761,7 @@
   </nav>
 
   <!-- Slide-Out Side Navigation Drawer (Right Edge — Tree Navigation) -->
-  <aside id="side-drawer" aria-label="ניווט צדדי" aria-hidden="true" class="eh-glass-drawer fixed top-3 bottom-3 right-3 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-3 translate-x-[115%] opacity-0 pointer-events-none transition-[transform,opacity] duration-pill-glide ease-pill-glide">
+  <aside id="side-drawer" aria-label="ניווט צדדי" aria-hidden="true" class="eh-glass-drawer fixed inset-y-0 right-0 z-[70] w-72 max-w-[85vw] rounded-l-lg rounded-r-none border-l border-y-0 border-r-0 border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-3 translate-x-[115%] opacity-0 pointer-events-none transition-[transform,opacity] duration-pill-glide ease-pill-glide">
     <div class="h-10 flex items-center justify-between shrink-0">
       <span class="font-tech text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-wide">
         <span dir="ltr"><span id="drawer-brand-prefix">Electro</span><span id="drawer-brand-accent" class="text-racing">Hub</span></span>
@@ -1802,15 +1782,6 @@
 
     <!-- Search Results -->
     <div id="global-search-results" class="hidden flex-col gap-1 overflow-y-auto max-h-60 py-1 border-b border-light-outline-variant dark:border-dark-outline-variant"></div>
-
-    <!-- Mobile View Mode Toggle (moved from header on < 768px) -->
-    <div class="md:hidden flex items-center justify-between gap-2 py-1">
-      <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב תצוגה</span>
-      <div id="drawer-view-mode-toggle" role="group" aria-label="מצב תצוגה" class="inline-flex items-center rounded-[10px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface dark:bg-dark-surface p-0.5 shrink-0">
-        <button type="button" data-mode-btn="desktop" onclick="window.setViewMode && window.setViewMode('desktop')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-active" aria-pressed="true">רגיל</button>
-        <button type="button" data-mode-btn="adapted" onclick="window.setViewMode && window.setViewMode('adapted')" class="px-2.5 h-7 rounded-[8px] font-label text-[12px] font-bold transition-colors eh-pill-idle" aria-pressed="false">מותאם</button>
-      </div>
-    </div>
 
     <!-- Tree Navigation Container -->
     <nav id="drawer-nav-list" aria-label="תפריט ניווט ראשי" class="flex-1 overflow-y-auto py-1 flex flex-col gap-1"></nav>
@@ -1910,6 +1881,13 @@
           const tel = p.replace(/[^0-9+*]/g, '');
           if (!tel) return '';
           return `<a href="tel:${tel}" dir="ltr" class="group inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface hover:border-racing text-light-on-surface dark:text-dark-on-surface font-tech text-tech-sm tabular-nums transition-colors whitespace-nowrap"><span class="material-symbols-outlined text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-racing transition-colors" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
+        })
+        .join('');
+    }
+
+    function createEquipmentSkeletonHTML() {
+      return `
+        <div aria-hidden="true" class="rounded-[14px] border border-[var(--eh-ight-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-racing transition-colors" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
         })
         .join('');
     }
@@ -2021,7 +1999,7 @@
         <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
           <div class="flex flex-wrap items-center gap-1.5">${phonesHtml}</div>
           ${detail.targetPath ? `
-            <button type="button" onclick="navigateTo('${esc(detail.targetPath)}')" class="inline-flex items-center gap-1 h-8 px-3 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors">
+            <button type="button" onclick="navigateTo('${esc(detail.targetPath)}')" class="w-full inline-flex items-center justify-center gap-1 h-9 px-3 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors">
               <span>${esc(sv.openEquipmentLabel || 'לענף הציוד')}</span>
               <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_left</span>
             </button>
@@ -2402,15 +2380,7 @@
     }
 
     // ==========================================================
-    //  VIEW: CONTACTS & VENDORS (Category Counts + Option-A Rows)
-    // ==========================================================
-    let activeContactsCat = 'all';
-    let contactCopyTimers = {};
-
-    function handleContactsScroll(el) {
-      const topBtn = document.getElementById('contacts-scroll-top');
-      if (!topBtn || !el) return;
-      topBtn.classList.toggle('hidden', el.scrollTop <= 55);
+    //  VIEW: CONpBtn.classList.toggle('hidden', el.scrollTop <= 55);
     }
 
     function scrollContactsToTop() {
@@ -2584,6 +2554,7 @@
         return `
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
             <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
+            <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="no="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
             <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="noopener" class="underline decoration-dotted underline-offset-4 hover:text-racing">${esc(d.title)}</a>` : esc(d.title)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(d.categoryLabel || '')}</span></td>
             <td class="py-2.5 px-3 whitespace-nowrap"><span dir="ltr" class="px-2 py-0.5 rounded-sm font-tech text-tech-sm uppercase ${isPdf ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(d.fileType || '')}</span></td>
@@ -2727,12 +2698,7 @@
       document.getElementById('insp-notes').placeholder = ip.notesPlaceholder || '';
       document.getElementById('insp-sig-label').textContent = ip.sigLabel || '';
       document.getElementById('sig-clear-btn').textContent = ip.sigClearLabel || '';
-      document.getElementById('save-draft-btn').textContent = ip.saveDraftLabel || '';
-      document.getElementById('sign-finish-btn').textContent = ip.signFinishLabel || '';
-      document.getElementById('print-binder-btn').textContent = ip.printBinderLabel || '';
-
-      const checklistEl = document.getElementById('insp-checklist');
-      const techInput = document.getElementById('insp-tech');
+      document.getElementById('save-draft-btn').textnsp-tech');
       if (techInput && !techInput.value) {
         try { techInput.value = localStorage.getItem('electrohub_tech_name') || ''; } catch {}
       }
@@ -3201,6 +3167,12 @@
                       <path class="bm-svg-trace" d="" opacity="0"></path>
                     </svg>
                     ${renderTreeNodes(node.children, path, depth + 1)}
+        n" data-bm-branch="${esc(path)}">
+                    <svg class="bm-svg" aria-hidden="true">
+                      <path class="bm-svg-base" d=""></path>
+                      <path class="bm-svg-trace" d="" opacity="0"></path>
+                    </svg>
+                    ${renderTreeNodes(node.children, path, depth + 1)}
                   </div>
                 </div>
               </div>
@@ -3450,7 +3422,7 @@
 
       let activeViewEl = null;
 
-      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
       const isReactor = !isAdapted && (path === 'home' || REACTOR_TABS.includes(path));
       document.documentElement.classList.toggle('rx-cockpit-mode', isReactor);
 
@@ -3555,9 +3527,7 @@
             const hasPhone = Boolean(item.phone && String(item.phone).trim());
             const firstTel = hasPhone ? String(item.phone).split('/')[0].replace(/[^0-9+*]/g, '') : '';
             const actionHtml = firstTel
-              ? `<a href="tel:${firstTel}" aria-label="חייג" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span></a>`
-              : (item.url
-                ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" aria-label="פתח" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span></a>`
+              ? `<a href="tel:${firstTel}" aria-label="חייג" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-er-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span></a>`
                 : '');
 
             return `
@@ -3609,7 +3579,7 @@
     }
 
     function syncViewModeUI() {
-      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
       document.querySelectorAll('[data-mode-btn]').forEach(btn => {
         const mode = btn.getAttribute('data-mode-btn');
         const active = (mode === 'adapted') === isAdapted;
@@ -3633,7 +3603,7 @@
     };
 
     window.toggleViewMode = function() {
-      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
       window.setViewMode(isAdapted ? 'desktop' : 'adapted');
     };
     window.navigateTo = navigateTo;
@@ -3898,7 +3868,17 @@
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
     document.addEventListener('DOMContentLoaded', () => {
-      const isAdapted = document.documentElement.classList.contains('eh-adapted-mode');
+      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
+      if ((currentPath === 'home' || (!isAdapted && REACTOR_TABS.includes(currentPath))) &&
+          typeof window.__loadHomeIsland === 'function') {
+        window.__loadHomeIsland();
+      }
+    });
+  </script>
+  <script type="module" src="/src/app-entry.js"></script>
+</body>
+</html>
+Element.classList.contains('eh-adapted-mode');
       if ((currentPath === 'home' || (!isAdapted && REACTOR_TABS.includes(currentPath))) &&
           typeof window.__loadHomeIsland === 'function') {
         window.__loadHomeIsland();
