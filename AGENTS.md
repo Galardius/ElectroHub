@@ -64,3 +64,44 @@ npm run build   # בניית פרודקשן נקייה ואימות העתקת c
 npm run dev     # שרת פיתוח מקומי בפורט 3000 לבדיקת דסקטופ (1440px) ומובייל (390px)
 ```
 - **כללי Git:** יש להריץ תמיד `npm test` ו-`npm run build` לאחר השלמת שינויים, ליצור `git commit` מקומי עם הודעה תמציתית, ולעולם **לא** להריץ `git push` או `npm run deploy` אלא אם ניתנה הנחיה מפורשת לכך.
+
+---
+
+## 7. Project Map & Read Boundaries
+- **Primary data source:** `content.js` (`window.ELECTROHUB_CONTENT`)
+- **UI entry & components:** `index.html`, `src/components/`
+- **Search logic:** `src/search/smartSearch.js`
+- **Tests:** `tests/content.test.mjs`
+- **Do NOT read** `node_modules/`, `dist/`, `build/`, `package-lock.json`, or large binary assets unless explicitly asked.
+
+---
+
+## 8. Exact Commands
+- Install (only if `node_modules` is missing): `npm install`
+- Test: `npm test`
+- Build: `npm run build`
+- Local save: `git commit -m "<type>: <short description>"`
+
+---
+
+## 9. Boundaries (Always / Ask First / Never)
+### Always
+- Complete ONE small, focused task per session and edit only the files needed for it.
+- Keep Hebrew UI labels minimal and operational; never add unrequested subtitles, placeholder text, or fake data.
+- Before finishing, verify with `npm test` and `npm run build` (run `npm install` once first if `node_modules` is missing), then make a local `git commit`.
+
+### Ask First
+- Before editing shared layout/navigation, global CSS variables, or more than 3 files at once — state a short plan and wait for confirmation.
+- Before adding new npm dependencies or refactoring working components.
+
+### Never
+- NEVER run `git push`, `npm run deploy`, or trigger live deployments without explicit user approval.
+- NEVER modify `.env`, secrets, or deployment configs, and never write credentials into this file.
+- NEVER keep retrying blindly: if a fix fails twice on the same error, STOP, summarize the exact error, and ask the user.
+
+---
+
+## 10. Known Gotchas (Update When New Bugs Happen)
+- In `smartSearch.js`, read faults and docs from `content.itemsByPath.faults` and `content.itemsByPath.documents` (not `faultsView.faults` / `documentsView.docs`).
+- Inventory fields are `dept`, `domain`, `group`, `vendor`, `notes` (not `location`, `department`, `manufacturer`, `model`).
+- Keep signature canvas `#sig-canvas` on a light paper background even in dark mode so black ink stays visible and prints cleanly.
