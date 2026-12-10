@@ -1510,10 +1510,6 @@
               <div class="overflow-x-auto">
                 <table class="w-full min-w-[600px] text-right border-collapse">
                   <thead>
-                    <tr class="border-b borde   <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 sm:p-5 flex flex-col gap-4">
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-[600px] text-right border-collapse">
-                  <thead>
                     <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
                       <th class="py-2.5 px-3 w-12">#</th>
                       <th class="py-2.5 px-3">שם המסמך</th>
@@ -3554,7 +3550,6 @@
       renderDrawerTree();
       renderDesktopQuickNav();
       syncAdaptedBottomNav(path);
-      syncViewModeUI();
 
       if (!skipHash && window.location.hash !== '#' + path) {
         history.pushState(null, '', '#' + path);
@@ -3580,34 +3575,6 @@
       });
     }
 
-    function syncViewModeUI() {
-      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
-      document.querySelectorAll('[data-mode-btn]').forEach(btn => {
-        const mode = btn.getAttribute('data-mode-btn');
-        const active = (mode === 'adapted') === isAdapted;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('eh-pill-active', active);
-        btn.classList.toggle('eh-pill-idle', !active);
-      });
-    }
-
-    window.setViewMode = function(mode) {
-      const nextMode = mode === 'adapted' ? 'adapted' : 'desktop';
-      try {
-        sessionStorage.setItem('electrohub_view_mode', nextMode);
-      } catch {}
-      document.documentElement.classList.toggle('eh-adapted-mode', nextMode === 'adapted');
-      syncViewModeUI();
-      window.dispatchEvent(new CustomEvent('eh-view-mode-change', {
-        detail: { mode: nextMode, isAdapted: nextMode === 'adapted' }
-      }));
-      navigateTo(currentPath || 'home', false, true);
-    };
-
-    window.toggleViewMode = function() {
-      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
-      window.setViewMode(isAdapted ? 'desktop' : 'adapted');
-    };
     window.navigateTo = navigateTo;
 
     // Global Search across all tree branches + itemsByPath
@@ -3866,7 +3833,6 @@
     syncThemeCards();
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
-    syncViewModeUI();
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
     document.addEventListener('DOMContentLoaded', () => {
