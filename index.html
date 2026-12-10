@@ -1660,7 +1660,9 @@
                 <button type="button" data-eh-theme="orbit" data-theme-card="orbit" aria-pressed="false" onclick="applyColorTheme('orbit')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
                   <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
                   <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול ע�     <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
+                  </span>
+                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
                 <button type="button" data-eh-theme="quantum" data-theme-card="quantum" aria-pressed="false" onclick="applyColorTheme('quantum')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
                   <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
@@ -2039,10 +2041,10 @@
         const active = gName === activeScheduleGroup;
         return `
           <tr tabindex="0" data-group="${esc(gName)}" aria-selected="${active}" onclick="selectScheduleGroup('${esc(gName)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectScheduleGroup('${esc(gName)}');}" class="cursor-pointer hover:bg-light-surface dark:hover:bg-dark-surface transition-colors ${active ? 'bg-light-surface dark:bg-dark-surface border-r-2 border-racing' : ''}">
-            <td class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(gName)}</td>
-            <td class="py-2.5 px-3"><span class="${scheduleBadgeCls(row[1])}">${esc(row[1])}</span></td>
-            <td class="py-2.5 px-3"><span class="${scheduleBadgeCls(row[2])}">${esc(row[2])}</span></td>
-            <td class="py-2.5 px-3"><span class="${scheduleBadgeCls(row[3])}">${esc(row[3])}</span></td>
+            <td class="py-2 px-1.5 sm:py-2.5 sm:px-3 font-title text-[12px] sm:text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(gName)}</td>
+            <td class="py-2 px-1 sm:py-2.5 sm:px-3 text-[11px] sm:text-label-md"><span class="${scheduleBadgeCls(row[1])}">${esc(row[1])}</span></td>
+            <td class="py-2 px-1 sm:py-2.5 sm:px-3 text-[11px] sm:text-label-md"><span class="${scheduleBadgeCls(row[2])}">${esc(row[2])}</span></td>
+            <td class="py-2 px-1 sm:py-2.5 sm:px-3 text-[11px] sm:text-label-md"><span class="${scheduleBadgeCls(row[3])}">${esc(row[3])}</span></td>
           </tr>
         `;
       }).join('');
@@ -2051,8 +2053,8 @@
         const active = btn.getAttribute('data-q') === qKey;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
+          ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+          : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
       });
 
       renderScheduleDetail(activeScheduleGroup);
@@ -2096,8 +2098,8 @@
         const active = btn.getAttribute('data-cat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
+          ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+          : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
       });
       let visibleCount = 0;
       document.querySelectorAll('#equipment-summary-grid [data-cat]').forEach(card => {
@@ -2120,8 +2122,8 @@
         const active = btn.getAttribute('data-etab') === tabId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
+          ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+          : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
       });
       renderEquipmentExplorer();
     }
@@ -2202,7 +2204,7 @@
         tbody.innerHTML = rows.map(row => `
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">${esc(row.idx)}</td>
-            <td class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(row.name)}</td>
+            <td class="py-2 px-1.5 sm:py-2.5 sm:px-3 font-title text-[12px] sm:text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(row.name)}</td>
             <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(row.location)}</td>
             <td class="py-2.5 px-3 text-light-on-surface dark:text-dark-on-surface">${esc(row.capacity)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right ${row.highlight ? 'text-racing font-bold' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(row.serial)}</td>
@@ -2233,7 +2235,7 @@
         }
         tbody.innerHTML = rows.map(b => `
           <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
-            <td class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(b.dept)}</td>
+            <td class="py-2 px-1.5 sm:py-2.5 sm:px-3 font-title text-[12px] sm:text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(b.dept)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right">${esc(b.elec ?? 0)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.exam ?? 0)}</td>
             <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.cribs ?? 0)}</td>
@@ -2354,8 +2356,8 @@
         const active = btn.getAttribute('data-dept') === deptId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
+          ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+          : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
       });
       renderFaultsCards();
     }
@@ -2572,8 +2574,8 @@
         const active = btn.getAttribute('data-dcat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-label-md transition-colors'
-          : 'px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-label-md transition-colors';
+          ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+          : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
       });
       renderDocumentsTable();
     }
