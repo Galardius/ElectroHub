@@ -3082,9 +3082,7 @@
         const record = collectCurrentDesktopInspection();
         printDesktopInspection(record);
       });
-      const ip = CONTENT.inspectionPilot;
-      if (!ip) return;
-      document.getElementById('insp-badge').textContent = ip.badge || '';
+
       // Bell Toggle
       const bellBtn = document.getElementById('bell-btn');
       const bellDropdown = document.getElementById('bell-dropdown');
