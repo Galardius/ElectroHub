@@ -1423,55 +1423,82 @@
           </div>
         </section>
 
-        <!-- INSPECTIONS VIEW (Autoclaves 11-13 Monthly Pilot + Touch Signature + Print) -->
-        <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 max-w-3xl mx-auto w-full">
+        <!-- INSPECTIONS VIEW (10 Official Forms + Custom Selectors + 3-State Matrix + Touch Signature + Print) -->
+        <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 max-w-4xl mx-auto w-full">
           <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2.5 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)] pb-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)] pb-3.5">
               <div class="flex flex-col gap-0.5 min-w-0 border-r-2 border-racing pr-3">
-                <span id="insp-badge" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"></span>
-                <h1 id="insp-title" class="font-title text-[18px] font-bold leading-snug text-light-on-surface dark:text-dark-on-surface"></h1>
+                <h1 id="insp-title" class="font-title text-[18px] font-bold leading-snug text-light-on-surface dark:text-dark-on-surface">ביצוע ביקורת תקופתית לציוד ומערכות אלקטרו-מכניקה</h1>
               </div>
-              <button id="mark-all-ok-btn" type="button" class="no-print h-9 w-full sm:w-auto sm:self-start px-4 rounded-[8px] border border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] bg-transparent text-racing hover:bg-[color-mix(in_srgb,var(--eh-accent)_10%,transparent)] font-title text-label-md transition-colors shrink-0"></button>
+              <button id="mark-all-ok-btn" type="button" class="no-print h-9 px-4 rounded-[8px] border border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] bg-transparent text-racing hover:bg-[color-mix(in_srgb,var(--eh-accent)_10%,transparent)] font-title text-label-md transition-colors shrink-0 disabled:opacity-40 disabled:pointer-events-none"></button>
             </div>
 
-            <div id="insp-form-select-wrap" class="no-print flex flex-col gap-1.5">
-              <label id="insp-form-select-label" for="insp-form-select" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-              <select id="insp-form-select" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></select>
-            </div>
-            <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="flex flex-col gap-1">
-                <label id="insp-tech-label" for="insp-tech" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <input id="insp-tech" type="text" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-2.5 font-tech text-[13px] focus:border-[var(--eh-accent)] focus:ring-0">
+            <!-- Selection Bar: Mobile (Form full-width top, Tech + Date 2-col below) | Desktop (3 cols in 1 row) -->
+            <div class="no-print grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-2.5">
+              <div class="col-span-2 md:col-span-1 flex flex-col gap-1">
+                <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">טופס ביקורת</span>
+                <button id="insp-form-btn" type="button" class="w-full h-10 rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
+                  <span id="insp-form-btn-text" class="truncate">בחר טופס ביקורת</span>
+                  <span class="text-[11px] opacity-70 shrink-0" aria-hidden="true">▼</span>
+                </button>
               </div>
               <div class="flex flex-col gap-1">
-                <label id="insp-date-label" for="insp-date" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface-variant dark:text-dark-on-surface px-2.5 font-tech text-[13px] tabular-nums text-right">
+                <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">שם טכנאי</span>
+                <button id="insp-tech-btn" type="button" class="w-full h-10 rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
+                  <span id="insp-tech-btn-text" class="truncate">שם טכנאי</span>
+                  <span class="text-[11px] opacity-70 shrink-0" aria-hidden="true">▼</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label id="insp-date-label" for="insp-date" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">תאריך</label>
+                <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-10 rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] text-light-on-surface-variant dark:text-dark-on-surface px-3 font-tech text-[13px] tabular-nums text-right">
               </div>
             </div>
 
-            <div id="insp-checklist" class="flex flex-col"></div>
+            <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant bg-[var(--eh-card)] border border-[var(--eh-border)] rounded-[10px] px-3.5 py-2"></p>
 
-            <div class="flex flex-col gap-1.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
-              <label id="insp-notes-label" for="insp-notes" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-              <textarea id="insp-notes" rows="3" class="w-full rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-3 py-2 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></textarea>
+            <!-- Lock Banner when form or technician is not yet selected -->
+            <div id="insp-lock-banner" class="no-print rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] px-4 py-6 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              בחר טופס ביקורת ושם טכנאי מהרשימה כדי להתחיל
             </div>
 
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between">
-                <label id="insp-sig-label" for="sig-canvas" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <button id="sig-clear-btn" type="button" class="no-print font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
+            <!-- Form Body (locked/hidden until valid form + authorized tech are selected) -->
+            <div id="insp-body-wrap" class="hidden flex-col gap-4">
+              <div id="insp-checklist" class="overflow-x-auto rounded-[10px] border border-[var(--eh-border)] bg-[var(--eh-card)]"></div>
+
+              <div class="flex flex-col gap-1.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
+                <label id="insp-notes-label" for="insp-notes" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+                <textarea id="insp-notes" rows="3" class="w-full rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-3 py-2 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></textarea>
               </div>
-              <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[8px] bg-[#F8FAFC] border border-[color-mix(in_srgb,var(--eh-accent)_35%,transparent)] touch-none cursor-crosshair"></canvas>
-              <img id="print-sig-preview" alt="חתימה דיגיטלית" class="hidden w-64 h-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px]">
-              <p id="insp-feedback" class="hidden font-label text-label-md text-racing pt-1"></p>
-            </div>
 
-            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
-              <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
-              <button id="sign-finish-btn" type="button" class="h-10 px-4 rounded-[8px] eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
-              <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <label id="insp-sig-label" for="sig-canvas" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
+                  <button id="sig-clear-btn" type="button" class="no-print font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
+                </div>
+                <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[8px] bg-[#F8FAFC] border border-[color-mix(in_srgb,var(--eh-accent)_35%,transparent)] touch-none cursor-crosshair"></canvas>
+                <img id="print-sig-preview" alt="חתימה דיגיטלית" class="hidden w-64 h-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px]">
+                <p id="insp-feedback" class="hidden font-label text-label-md text-racing pt-1"></p>
+              </div>
+
+              <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
+                <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
+                <button id="sign-finish-btn" type="button" class="h-10 px-4 rounded-[8px] eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
+                <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Popover / Modal for Form & Technician Selection -->
+          <div id="insp-picker-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="insp-picker-title">
+            <div class="w-full max-w-md rounded-[12px] bg-[var(--eh-card)] border border-[var(--eh-border)] shadow-xl overflow-hidden flex flex-col max-h-[80vh]">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--eh-border)]">
+                <h2 id="insp-picker-title" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface"></h2>
+                <button id="insp-picker-close" type="button" aria-label="סגור" class="h-8 w-8 rounded-[8px] flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-[var(--eh-accent)] transition-colors">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <div id="insp-picker-list" class="overflow-y-auto p-2 flex flex-col gap-1"></div>
             </div>
           </div>
 
@@ -1484,7 +1511,6 @@
             <div id="insp-archive-list" class="flex flex-col gap-2"></div>
           </div>
         </section>
-
         <!-- DYNAMIC BRANCH / PAGE VIEW (Handles contacts, documents & all sub-branches cleanly) -->
         <section id="view-branch" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
           <div class="flex flex-col gap-2">
@@ -2577,91 +2603,189 @@
       });
     }
 
+    function formatDateOnly(d = new Date()) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
     function initInspectionsView() {
       const ip = CONTENT.inspectionPilot;
       if (!ip) return;
-      document.getElementById('insp-badge').textContent = ip.badge || '';
-      document.getElementById('insp-title').textContent = ip.title || '';
-      document.getElementById('mark-all-ok-btn').textContent = ip.markAllOkLabel || '';
-      document.getElementById('insp-tech-label').textContent = ip.techLabel || '';
-      document.getElementById('insp-tech').placeholder = ip.techPlaceholder || '';
-      document.getElementById('insp-date-label').textContent = ip.dateLabel || '';
-      document.getElementById('insp-date').value = formatStamp();
-      document.getElementById('insp-notes-label').textContent = ip.notesLabel || '';
+      const AUTHORIZED_TECHS = ['יוסי אלבז', 'שמעון בן חמו', 'אדיר דנדקר'];
+      const forms = (CONTENT.inspectionForms && CONTENT.inspectionForms.length) ? CONTENT.inspectionForms : [];
+
+      const markAllBtn = document.getElementById('mark-all-ok-btn');
+      markAllBtn.textContent = ip.markAllOkLabel || 'סמן הכל ✓';
+      document.getElementById('insp-date').value = formatDateOnly();
+      document.getElementById('insp-notes-label').textContent = ip.notesLabel || 'הערות וממצאים';
       document.getElementById('insp-notes').placeholder = ip.notesPlaceholder || '';
-      document.getElementById('insp-sig-label').textContent = ip.sigLabel || '';
-      document.getElementById('sig-clear-btn').textContent = ip.sigClearLabel || '';
-      document.getElementById('save-draft-btn').textContent = ip.saveDraftLabel || '';
-      document.getElementById('sign-finish-btn').textContent = ip.signFinishLabel || '';
-      document.getElementById('print-binder-btn').textContent = ip.printBinderLabel || '';
+      document.getElementById('insp-sig-label').textContent = ip.sigLabel || 'חתימה דיגיטלית';
+      document.getElementById('sig-clear-btn').textContent = ip.sigClearLabel || 'נקה חתימה';
+      document.getElementById('save-draft-btn').textContent = ip.saveDraftLabel || 'שמור טיוטה';
+      document.getElementById('sign-finish-btn').textContent = ip.signFinishLabel || 'חתום וסיים';
+      document.getElementById('print-binder-btn').textContent = ip.printBinderLabel || 'הדפס A4';
 
+      const formBtn = document.getElementById('insp-form-btn');
+      const formBtnText = document.getElementById('insp-form-btn-text');
+      const techBtn = document.getElementById('insp-tech-btn');
+      const techBtnText = document.getElementById('insp-tech-btn-text');
+      const lockBanner = document.getElementById('insp-lock-banner');
+      const bodyWrap = document.getElementById('insp-body-wrap');
+      const noteEl = document.getElementById('insp-form-note');
       const checklistEl = document.getElementById('insp-checklist');
-      const techInput = document.getElementById('insp-tech');
-      if (techInput && !techInput.value) {
-        try { techInput.value = localStorage.getItem('electrohub_tech_name') || ''; } catch {}
-      }
+      const pickerModal = document.getElementById('insp-picker-modal');
+      const pickerTitle = document.getElementById('insp-picker-title');
+      const pickerList = document.getElementById('insp-picker-list');
+      const pickerClose = document.getElementById('insp-picker-close');
 
-      const forms = (CONTENT.inspectionForms && CONTENT.inspectionForms.length)
-        ? CONTENT.inspectionForms
-        : [{ id: 'pilot', title: ip.title, frequency: '', units: [], checks: ip.checklist || [], draftTitle: ip.draftTitle }];
-      let curForm = forms[0];
-      const formTitle = (f) => [f.title, f.frequency].filter(Boolean).join(' — ');
-      const rowCls = 'insp-row border-b border-black/10 dark:border-white/[0.06] py-2.5 flex items-center justify-between gap-3';
-      const toggleHtml = `
-          <div class="inline-flex items-center gap-0.5 p-0.5 rounded-[10px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
-            <button type="button" data-status="ok" class="insp-toggle">${esc(ip.okLabel || 'תקין')}</button>
-            <button type="button" data-status="defect" class="insp-toggle">${esc(ip.defectLabel || 'ליקוי')}</button>
-          </div>`;
-
-      function renderInspectionForm(formId) {
-        curForm = forms.find(f => f.id === formId) || forms[0];
-        document.getElementById('insp-title').textContent = formTitle(curForm);
-        const noteEl = document.getElementById('insp-form-note');
-        if (noteEl) {
-          noteEl.textContent = curForm.note || '';
-          noteEl.classList.toggle('hidden', !curForm.note);
+      let selectedForm = null;
+      let selectedTech = '';
+      try {
+        const savedTech = localStorage.getItem('electrohub_tech_name') || '';
+        if (AUTHORIZED_TECHS.includes(savedTech)) {
+          selectedTech = savedTech;
+          techBtnText.textContent = savedTech;
         }
-        const groups = (curForm.units && curForm.units.length) ? curForm.units : [null];
-        checklistEl.innerHTML = groups.map(unit => {
-          const rows = (curForm.checks || []).map(check => {
-            const item = [formTitle(curForm), unit, check].filter(Boolean).join(' · ');
-            return `
-              <div class="${rowCls}" data-item="${esc(item)}" data-unit="${esc(unit || '')}" data-check="${esc(check)}">
-                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${esc(check)}</span>
-                ${toggleHtml}
-              </div>`;
+      } catch {}
+
+      function updateLockState() {
+        const isReady = Boolean(selectedForm && AUTHORIZED_TECHS.includes(selectedTech));
+        lockBanner.classList.toggle('hidden', isReady);
+        bodyWrap.classList.toggle('hidden', !isReady);
+        bodyWrap.classList.toggle('flex', isReady);
+        markAllBtn.disabled = !isReady;
+        if (noteEl) {
+          const showNote = isReady && Boolean(selectedForm.note);
+          noteEl.textContent = showNote ? selectedForm.note : '';
+          noteEl.classList.toggle('hidden', !showNote);
+        }
+      }
+
+      function applyCellVisual(btn, status) {
+        btn.setAttribute('data-status', status);
+        if (status === 'ok') {
+          btn.textContent = '✓';
+          btn.className = 'insp-cell-btn min-h-[40px] min-w-[40px] px-2 rounded-[8px] bg-[var(--eh-accent)] text-on-racing font-title text-[16px] font-bold inline-flex items-center justify-center transition-colors';
+        } else if (status === 'defect') {
+          btn.textContent = '✕';
+          btn.className = 'insp-cell-btn min-h-[40px] min-w-[40px] px-2 rounded-[8px] bg-[var(--eh-external)] text-on-racing font-title text-[16px] font-bold inline-flex items-center justify-center transition-colors';
+        } else {
+          btn.textContent = '☐';
+          btn.className = 'insp-cell-btn min-h-[40px] min-w-[40px] px-2 rounded-[8px] border border-[var(--eh-border)] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-[var(--eh-accent)] font-title text-[16px] inline-flex items-center justify-center transition-colors';
+        }
+      }
+
+      function getFormColumns(form) {
+        if (Array.isArray(form.columns) && form.columns.length) return form.columns;
+        const cols = (form.checks || []).map(label => ({ label, type: 'check' }));
+        (form.dateFields || []).forEach(label => cols.push({ label, type: 'date' }));
+        return cols;
+      }
+
+      function renderInspectionTable() {
+        if (!selectedForm) {
+          checklistEl.innerHTML = '';
+          return;
+        }
+        const cols = getFormColumns(selectedForm);
+        const units = Array.isArray(selectedForm.units) ? selectedForm.units : [];
+        const unitHeader = selectedForm.unitLabel || "מיקום / מחלקה / מס'";
+
+        const thead = `
+          <thead class="bg-[color-mix(in_srgb,var(--eh-accent)_8%,transparent)] border-b border-[var(--eh-border)]">
+            <tr>
+              <th class="px-3 py-2.5 text-right font-title text-[13px] font-bold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">${esc(unitHeader)}</th>
+              ${cols.map(c => `<th class="px-2.5 py-2.5 text-center font-label text-[12px] font-semibold text-light-on-surface dark:text-dark-on-surface min-w-[96px]">${esc(c.label)}</th>`).join('')}
+            </tr>
+          </thead>`;
+
+        const tbody = units.map(unit => {
+          const cells = cols.map((col, cIdx) => {
+            const excluded = Array.isArray(col.excludeUnits) && col.excludeUnits.includes(unit);
+            if (excluded) {
+              return `<td class="px-2 py-2 text-center font-tech text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">—</td>`;
+            }
+            if (col.type === 'date') {
+              return `<td class="px-2 py-2 text-center"><input type="date" dir="ltr" data-unit="${esc(unit)}" data-col="${esc(col.label)}" class="insp-date-input h-10 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[var(--eh-border)] text-light-on-surface dark:text-dark-on-surface px-2 font-tech text-[12px] tabular-nums"></td>`;
+            }
+            return `<td class="px-2 py-2 text-center"><button type="button" class="insp-cell-btn" data-unit="${esc(unit)}" data-col="${esc(col.label)}" data-col-idx="${cIdx}" data-status="" aria-label="${esc(unit)} — ${esc(col.label)}">☐</button></td>`;
           }).join('');
-          const dates = (curForm.dateFields || []).map(label => `
-              <label class="insp-date-field flex flex-wrap items-center justify-between gap-3 px-3.5 py-2">
-                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(label)}</span>
-                <input type="date" dir="ltr" data-unit="${esc(unit || '')}" data-df="${esc(label)}" data-label="${esc([unit, label].filter(Boolean).join(' · '))}" class="h-9 rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface px-3 font-tech text-tech-sm tabular-nums">
-              </label>`).join('');
-          const head = unit ? `<h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface pt-2">${esc(unit)}</h2>` : '';
-          return `<div class="flex flex-col gap-2">${head}${rows}${dates}</div>`;
+          return `<tr class="border-b border-[var(--eh-border)] last:border-b-0"><td class="px-3 py-2.5 font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">${esc(unit)}</td>${cells}</tr>`;
         }).join('');
-        checklistEl.querySelectorAll('.insp-row').forEach(r => setInspRowStatus(r, 'ok'));
+
+        checklistEl.innerHTML = `<table class="w-full border-collapse text-right">${thead}<tbody>${tbody}</tbody></table>`;
+        checklistEl.querySelectorAll('.insp-cell-btn').forEach(btn => applyCellVisual(btn, ''));
       }
 
-      const formSelect = document.getElementById('insp-form-select');
-      const formSelectWrap = document.getElementById('insp-form-select-wrap');
-      if (formSelect) {
-        document.getElementById('insp-form-select-label').textContent = ip.formLabel || '';
-        formSelect.innerHTML = forms.map(f => `<option value="${esc(f.id)}">${esc(formTitle(f))}</option>`).join('');
-        formSelect.addEventListener('change', () => renderInspectionForm(formSelect.value));
-        if (formSelectWrap) formSelectWrap.classList.toggle('hidden', forms.length < 2);
+      function openPicker(type) {
+        if (type === 'form') {
+          pickerTitle.textContent = 'בחר טופס ביקורת';
+          pickerList.innerHTML = forms.map(f => {
+            const active = selectedForm && selectedForm.id === f.id;
+            return `<button type="button" data-pick-form="${esc(f.id)}" class="w-full text-right px-3.5 py-2.5 rounded-[8px] font-body text-body-md transition-colors ${active ? 'bg-[var(--eh-accent)] text-on-racing font-bold' : 'text-light-on-surface dark:text-dark-on-surface hover:bg-[color-mix(in_srgb,var(--eh-accent)_12%,transparent)]'}">${esc(f.title)}</button>`;
+          }).join('');
+        } else {
+          pickerTitle.textContent = 'בחר שם טכנאי';
+          pickerList.innerHTML = AUTHORIZED_TECHS.map(name => {
+            const active = selectedTech === name;
+            return `<button type="button" data-pick-tech="${esc(name)}" class="w-full text-right px-3.5 py-2.5 rounded-[8px] font-body text-body-md transition-colors ${active ? 'bg-[var(--eh-accent)] text-on-racing font-bold' : 'text-light-on-surface dark:text-dark-on-surface hover:bg-[color-mix(in_srgb,var(--eh-accent)_12%,transparent)]'}">${esc(name)}</button>`;
+          }).join('');
+        }
+        pickerModal.classList.remove('hidden');
       }
-      renderInspectionForm(curForm.id);
 
+      function closePicker() {
+        pickerModal.classList.add('hidden');
+      }
+
+      formBtn.addEventListener('click', () => openPicker('form'));
+      techBtn.addEventListener('click', () => openPicker('tech'));
+      pickerClose.addEventListener('click', closePicker);
+      pickerModal.addEventListener('click', (e) => {
+        if (e.target === pickerModal) closePicker();
+      });
+      pickerList.addEventListener('click', (e) => {
+        const fBtn = e.target.closest('[data-pick-form]');
+        if (fBtn) {
+          const id = fBtn.getAttribute('data-pick-form');
+          selectedForm = forms.find(f => f.id === id) || null;
+          if (selectedForm) {
+            formBtnText.textContent = selectedForm.title;
+            renderInspectionTable();
+          }
+          updateLockState();
+          closePicker();
+          return;
+        }
+        const tBtn = e.target.closest('[data-pick-tech]');
+        if (tBtn) {
+          const name = tBtn.getAttribute('data-pick-tech');
+          if (AUTHORIZED_TECHS.includes(name)) {
+            selectedTech = name;
+            techBtnText.textContent = name;
+            try { localStorage.setItem('electrohub_tech_name', name); } catch {}
+          }
+          updateLockState();
+          closePicker();
+        }
+      });
+
+      // 3-state cycle: '' -> 'ok' -> 'defect' -> ''
       checklistEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('.insp-toggle');
+        const btn = e.target.closest('.insp-cell-btn');
         if (!btn) return;
-        const row = btn.closest('.insp-row');
-        if (row) setInspRowStatus(row, btn.getAttribute('data-status'));
+        const cur = btn.getAttribute('data-status') || '';
+        const next = cur === '' ? 'ok' : (cur === 'ok' ? 'defect' : '');
+        applyCellVisual(btn, next);
       });
 
-      document.getElementById('mark-all-ok-btn').addEventListener('click', () => {
-        checklistEl.querySelectorAll('.insp-row').forEach(r => setInspRowStatus(r, 'ok'));
+      markAllBtn.addEventListener('click', () => {
+        checklistEl.querySelectorAll('.insp-cell-btn').forEach(btn => applyCellVisual(btn, 'ok'));
       });
+
+      updateLockState();
 
       // Touch & Mouse Signature Canvas
       const sigCanvas = document.getElementById('sig-canvas');
@@ -2672,9 +2796,6 @@
         const ctx = sigCanvas.getContext('2d');
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
-        function getStrokeColor() {
-          return '#111111';
-        }
         function getPos(e) {
           const rect = sigCanvas.getBoundingClientRect();
           const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -2687,7 +2808,7 @@
         function startDraw(e) {
           drawing = true;
           hasSigStroke = true;
-          ctx.strokeStyle = getStrokeColor();
+          ctx.strokeStyle = '#111111';
           const p = getPos(e);
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -2713,7 +2834,6 @@
         });
       }
 
-      // Normalize signature strokes to clean black ink (#121318) on transparent background for crisp A4 printing
       function exportCleanBlackSignature(canvas) {
         if (!canvas || !hasSigStroke) return '';
         const out = document.createElement('canvas');
@@ -2738,14 +2858,13 @@
       }
 
       function collectCurrentDesktopInspection(stampOverride) {
-        const stamp = stampOverride || document.getElementById('insp-date').value || formatStamp();
-        const tech = (techInput ? techInput.value : '').trim();
+        const stamp = stampOverride || document.getElementById('insp-date').value || formatDateOnly();
         const notes = (document.getElementById('insp-notes')?.value || '').trim();
         const items = [];
-        checklistEl.querySelectorAll('.insp-row').forEach(r => {
-          const unit = r.getAttribute('data-unit') || '';
-          const check = r.getAttribute('data-check') || '';
-          const status = r.getAttribute('data-status') || 'ok';
+        checklistEl.querySelectorAll('.insp-cell-btn').forEach(btn => {
+          const unit = btn.getAttribute('data-unit') || '';
+          const check = btn.getAttribute('data-col') || '';
+          const status = btn.getAttribute('data-status') || '';
           items.push({
             unit,
             check,
@@ -2755,27 +2874,26 @@
           });
         });
         const dateValues = [];
-        checklistEl.querySelectorAll('.insp-date-field input[type="date"]').forEach(inp => {
+        checklistEl.querySelectorAll('.insp-date-input').forEach(inp => {
           dateValues.push({
             unit: inp.getAttribute('data-unit') || '',
-            label: inp.getAttribute('data-df') || '',
+            label: inp.getAttribute('data-col') || '',
             value: inp.value || '',
           });
         });
         const defectsCount = items.filter(it => it.status === 'defect').length;
+        const cols = selectedForm ? getFormColumns(selectedForm) : [];
         return {
           id: `insp-${Date.now()}`,
-          formId: curForm.id,
-          title: formTitle(curForm),
-          frequency: curForm.frequency || '',
-          unitLabel: curForm.unitLabel || 'מיקום',
-          note: curForm.note || '',
-          source: curForm.source || null,
-          tech,
+          formId: selectedForm ? selectedForm.id : '',
+          title: selectedForm ? selectedForm.title : '',
+          frequency: selectedForm ? (selectedForm.frequency || '') : '',
+          unitLabel: selectedForm ? (selectedForm.unitLabel || "מיקום / מחלקה / מס'") : "מיקום / מחלקה / מס'",
+          note: selectedForm ? (selectedForm.note || '') : '',
+          tech: selectedTech,
           date: stamp,
-          units: Array.isArray(curForm.units) ? curForm.units : [],
-          checks: Array.isArray(curForm.checks) ? curForm.checks : [],
-          dateFields: Array.isArray(curForm.dateFields) ? curForm.dateFields : [],
+          units: selectedForm && Array.isArray(selectedForm.units) ? selectedForm.units : [],
+          columns: cols,
           items,
           dateValues,
           notes,
@@ -2786,48 +2904,39 @@
 
       function buildDesktopPrintHTML(rec) {
         const units = Array.isArray(rec.units) ? rec.units : [];
-        const checks = Array.isArray(rec.checks) ? rec.checks : [];
-        const dateFields = Array.isArray(rec.dateFields) ? rec.dateFields : [];
+        const cols = Array.isArray(rec.columns) && rec.columns.length
+          ? rec.columns
+          : [
+              ...(Array.isArray(rec.checks) ? rec.checks.map(label => ({ label, type: 'check' })) : []),
+              ...(Array.isArray(rec.dateFields) ? rec.dateFields.map(label => ({ label, type: 'date' })) : []),
+            ];
         const items = Array.isArray(rec.items) ? rec.items : [];
         const dateValues = Array.isArray(rec.dateValues) ? rec.dateValues : [];
-        const hasMatrix = units.length > 0 && (checks.length > 0 || dateFields.length > 0);
         const defectsCount = items.filter(it => it.status === 'defect').length;
-        const sourceMeta = rec.source && rec.source.file
-          ? `מקור: ${esc(rec.source.file)}${rec.source.pages ? ` (עמ׳ ${esc(rec.source.pages)})` : ''}`
-          : '';
 
-        let tableHtml = '';
-        if (hasMatrix) {
-          const headCols = [
-            '<th>#</th>',
-            `<th>${esc(rec.unitLabel || 'מיקום')}</th>`,
-            ...checks.map(c => `<th>${esc(c)}</th>`),
-            ...dateFields.map(df => `<th>${esc(df)}</th>`),
-          ].join('');
-          const bodyRows = units.map((unit, uIdx) => {
-            const checkCells = checks.map(chk => {
-              const m = items.find(it => it.unit === unit && (it.check === chk || it.label === `${unit} · ${chk}`));
-              const isDef = m && m.status === 'defect';
-              return `<td>${isDef ? `✗ ליקוי${m.note ? ` (${esc(m.note)})` : ''}` : '✓ תקין'}</td>`;
-            }).join('');
-            const dateCells = dateFields.map(df => {
-              const dv = dateValues.find(d => d.unit === unit && d.label === df);
+        const headCols = [
+          '<th>#</th>',
+          `<th>${esc(rec.unitLabel || "מיקום / מחלקה / מס'")}</th>`,
+          ...cols.map(c => `<th>${esc(c.label)}</th>`),
+        ].join('');
+        const bodyRows = units.map((unit, uIdx) => {
+          const cells = cols.map(col => {
+            if (Array.isArray(col.excludeUnits) && col.excludeUnits.includes(unit)) {
+              return '<td>—</td>';
+            }
+            if (col.type === 'date') {
+              const dv = dateValues.find(d => d.unit === unit && d.label === col.label);
               return `<td dir="ltr">${esc((dv && dv.value) || '—')}</td>`;
-            }).join('');
-            return `<tr><td dir="ltr">${uIdx + 1}</td><td><strong>${esc(unit)}</strong></td>${checkCells}${dateCells}</tr>`;
+            }
+            const m = items.find(it => it.unit === unit && (it.check === col.label || it.label === `${unit} · ${col.label}`));
+            const st = m ? m.status : '';
+            if (st === 'defect') return '<td>✕ ליקוי</td>';
+            if (st === 'ok') return '<td>✓ תקין</td>';
+            return '<td>☐</td>';
           }).join('');
-          tableHtml = `<table class="eh-dprint-table"><thead><tr>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
-        } else {
-          const bodyRows = items.map((it, idx) => `
-            <tr>
-              <td dir="ltr">${idx + 1}</td>
-              <td>${esc(it.check || it.label || '')}</td>
-              <td>${it.status === 'defect' ? '✗ ליקוי' : '✓ תקין'}</td>
-              <td>${esc(it.note || '—')}</td>
-            </tr>
-          `).join('');
-          tableHtml = `<table class="eh-dprint-table"><thead><tr><th>#</th><th>סעיף בדיקה</th><th>תוצאה</th><th>הערות</th></tr></thead><tbody>${bodyRows}</tbody></table>`;
-        }
+          return `<tr><td dir="ltr">${uIdx + 1}</td><td><strong>${esc(unit)}</strong></td>${cells}</tr>`;
+        }).join('');
+        const tableHtml = `<table class="eh-dprint-table"><thead><tr>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
 
         const sigHtml = rec.signatureUrl
           ? `<img src="${rec.signatureUrl}" alt="חתימת טכנאי" class="eh-dprint-sig-img" />`
@@ -2838,7 +2947,6 @@
             <div>
               <div class="eh-dprint-org">המרכז הרפואי האוניברסיטאי ברזילי · המחלקה לשירותים טכניים · תחום אלקטרו-מכניקה</div>
               <h1>${esc(rec.title || '')}</h1>
-              ${sourceMeta ? `<div class="eh-dprint-org">${sourceMeta}</div>` : ''}
             </div>
             <div class="eh-dprint-meta" dir="ltr">${esc(rec.date || '')}</div>
           </div>
@@ -2931,52 +3039,52 @@
       }
 
       document.getElementById('save-draft-btn').addEventListener('click', () => {
-        if (techInput && techInput.value.trim()) {
-          try { localStorage.setItem('electrohub_tech_name', techInput.value.trim()); } catch {}
-        }
+        if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
         const drafts = loadStore('electrohub_drafts');
-        drafts.push({ title: curForm.draftTitle || formTitle(curForm), date: formatStamp() });
+        drafts.push({ title: selectedForm.title, date: formatDateOnly() });
         saveStore('electrohub_drafts', drafts);
         renderBell();
-        showFeedback(ip.draftSavedMessage || '');
+        showFeedback(ip.draftSavedMessage || 'הטיוטה נשמרה בהצלחה');
       });
 
       document.getElementById('sign-finish-btn').addEventListener('click', () => {
-        const stamp = formatStamp();
+        if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+        const stamp = formatDateOnly();
         document.getElementById('insp-date').value = stamp;
-        if (techInput && techInput.value.trim()) {
-          try { localStorage.setItem('electrohub_tech_name', techInput.value.trim()); } catch {}
-        }
         const defects = loadStore('electrohub_defects');
         let defectCount = 0;
-        checklistEl.querySelectorAll('.insp-row').forEach(r => {
-          if (r.getAttribute('data-status') === 'defect') {
+        checklistEl.querySelectorAll('.insp-cell-btn').forEach(btn => {
+          if (btn.getAttribute('data-status') === 'defect') {
             defectCount++;
-            defects.push({ item: r.getAttribute('data-item'), date: stamp });
+            const unit = btn.getAttribute('data-unit') || '';
+            const col = btn.getAttribute('data-col') || '';
+            defects.push({ item: unit ? `${unit} · ${col}` : col, date: stamp });
           }
         });
         saveStore('electrohub_defects', defects);
 
-        // Save signed inspection to shared binder archive (with clean black signature for A4 reprinting)
         const record = collectCurrentDesktopInspection(stamp);
         const history = loadStore('electrohub_field_insp_history');
-        const nextHistory = [record, ...history].slice(0, 25);
-        saveStore('electrohub_field_insp_history', nextHistory);
+        history.unshift(record);
+        saveStore('electrohub_field_insp_history', history);
         renderInspectionArchive();
-        renderBell();
 
+        renderBell();
         if (defectCount > 0) {
           showFeedback((ip.signedDefectsTemplate || '').replace('{count}', String(defectCount)));
         } else {
-          showFeedback(ip.signedOkMessage || '');
+          showFeedback(ip.signedOkMessage || 'הביקורת נחתמה ונשמרה בהצלחה');
         }
       });
 
       document.getElementById('print-binder-btn').addEventListener('click', () => {
+        if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
         const record = collectCurrentDesktopInspection();
         printDesktopInspection(record);
       });
-
+      const ip = CONTENT.inspectionPilot;
+      if (!ip) return;
+      document.getElementById('insp-badge').textContent = ip.badge || '';
       // Bell Toggle
       const bellBtn = document.getElementById('bell-btn');
       const bellDropdown = document.getElementById('bell-dropdown');
