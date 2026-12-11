@@ -209,9 +209,6 @@
     .chamfer-btn {
       border-radius: var(--eh-radius-control);
     }
-    .chamfer-tray {
-      border-radius: 12px;
-    }
 
     /* Minimal Monochrome Icon Badge */
     .eh-mono-badge {
@@ -230,11 +227,6 @@
       background-color: rgba(255, 255, 255, 0.06);
       border-color: var(--eh-hairline-dark);
       color: rgba(255, 255, 255, 0.88);
-    }
-
-    /* Ultra-subtle Matte Depth (No heavy ambient glow clutter) */
-    .eh-ambient-backdrop {
-      display: none;
     }
 
     /* Sleek Custom Scrollbar for Drawer, Contacts & Smart Search */
@@ -298,6 +290,13 @@
     @keyframes ehBeamGlide {
       0% { right: -30%; }
       100% { right: 110%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eh-divider--animated::after { animation: none; display: none; }
+    }
+    html.eh-reduced-motion .eh-divider--animated::after {
+      animation: none !important;
+      display: none;
     }
 
     /* Minimalist Matte Header Theme Button (32x32 Borderless Monochrome) */
@@ -401,22 +400,13 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     button.soft-card:hover,
-    a.soft-card:hover,
-    .eh-card-interactive:hover {
+    a.soft-card:hover {
       transform: translateY(-2px);
       border-color: color-mix(in srgb, var(--eh-accent) 35%, transparent) !important;
     }
     button.soft-card:active,
     a.soft-card:active {
       transform: translateY(0) scale(0.99);
-    }
-    .eh-card-footer {
-      border-top: 1px solid var(--eh-hairline-light);
-      background-color: var(--eh-light-card-high);
-    }
-    html.dark .eh-card-footer {
-      border-top-color: var(--eh-hairline-dark);
-      background-color: color-mix(in srgb, var(--eh-dark-card) 72%, transparent);
     }
 
     /* ===== Reactor Theme Presets (Barzilai brand palette, AA-tuned per mode) ===== */
@@ -531,6 +521,8 @@
     .eh-theme-card { position: relative; text-align: right; }
     .eh-theme-card[aria-pressed="true"] { border-color: var(--eh-accent) !important; box-shadow: 0 0 0 1px var(--eh-accent), 0 0 22px color-mix(in srgb, var(--eh-accent) 22%, transparent); }
     html.dark .eh-theme-card[aria-pressed="true"] { border-color: var(--eh-accent-bright) !important; box-shadow: 0 0 0 1.5px var(--eh-accent-bright), 0 0 26px color-mix(in srgb, var(--eh-accent-bright) 38%, transparent); }
+    @keyframes rxSpin { to { transform: rotate(360deg); } }
+    @keyframes rxSpinRev { to { transform: rotate(-360deg); } }
     .eh-theme-reactor { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
     .eh-theme-reactor span { position: absolute; border-radius: 9999px; }
     .eh-theme-reactor .r1 { inset: 0; border: 1.5px dashed var(--eh-external); opacity: .7; animation: rxSpin 14s linear infinite; }
@@ -562,72 +554,6 @@
       color: rgba(255, 255, 255, 0.78);
     }
 
-
-    .rb-sv-pad {
-      position: relative;
-      width: 100%;
-      height: 180px;
-      border-radius: 12px;
-      cursor: crosshair;
-      touch-action: none;
-      user-select: none;
-      overflow: visible;
-      border: 1px solid var(--eh-hairline-light);
-    }
-    html.dark .rb-sv-pad {
-      border-color: var(--eh-hairline-dark);
-    }
-    .rb-sv-white {
-      position: absolute;
-      inset: 0;
-      border-radius: 11px;
-      background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
-    }
-    .rb-sv-black {
-      position: absolute;
-      inset: 0;
-      border-radius: 11px;
-      background: linear-gradient(to top, #000000, rgba(0, 0, 0, 0));
-    }
-    .rb-handle {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-    .rb-hue-bar {
-      position: relative;
-      width: 100%;
-      height: 14px;
-      border-radius: 9999px;
-      background: linear-gradient(to right,
-        #ff0000 0%,
-        #ffff00 17%,
-        #00ff00 33%,
-        #00ffff 50%,
-        #0000ff 67%,
-        #ff00ff 83%,
-        #ff0000 100%);
-      cursor: pointer;
-      touch-action: none;
-      user-select: none;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-    .rb-hue-handle {
-      position: absolute;
-      top: 50%;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.4);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
 
     /* React Bits Micro — RTL Branched Menu (Collapsible Trunk + SVG Line Trace) */
     .bm-section {
@@ -687,24 +613,6 @@
       background-color: var(--eh-accent);
       height: 18px;
       box-shadow: 0 0 8px color-mix(in srgb, var(--eh-accent) 55%, transparent);
-    }
-    .bm-open-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--eh-light-text-muted);
-      transition: color 180ms ease, background-color 180ms ease;
-      flex-shrink: 0;
-    }
-    html.dark .bm-open-btn {
-      color: var(--eh-dark-text-muted);
-    }
-    .bm-open-btn:hover {
-      color: var(--eh-accent);
-      background-color: color-mix(in srgb, var(--eh-accent) 14%, transparent);
     }
     /* Smooth 300ms collapsible fold */
     .bm-fold {
@@ -1090,17 +998,6 @@
     }
 
     /* Adapted Mode (Mobile / Field-Ready Unified Mode) */
-    :root {
-      --bg-primary: #F8FAFC;
-    }
-    html.dark {
-      --bg-primary: #090D12;
-    }
-    html,
-    body {
-      min-height: 100dvh;
-      background-color: var(--bg-primary);
-    }
     #adapted-bottom-nav {
       display: none;
     }
@@ -1213,7 +1110,7 @@
 
               <!-- Brand Logo -->
               <button type="button" onclick="navigateTo('home')" class="font-tech text-[19px] font-bold text-light-on-surface dark:text-dark-on-surface tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-1.5 shrink-0">
-                <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-[#0093C9]">Hub</span></span>
+                <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
               </button>
 
               <span class="hidden sm:inline-block w-px h-[1em] bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
@@ -1240,7 +1137,7 @@
               <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
               <span id="header-clock-divider" class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
               <span class="inline-flex items-center gap-1.5">
-                <span class="md:hidden inline-block w-1.5 h-1.5 rounded-full bg-[#0093C9] shadow-[0_0_8px_#0093C9]" aria-hidden="true"></span>
+                <span class="md:hidden inline-block w-1.5 h-1.5 rounded-full bg-racing shadow-[0_0_8px_var(--eh-accent)]" aria-hidden="true"></span>
                 <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00</span>
               </span>
             </div>
@@ -1395,7 +1292,7 @@
                 <div id="equipment-explorer-tabs" role="tablist" aria-label="תצוגת מאגר ציוד" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"></div>
                 <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
                   <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                  <input id="equipment-explorer-search" type="search" autocomplete="off" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+                  <input id="equipment-explorer-search" type="search" autocomplete="off" aria-label="חיפוש במאגר ציוד ומכונות" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
                 </div>
               </div>
 
@@ -1432,7 +1329,7 @@
               </div>
               <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
                 <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                <input id="fault-search-input" type="search" autocomplete="off" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+                <input id="fault-search-input" type="search" autocomplete="off" aria-label="חיפוש בספר תקלות" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1490,7 +1387,7 @@
               </div>
               <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
                 <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                <input id="documents-search-input" type="search" autocomplete="off" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+                <input id="documents-search-input" type="search" autocomplete="off" aria-label="חיפוש במסמכים" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1529,36 +1426,36 @@
         <!-- INSPECTIONS VIEW (Autoclaves 11-13 Monthly Pilot + Touch Signature + Print) -->
         <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 max-w-3xl mx-auto w-full">
           <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2.5 border-b border-[rgba(0,147,201,0.18)] pb-3.5">
-              <div class="flex flex-col gap-0.5 min-w-0 border-r-2 border-[#0093C9] pr-3">
+            <div class="flex flex-col gap-2.5 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)] pb-3.5">
+              <div class="flex flex-col gap-0.5 min-w-0 border-r-2 border-racing pr-3">
                 <span id="insp-badge" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"></span>
                 <h1 id="insp-title" class="font-title text-[18px] font-bold leading-snug text-light-on-surface dark:text-dark-on-surface"></h1>
               </div>
-              <button id="mark-all-ok-btn" type="button" class="no-print h-9 w-full sm:w-auto sm:self-start px-4 rounded-[8px] border border-[#0093C9]/60 bg-transparent text-[#0093C9] hover:bg-[#0093C9]/10 font-title text-label-md transition-colors shrink-0"></button>
+              <button id="mark-all-ok-btn" type="button" class="no-print h-9 w-full sm:w-auto sm:self-start px-4 rounded-[8px] border border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] bg-transparent text-racing hover:bg-[color-mix(in_srgb,var(--eh-accent)_10%,transparent)] font-title text-label-md transition-colors shrink-0"></button>
             </div>
 
             <div id="insp-form-select-wrap" class="no-print flex flex-col gap-1.5">
               <label id="insp-form-select-label" for="insp-form-select" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-              <select id="insp-form-select" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface dark:text-[#CBD5E1] px-3 font-body text-body-md focus:border-[#0093C9] focus:ring-0"></select>
+              <select id="insp-form-select" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></select>
             </div>
             <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div class="flex flex-col gap-1">
                 <label id="insp-tech-label" for="insp-tech" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <input id="insp-tech" type="text" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface dark:text-[#CBD5E1] px-2.5 font-tech text-[13px] focus:border-[#0093C9] focus:ring-0">
+                <input id="insp-tech" type="text" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-2.5 font-tech text-[13px] focus:border-[var(--eh-accent)] focus:ring-0">
               </div>
               <div class="flex flex-col gap-1">
                 <label id="insp-date-label" for="insp-date" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface-variant dark:text-[#CBD5E1] px-2.5 font-tech text-[13px] tabular-nums text-right">
+                <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-[38px] rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface-variant dark:text-dark-on-surface px-2.5 font-tech text-[13px] tabular-nums text-right">
               </div>
             </div>
 
             <div id="insp-checklist" class="flex flex-col"></div>
 
-            <div class="flex flex-col gap-1.5 pt-2 border-t border-[rgba(0,147,201,0.18)]">
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
               <label id="insp-notes-label" for="insp-notes" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-              <textarea id="insp-notes" rows="3" class="w-full rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.22)] text-light-on-surface dark:text-[#CBD5E1] px-3 py-2 font-body text-body-md focus:border-[#0093C9] focus:ring-0"></textarea>
+              <textarea id="insp-notes" rows="3" class="w-full rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-3 py-2 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></textarea>
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -1566,21 +1463,21 @@
                 <label id="insp-sig-label" for="sig-canvas" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
                 <button id="sig-clear-btn" type="button" class="no-print font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
               </div>
-              <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[8px] bg-[#F8FAFC] border border-[rgba(0,147,201,0.35)] touch-none cursor-crosshair"></canvas>
+              <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[8px] bg-[#F8FAFC] border border-[color-mix(in_srgb,var(--eh-accent)_35%,transparent)] touch-none cursor-crosshair"></canvas>
               <img id="print-sig-preview" alt="חתימה דיגיטלית" class="hidden w-64 h-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px]">
-              <p id="insp-feedback" class="hidden font-label text-label-md text-[#0093C9] pt-1"></p>
+              <p id="insp-feedback" class="hidden font-label text-label-md text-racing pt-1"></p>
             </div>
 
-            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[rgba(0,147,201,0.18)]">
-              <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.25)] text-light-on-surface dark:text-dark-on-surface hover:border-[#0093C9] font-title text-label-md transition-colors"></button>
+            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
+              <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
               <button id="sign-finish-btn" type="button" class="h-10 px-4 rounded-[8px] eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
-              <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-[#0F172A] border border-[rgba(0,147,201,0.25)] text-light-on-surface dark:text-dark-on-surface hover:border-[#0093C9] font-title text-label-md transition-colors"></button>
+              <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
             </div>
           </div>
 
           <!-- Binder Archive (Signed Inspections saved in localStorage, shared with Mobile) -->
-          <div id="insp-archive-section" class="no-print flex flex-col gap-3 pt-4 border-t border-[rgba(0,147,201,0.18)]">
-            <div class="flex items-center justify-between gap-2 border-r-2 border-[#0093C9] pr-3">
+          <div id="insp-archive-section" class="no-print flex flex-col gap-3 pt-4 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
+            <div class="flex items-center justify-between gap-2 border-r-2 border-racing pr-3">
               <h2 class="font-title text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface">ארכיון קלסר ביקורות חתומות</h2>
               <span id="insp-archive-count" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0</span>
             </div>
@@ -1773,7 +1670,7 @@
     <!-- Global Search Bar -->
     <div class="tactile-search flex items-center gap-2.5 px-3 h-10 shrink-0">
       <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-      <input id="global-search-input" type="search" autocomplete="off" oninput="handleGlobalSearch(this.value)" placeholder="חפש..." class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+      <input id="global-search-input" type="search" autocomplete="off" aria-label="חיפוש כללי בתפריט הניווט" oninput="handleGlobalSearch(this.value)" placeholder="חפש..." class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
     </div>
 
     <!-- Search Results -->
@@ -2322,7 +2219,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(f.deptLabel || '')}</span>
               ${f.code
-                ? `<span dir="ltr" class="px-2.5 py-1 rounded-sm eh-badge-accent font-tech text-tech-sm tabular-nums">${esc(f.code)}</span>`
+                ? `<span class="px-2.5 py-1 rounded-sm eh-badge-accent font-tech text-tech-sm tabular-nums">${esc(f.code)}</span>`
                 : `<span dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">#${esc(f.id ?? idx + 1)}</span>`}
             </div>
             <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface pt-1">${esc(f.title)}</h2>
@@ -2673,7 +2570,7 @@
         if (active && s === 'ok') {
           btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] eh-pill-active font-label text-label-md transition-colors';
         } else if (active && s === 'defect') {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-external text-white font-label text-label-md transition-colors';
+          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-external text-on-racing font-label text-label-md transition-colors';
         } else {
           btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
         }
@@ -2988,7 +2885,7 @@
           <div class="soft-card rounded-[12px] border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0 flex-1 flex flex-col gap-0.5">
               <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${esc(rec.title || 'ביקורת')}</span>
-              <span dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">
+              <span class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">
                 ${esc(rec.date || '')} · ${esc(rec.tech || 'ללא שם')} · ${rec.defectsCount > 0 ? `${rec.defectsCount} ליקויים` : 'תקין'}
               </span>
             </div>
@@ -3124,7 +3021,7 @@
           return `
             <div class="bm-section" data-bm-section="${esc(path)}">
               <div class="bm-header-row">
-                <button type="button" onclick="${hasChildren ? `onBranchToggle('${esc(path)}')` : `onDrawerPick('${esc(path)}')`}" aria-expanded="${hasChildren ? String(isExpanded) : ''}" class="bm-trigger ${isActive ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''}">
+                <button type="button" onclick="${hasChildren ? `onBranchToggle('${esc(path)}')` : `onDrawerPick('${esc(path)}')`}" ${hasChildren ? `aria-expanded="${String(isExpanded)}"` : ''} class="bm-trigger ${isActive ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''}">
                   <span class="bm-trunk-stub" aria-hidden="true"></span>
                   <span class="flex items-center gap-2 min-w-0">
                     ${node.icon ? `<span class="material-symbols-outlined text-[18px] shrink-0 ${isActive ? 'text-racing' : ''}" aria-hidden="true">${node.icon}</span>` : ''}
@@ -3673,10 +3570,8 @@
       const drawer = document.getElementById('side-drawer');
       const backdrop = document.getElementById('drawer-backdrop');
       const workspace = document.getElementById('main-workspace-content');
-      const btnMob = document.getElementById('hamburger-btn-mobile');
       const btnDesk = document.getElementById('hamburger-btn-desktop');
 
-      if (btnMob) btnMob.setAttribute('aria-expanded', String(drawerOpen));
       if (btnDesk) btnDesk.setAttribute('aria-expanded', String(drawerOpen));
       drawer.setAttribute('aria-hidden', String(!drawerOpen));
 
@@ -3686,7 +3581,6 @@
         backdrop.classList.remove('opacity-0', 'pointer-events-none');
         backdrop.classList.add('opacity-100', 'pointer-events-auto');
         workspace.classList.add('blur-sm');
-        if (btnMob) btnMob.classList.add('opacity-0', 'pointer-events-none');
         requestAnimationFrame(() => updateAllBranchTraces(currentPath, true));
       } else {
         drawer.classList.add('translate-x-[115%]', 'opacity-0', 'pointer-events-none');
@@ -3694,7 +3588,6 @@
         backdrop.classList.add('opacity-0', 'pointer-events-none');
         backdrop.classList.remove('opacity-100', 'pointer-events-auto');
         workspace.classList.remove('blur-sm');
-        if (btnMob) btnMob.classList.remove('opacity-0', 'pointer-events-none');
       }
     }
 
@@ -3703,8 +3596,6 @@
       const isDark = document.documentElement.classList.contains('dark');
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090D12' : '#F8FAFC');
-      const btn = document.getElementById('theme-toggle-btn');
-      if (btn) btn.setAttribute('aria-checked', String(isDark));
       document.querySelectorAll('.theme-square-btn').forEach(el => el.setAttribute('aria-checked', String(isDark)));
       const dBtn = document.getElementById('pref-theme-dark');
       const lBtn = document.getElementById('pref-theme-light');

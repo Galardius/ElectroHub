@@ -548,7 +548,7 @@ window.ELECTROHUB_CONTENT = {
         "primaryLabel": "חודשי:",
         "primaryText": "פריקת שסתום בטיחות (הרמה ידנית), שימון צירי ופיני דלת.",
         "secondaryLabel": "תלת־חודשי + שנתי:",
-        "secondaryText": "ניקוי מסנני מים, הידוק צנרת, פילטר אוויר, מחולל קיטור ואלקטרודות, ולידציה (12 חודשים) ורייטל (14 חודשים)."
+        "secondaryText": "ניקוי מסנני מים, הידוק צנרת, פילטר אוויר, מחולל קיטור ואלקטרודות, ולידציה (12 חודשים) וטרייטל (14 חודשים)."
       },
       {
         "title": "MIELE ושוטפי סירים",
@@ -590,7 +590,7 @@ window.ELECTROHUB_CONTENT = {
       "ארונות ייבוש": {
         "targetPath": "equipment/autoclave",
         "vendor": "Steelco",
-        "phone": "",
+        "phone": "04-8864400 / 04-8581198",
         "primaryLabel": "שנתי (יוני · שבוע 4):",
         "primaryText": "החלפת פילטר אוויר שנתי ובדיקת מערכת הייבוש ב־2 ארונות Steelco באספקה סטרילית.",
         "secondaryLabel": "רב־שנתי:",
@@ -735,7 +735,7 @@ window.ELECTROHUB_CONTENT = {
         "countTone": "accent",
         "description": "6 אוטוקלבים (11–13 אספקה, חדר ניתוח, 2 שיניים בסיכון), 7 מכונות שטיפה (3 Miele, Steelco ח״נ, בית מרקחת, 2 מטבח חלב), 1 שוטף עגלות מעבר, 2 ארונות ייבוש Steelco, 3 אוטמי שקיות HAWO, 3 אמבטיות אולטרה־סוניק.",
         "footerLabel": "ולידציה + ניקוי כימי",
-        "footerValue": "רייטל / יגב",
+        "footerValue": "טרייטל / יגב",
         "footerTone": "accent",
         "targetPath": "equipment/autoclave"
       },
@@ -2630,7 +2630,7 @@ window.ELECTROHUB_CONTENT = {
       },
       {
         "title": "מנופי חולים",
-        "meta": "ביקורת חודשית (מרץ–אוגוסט) · בודק מוסמך ביוני"
+        "meta": "ביקורת חודשית: מרץ–אוגוסט בשבוע 2 (בודק מוסמך ביוני); ספטמבר ואוקטובר–דצמבר בשבוע 4"
       }
     ],
     "schedule/week3": [
@@ -2963,7 +2963,7 @@ window.ELECTROHUB_CONTENT = {
         "deptLabel": "אספקה סטרילית",
         "code": "",
         "meta": "שינוי/תיקון תאריך הטבעה על השקיות.",
-        "fix": ""
+        "fix": "כניסה לתפריט הקלט (הזנת סיסמה בת 5 ספרות אם נעול) ← configuration ← date & time ← הזזת הסמן לעדכון תאריך ושעה ואישור. אם התאריך לא מודפס או התוקף שגוי: לבדוק גם ב-configuration ← date format ובתפריט label printer ← data input ש-date מוגדר על print וש-storage period (תוקף) מכוון כנדרש."
       },
       {
         "id": 17,
@@ -3108,8 +3108,8 @@ window.ELECTROHUB_CONTENT = {
         "domain": "מעליות",
         "category": "elevators",
         "meta": "3 מעליות — פגייה",
-        "notes": "לא הופיע טלפון נפרד במסמכים",
-        "phone": ""
+        "notes": "מוקד שירות 24/7: *4971 · סניף דרום/ב״ש: 08-6466196 · info.il@schindler.com",
+        "phone": "*4971 / 03-7214400"
       },
       {
         "id": 6,
@@ -3117,8 +3117,8 @@ window.ELECTROHUB_CONTENT = {
         "domain": "מעליות",
         "category": "elevators",
         "meta": "2 מעליות — בניין אשפוז",
-        "notes": "לא הופיע טלפון נפרד במסמכים",
-        "phone": ""
+        "notes": "מוקד 24/7: 09-7642828 · אזור דרום (עופר): 053-7733791 · טכני דרום: 09-7642833 · callcenter@kfir-elevators.com",
+        "phone": "09-7642828 / 09-7642800"
       },
       {
         "id": 7,
@@ -3225,8 +3225,8 @@ window.ELECTROHUB_CONTENT = {
         "domain": "עיקור ושטיפה",
         "category": "sterile",
         "meta": "החלפת מערכת טיפול במים לאוטוקלבים (כל 12 חודשים)",
-        "notes": "מופיע במפרט טיפולים ללא טלפון",
-        "phone": ""
+        "notes": "טרייטל הנדסה כימית בע״מ · treitel@treitel.co.il / office@treitel.co.il",
+        "phone": "03-9787777 / 03-6338282"
       },
       {
         "id": 19,
@@ -3251,9 +3251,9 @@ window.ELECTROHUB_CONTENT = {
         "title": "דיוק",
         "domain": "כללי",
         "category": "facility",
-        "meta": "",
-        "notes": "",
-        "phone": ""
+        "meta": "Steelco · ארונות ייבוש, מכונות שטיפה ואספקה סטרילית",
+        "notes": "דיוק מדיקל סולושנס בע״מ (נציגות Steelco בישראל) · info@dukems.com · האשל 7, קיסריה",
+        "phone": "04-8864400 / 04-8581198"
       }
     ],
     "documents": [

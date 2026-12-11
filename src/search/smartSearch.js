@@ -160,9 +160,9 @@ export function initSmartSearch() {
       <div class="eh-glass-drawer w-full max-w-2xl rounded-[18px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] overflow-hidden flex flex-col max-h-[78vh]">
         <h2 id="eh-smart-search-title" class="sr-only">חיפוש חכם במערכת ElectroHub</h2>
         <!-- Search Input Row -->
-        <div class="flex items-center gap-2.5 px-4 py-3">
+        <div class="flex items-center gap-2.5 px-4 py-3 border-b border-transparent focus-within:border-[var(--eh-accent)] transition-colors">
           <span class="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">search</span>
-          <input id="eh-smart-search-input" type="search" autocomplete="off" placeholder="חיפוש חכם: ספק, מכונה, קוד תקלה, מספר סידורי או מסמך..." class="w-full min-w-0 bg-transparent border-0 p-0 text-title-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+          <input id="eh-smart-search-input" type="search" autocomplete="off" aria-label="חיפוש חכם במערכת" placeholder="חיפוש חכם: ספק, מכונה, קוד תקלה, מספר סידורי או מסמך..." class="w-full min-w-0 bg-transparent border-0 p-0 text-title-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
           <kbd dir="ltr" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-[6px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">ESC</kbd>
           <button id="eh-smart-search-close" type="button" aria-label="סגור חיפוש" class="inline-flex items-center justify-center w-8 h-8 rounded-[8px] eh-btn-tactile border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface shrink-0">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -176,7 +176,7 @@ export function initSmartSearch() {
 
         <!-- Results / Recent List -->
         <div id="eh-smart-search-results" dir="ltr" class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3">
-          <div dir="rtl" id="eh-smart-search-results-inner" class="flex flex-col gap-1.5"></div>
+          <div dir="rtl" id="eh-smart-search-results-inner" role="listbox" aria-label="תוצאות חיפוש" class="flex flex-col gap-1.5"></div>
         </div>
 
         <!-- Footer Hints -->
@@ -212,7 +212,7 @@ export function initSmartSearch() {
       const count = counts[cat.id] ?? 0;
       const active = activeCat === cat.id;
       return `
-        <button type="button" data-scat="${cat.id}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-label text-label-md transition-colors ${
+        <button type="button" role="tab" aria-selected="${active}" data-scat="${cat.id}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-label text-label-md transition-colors ${
           active ? 'eh-pill-active' : 'eh-pill-idle border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)]'
         }">
           <span>${escHtml(cat.label)}</span>
@@ -325,7 +325,7 @@ export function initSmartSearch() {
           ${it.subtitle ? `<span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${escHtml(it.subtitle)}</span>` : ''}
         </div>
         <div class="shrink-0 flex items-center gap-2">
-          ${it.badge ? `<span dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${escHtml(it.badge)}</span>` : ''}
+          ${it.badge ? `<span class="font-tech text-tech-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${escHtml(it.badge)}</span>` : ''}
           ${firstPhone ? `<a href="tel:${escHtml(firstPhone)}" onclick="event.stopPropagation()" title="חיוג" class="grid h-7 w-7 place-items-center rounded-[7px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">call</span></a>` : ''}
           <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_left</span>
         </div>

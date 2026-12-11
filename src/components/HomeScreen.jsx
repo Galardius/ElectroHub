@@ -147,13 +147,13 @@ function AdaptedHome({ content }) {
   return (
     <div className="w-full max-w-[820px] mx-auto flex flex-col gap-2.5 pt-0.5" dir="rtl">
       {/* 0. Zero-Wrap Hero & Sci-Fi Telemetry Gauge */}
-      <section className="relative flex items-center justify-between gap-2.5 px-2.5 py-2 border-b border-[rgba(0,147,201,0.18)]">
-        <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
-        <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+      <section className="relative flex items-center justify-between gap-2.5 px-2.5 py-2 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
+        <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
+        <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h1 className="font-title font-extrabold text-[20px] sm:text-[22px] leading-[1.15] tracking-tight">
-            <span className="block text-light-on-surface dark:text-[#F8FAFC] whitespace-nowrap">אלקטרו-מכניקה חכמה</span>
-            <span className="block text-[#0093C9] whitespace-nowrap">המרכז הרפואי ברזילי</span>
+            <span className="block text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">אלקטרו-מכניקה חכמה</span>
+            <span className="block text-racing whitespace-nowrap">המרכז הרפואי ברזילי</span>
           </h1>
           <p className="mt-0.5 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap overflow-hidden text-ellipsis">
             המחלקה לשירותים טכניים · בי&quot;ח ברזילי
@@ -162,30 +162,30 @@ function AdaptedHome({ content }) {
 
         {/* Central 690+ Sci-Fi Telemetry Gauge */}
         <div className="relative shrink-0 w-[64px] h-[64px] sm:w-[76px] sm:h-[76px] flex items-center justify-center" aria-label="מעל 690 פריטי ציוד">
-          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
-          <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[rgba(0,147,201,0.4)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
           <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
             <defs>
               <linearGradient id="eh-gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#0093C9" />
-                <stop offset="100%" stopColor="#B51E7B" />
+                <stop offset="0%" stopColor="var(--eh-accent)" />
+                <stop offset="100%" stopColor="var(--eh-external)" />
               </linearGradient>
             </defs>
-            <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(0,147,201,0.16)" strokeWidth="2" strokeDasharray="2 4" />
+            <circle cx="40" cy="40" r="33" fill="none" stroke="var(--eh-accent)" strokeOpacity="0.18" strokeWidth="2" strokeDasharray="2 4" />
             <circle cx="40" cy="40" r="28" fill="none" stroke="url(#eh-gauge-grad)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="132 44" transform="rotate(-110 40 40)" />
           </svg>
-          <span dir="ltr" className="absolute font-tech text-[15px] font-bold text-light-on-surface dark:text-[#F8FAFC] tabular-nums">690+</span>
+          <span dir="ltr" className="absolute font-tech text-[15px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">690+</span>
         </div>
       </section>
 
       {/* 1. Quick Touch-Friendly Field Search Bar (No CTRL+K tag) */}
       <div className="eh-shell">
-        <div className="relative flex items-center gap-2.5 px-3 h-[38px] sm:h-12 rounded-[8px] border border-[rgba(0,147,201,0.28)] bg-light-surface dark:bg-[#090D12] focus-within:border-[#0093C9] transition-colors">
-          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[#0093C9]/60 rounded-tr-[8px]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[#0093C9]/60 rounded-bl-[8px]" aria-hidden="true" />
-          <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-[#0093C9] shrink-0" aria-hidden="true">
+        <div className="relative flex items-center gap-2.5 px-3 h-[38px] sm:h-12 rounded-[8px] border border-[color-mix(in_srgb,var(--eh-accent)_28%,transparent)] bg-light-surface dark:bg-dark-surface focus-within:border-[var(--eh-accent)] transition-colors">
+          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-tr-[8px]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-bl-[8px]" aria-hidden="true" />
+          <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-racing shrink-0" aria-hidden="true">
             search
           </span>
           <input
@@ -259,7 +259,7 @@ function AdaptedHome({ content }) {
                         {f.fix || f.deptLabel}
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-tech text-tech-sm shrink-0" dir="ltr">
+                    <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-tech text-tech-sm shrink-0">
                       {f.code || 'תקלה'}
                     </span>
                   </button>
