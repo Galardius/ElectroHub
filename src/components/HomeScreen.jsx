@@ -144,8 +144,17 @@ function AdaptedHome({ content }) {
 
   const openFaultsCount = defects.length + fieldFaults.length;
 
+  const totalEquipmentCount = useMemo(() => {
+    const invSum = (content.equipmentView?.inventory || []).reduce((s, item) => s + (Number(item.qty) || 0), 0);
+    const bedsSum = (content.equipmentView?.bedsByDepartment || []).reduce((s, b) => s + (Number(b.total) || 0), 0);
+    const total = invSum + bedsSum;
+    return total > 0 ? `${total}+` : (content.landing?.telemetry?.[0]?.value || '690+');
+  }, [content]);
+
+  const formsCount = (content.inspectionForms || []).length;
+
   return (
-    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-2.5 pt-0.5" dir="rtl">
+    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-3 pt-0.5" dir="rtl">
       {/* 0. Zero-Wrap Hero & Sci-Fi Telemetry Gauge */}
       <section className="relative flex items-center justify-between gap-2.5 px-2.5 py-2 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
         <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
@@ -160,8 +169,8 @@ function AdaptedHome({ content }) {
           </p>
         </div>
 
-        {/* Central 690+ Sci-Fi Telemetry Gauge */}
-        <div className="relative shrink-0 w-[64px] h-[64px] sm:w-[76px] sm:h-[76px] flex items-center justify-center" aria-label="מעל 690 פריטי ציוד">
+        {/* Central Sci-Fi Telemetry Gauge */}
+        <div className="relative shrink-0 w-[64px] h-[64px] sm:w-[76px] sm:h-[76px] flex items-center justify-center" aria-label={`מעל ${totalEquipmentCount.replace('+', '')} פריטי ציוד`}>
           <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
           <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
           <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
@@ -176,15 +185,15 @@ function AdaptedHome({ content }) {
             <circle cx="40" cy="40" r="33" fill="none" stroke="var(--eh-accent)" strokeOpacity="0.18" strokeWidth="2" strokeDasharray="2 4" />
             <circle cx="40" cy="40" r="28" fill="none" stroke="url(#eh-gauge-grad)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="132 44" transform="rotate(-110 40 40)" />
           </svg>
-          <span dir="ltr" className="absolute font-tech text-[15px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">690+</span>
+          <span dir="ltr" className="absolute font-tech text-[15px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">{totalEquipmentCount}</span>
         </div>
       </section>
 
       {/* 1. Quick Touch-Friendly Field Search Bar (No CTRL+K tag) */}
-      <div className="eh-shell">
-        <div className="relative flex items-center gap-2.5 px-3 h-[38px] sm:h-12 rounded-[8px] border border-[color-mix(in_srgb,var(--eh-accent)_28%,transparent)] bg-light-surface dark:bg-dark-surface focus-within:border-[var(--eh-accent)] transition-colors">
-          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-tr-[8px]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-bl-[8px]" aria-hidden="true" />
+      <div className="flex flex-col gap-2">
+        <div className="relative flex items-center gap-2.5 px-3 h-11 sm:h-12 rounded-[10px] border border-[color-mix(in_srgb,var(--eh-accent)_28%,transparent)] bg-light-surface dark:bg-dark-surface focus-within:border-[var(--eh-accent)] focus-within:ring-2 focus-within:ring-[var(--eh-accent)] transition-colors">
+          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-tr-[10px]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-bl-[10px]" aria-hidden="true" />
           <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-racing shrink-0" aria-hidden="true">
             search
           </span>
@@ -202,7 +211,7 @@ function AdaptedHome({ content }) {
               type="button"
               onClick={() => setFieldQuery('')}
               aria-label="נקה חיפוש"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-[8px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+              className="inline-flex items-center justify-center w-11 h-11 -ml-2 rounded-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 close
@@ -305,7 +314,7 @@ function AdaptedHome({ content }) {
                       <a
                         href={`tel:${String(c.phone).split('/')[0].replace(/[^0-9+*]/g, '')}`}
                         dir="ltr"
-                        className="h-9 px-3 rounded-[10px] eh-pill-active inline-flex items-center gap-1.5 font-tech text-tech-sm shrink-0"
+                        className="h-11 px-3.5 rounded-[10px] eh-pill-active inline-flex items-center gap-1.5 font-tech text-tech-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
                       >
                         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                           call
@@ -326,7 +335,7 @@ function AdaptedHome({ content }) {
         <button
           type="button"
           onClick={() => navigate('inspections')}
-          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-pill-active font-title text-[16px] font-bold inline-flex items-center justify-center gap-2.5 shadow-sm"
+          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-pill-active font-title text-[16px] font-bold inline-flex items-center justify-center gap-2.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
         >
           <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
             assignment
@@ -337,7 +346,7 @@ function AdaptedHome({ content }) {
         <button
           type="button"
           onClick={() => navigate('faults')}
-          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-btn-tactile border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] hover:border-racing font-title text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center gap-2.5"
+          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-btn-tactile border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] hover:border-racing font-title text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
         >
           <span className="material-symbols-outlined text-[22px] text-racing" aria-hidden="true">
             build
@@ -346,10 +355,10 @@ function AdaptedHome({ content }) {
         </button>
       </div>
 
-      {/* 3. Concise, Spacious Cards: Inspection Drafts, Open Faults & Monthly Maintenance */}
+      {/* 3. Open HUD Sections: Inspection Drafts, Open Faults & Monthly Maintenance */}
       <div className="grid grid-cols-1 gap-4">
         {/* Inspection Drafts */}
-        <section className="eh-shell flex flex-col gap-3" aria-label="טיוטות ביקורת">
+        <section className="flex flex-col gap-2.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]" aria-label="טיוטות ביקורת">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
@@ -368,14 +377,14 @@ function AdaptedHome({ content }) {
             <button
               type="button"
               onClick={() => navigate('inspections')}
-              className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+              className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
             >
               <div className="flex flex-col gap-0.5">
                 <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
                   אין טיוטות שמורות כרגע
                 </span>
                 <span className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  לחץ לפתיחת אחד מ-10 טפסי הביקורת הרשמיים
+                  לחץ לפתיחת אחד מ-{formsCount} טפסי הביקורת הרשמיים
                 </span>
               </div>
               <span className="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">
@@ -389,7 +398,7 @@ function AdaptedHome({ content }) {
                   key={`${d.title}-${i}`}
                   type="button"
                   onClick={() => navigate('inspections')}
-                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
+                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
@@ -409,7 +418,7 @@ function AdaptedHome({ content }) {
         </section>
 
         {/* Open Faults */}
-        <section className="eh-shell flex flex-col gap-3" aria-label="תקלות פתוחות">
+        <section className="flex flex-col gap-2.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]" aria-label="תקלות פתוחות">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
@@ -496,7 +505,7 @@ function AdaptedHome({ content }) {
         </section>
 
         {/* Monthly Maintenance */}
-        <section className="eh-shell flex flex-col gap-3" aria-label="טיפולי החודש">
+        <section className="flex flex-col gap-2.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]" aria-label="טיפולי החודש">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">

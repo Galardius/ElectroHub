@@ -12,7 +12,7 @@ description: "Apply whenever creating or editing UI components, CSS, Tailwind cl
   - **Unified Accent & Presets:** Theme presets (`data-eh-theme`: `core`, `plasma`, `nebula`, `orbit`, `quantum`, `fusion`) are the only way to switch accent palettes; never darken `--eh-accent` into muddy brown/maroon in light mode.
 - **2-Mode Unified Architecture (`רגיל` | `מותאם`):**
   - **Normal Mode (`≥768px` default):** In Reactor mode (`html.rx-cockpit-mode`), hide `#desktop-top-header` and flatten nested `.eh-shell` frames inside `.rx-embedded-tab`.
-  - **Adapted Mode (`<768px` default or via header toggle, `html.eh-adapted-mode`):** Keep `#desktop-top-header` visible, render `AdaptedHome` without hero/dial/`CTRL+K`, enforce `≥44px` touch targets, `safe-area-inset-bottom` clearance, and fixed `#adapted-bottom-nav` (`ביקורות`, `תקלות`, `טיפולים`, `חיפוש ציוד`).
+  - **Adapted Mode (`<768px` default):** Keep `#desktop-top-header` visible, render `AdaptedHome` without hero/dial/`CTRL+K`, enforce `≥44px` touch targets, `safe-area-inset-bottom` clearance, and fixed `#adapted-bottom-nav` (`ביקורות`, `תקלות`, `טיפולים`, `חיפוש ציוד`).
 - **Uniform Sizing & Typography:**
   - Page `h1`: `text-page-title` (`26px`, `font-extrabold`, tight tracking)
   - Section/card `h2`: `text-headline-md` (`18px`, `font-bold`)
