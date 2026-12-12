@@ -88,6 +88,14 @@
       --eh-divider-opacity: 0.7;
       --eh-divider-beam-width: 24%;
       --eh-divider-beam-speed: 5s;
+
+      /* Active Surface & Border Aliases */
+      --eh-card: var(--eh-light-card);
+      --eh-border: var(--eh-hairline-light);
+    }
+    html.dark {
+      --eh-card: var(--eh-dark-card);
+      --eh-border: var(--eh-hairline-dark);
     }
 
     /* Monochrome Active Pill (White on Dark / Black on Light — One UI / Linear) */
@@ -205,9 +213,6 @@
     }
     .chamfer-card {
       border-radius: var(--eh-radius-inner);
-    }
-    .chamfer-btn {
-      border-radius: var(--eh-radius-control);
     }
 
     /* Minimal Monochrome Icon Badge */
@@ -1490,7 +1495,7 @@
           </div>
 
           <!-- Popover / Modal for Form & Technician Selection -->
-          <div id="insp-picker-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="insp-picker-title">
+          <div id="insp-picker-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="insp-picker-title">
             <div class="w-full max-w-md rounded-[12px] bg-[var(--eh-card)] border border-[var(--eh-border)] shadow-xl overflow-hidden flex flex-col max-h-[80vh]">
               <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--eh-border)]">
                 <h2 id="insp-picker-title" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface"></h2>
@@ -1826,11 +1831,7 @@
       return Array.from({ length: rows }, () => `<tr aria-hidden="true">${cells}</tr>`).join('');
     }
 
-    window.ElectroHubSkeleton = {
-      card: createEquipmentSkeletonHTML,
-      grid: createSkeletonGridHTML,
-      rows: createTableSkeletonHTML,
-    };
+
 
     function renderDesktopQuickNav() {
       const container = document.getElementById('desktop-quick-nav');
@@ -2588,20 +2589,7 @@
       renderBell();
     }
 
-    function setInspRowStatus(row, status) {
-      row.setAttribute('data-status', status);
-      row.querySelectorAll('.insp-toggle').forEach(btn => {
-        const s = btn.getAttribute('data-status');
-        const active = s === status;
-        if (active && s === 'ok') {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] eh-pill-active font-label text-label-md transition-colors';
-        } else if (active && s === 'defect') {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-external text-on-racing font-label text-label-md transition-colors';
-        } else {
-          btn.className = 'insp-toggle h-8 px-3.5 rounded-[8px] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors';
-        }
-      });
-    }
+
 
     function formatDateOnly(d = new Date()) {
       const dd = String(d.getDate()).padStart(2, '0');
@@ -2719,7 +2707,10 @@
         checklistEl.querySelectorAll('.insp-cell-btn').forEach(btn => applyCellVisual(btn, ''));
       }
 
-      function openPicker(type) {
+      let lastPickerTrigger = null;
+
+      function openPicker(type, triggerEl) {
+        lastPickerTrigger = triggerEl || document.activeElement;
         if (type === 'form') {
           pickerTitle.textContent = 'בחר טופס ביקורת';
           pickerList.innerHTML = forms.map(f => {
@@ -2734,17 +2725,27 @@
           }).join('');
         }
         pickerModal.classList.remove('hidden');
+        pickerClose.focus();
       }
 
       function closePicker() {
         pickerModal.classList.add('hidden');
+        if (lastPickerTrigger && typeof lastPickerTrigger.focus === 'function') {
+          lastPickerTrigger.focus();
+          lastPickerTrigger = null;
+        }
       }
 
-      formBtn.addEventListener('click', () => openPicker('form'));
-      techBtn.addEventListener('click', () => openPicker('tech'));
+      formBtn.addEventListener('click', () => openPicker('form', formBtn));
+      techBtn.addEventListener('click', () => openPicker('tech', techBtn));
       pickerClose.addEventListener('click', closePicker);
       pickerModal.addEventListener('click', (e) => {
         if (e.target === pickerModal) closePicker();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !pickerModal.classList.contains('hidden')) {
+          closePicker();
+        }
       });
       pickerList.addEventListener('click', (e) => {
         const fBtn = e.target.closest('[data-pick-form]');
@@ -2828,6 +2829,7 @@
         sigCanvas.addEventListener('touchstart', startDraw, { passive: true });
         sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
         sigCanvas.addEventListener('touchend', endDraw);
+        sigCanvas.addEventListener('touchcancel', endDraw);
         sigClearBtn.addEventListener('click', () => {
           ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
           hasSigStroke = false;
