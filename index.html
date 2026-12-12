@@ -817,15 +817,25 @@
       border-top: 1px solid var(--eh-hairline-light);
       padding-top: 1.25rem;
       margin-top: 0.25rem;
-      max-width: 1200px;
+      max-width: min(92vw, 1600px);
       margin-inline: auto;
       width: 100%;
+      box-sizing: border-box;
+    }
+    #workspace-views > .rx-embedded-tab {
+      padding-inline: clamp(16px, 2vw, 32px);
     }
     html.dark .rx-embedded-tab {
       border-top-color: var(--eh-hairline-dark);
     }
 
     @media (min-width: 768px) {
+      #view-schedule {
+        max-width: min(92vw, 1600px);
+        margin-inline: auto;
+        width: 100%;
+        box-sizing: border-box;
+      }
       html.rx-cockpit-mode #desktop-top-header {
         display: none !important;
       }
@@ -1244,8 +1254,8 @@
 
           <div class="eh-divider eh-divider--animated"></div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div class="lg:col-span-8 eh-shell">
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(320px,34%)_minmax(0,1fr)] gap-5 items-start">
+            <div class="lg:order-2 min-w-0 eh-shell">
               <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-3 sm:p-4 overflow-x-auto">
                 <table class="w-full min-w-[540px] text-right border-collapse">
                   <thead>
@@ -1261,7 +1271,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-4 lg:sticky lg:top-4 eh-shell">
+            <div class="lg:order-1 min-w-0 lg:sticky lg:top-4 eh-shell">
               <aside id="schedule-detail-panel" aria-live="polite" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-4"></aside>
             </div>
           </div>

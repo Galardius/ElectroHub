@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './HomeScreen.css';
 
 /** Reactor pod order: right column (RTL) then left column. */
@@ -14,14 +14,23 @@ const EMPTY_CONTENT = {
   scheduleView: { quarters: {} },
 };
 
-/** Curved connector arms in 1200x460 viewBox, mirrored for RTL. */
+/** Fallback curved connector arms in 1200x460 viewBox, mirrored for RTL. */
 const ARMS = [
-  { d: 'M 675 205 C 745 205, 760 75, 845 75', tone: 'a', alt: false },
-  { d: 'M 695 230 C 750 230, 790 230, 845 230', tone: 'b', alt: true },
-  { d: 'M 675 255 C 745 255, 760 385, 845 385', tone: 'b', alt: false },
-  { d: 'M 525 205 C 455 205, 440 75, 355 75', tone: 'a', alt: true },
-  { d: 'M 505 230 C 450 230, 410 230, 355 230', tone: 'b', alt: false },
-  { d: 'M 525 255 C 455 255, 440 385, 355 385', tone: 'a', alt: true },
+  { id: 'arm-0', d: 'M 675 205 C 745 205, 760 75, 845 75', tone: 'a', alt: false },
+  { id: 'arm-1', d: 'M 695 230 C 750 230, 790 230, 845 230', tone: 'b', alt: true },
+  { id: 'arm-2', d: 'M 675 255 C 745 255, 760 385, 845 385', tone: 'b', alt: false },
+  { id: 'arm-3', d: 'M 525 205 C 455 205, 440 75, 355 75', tone: 'a', alt: true },
+  { id: 'arm-4', d: 'M 505 230 C 450 230, 410 230, 355 230', tone: 'b', alt: false },
+  { id: 'arm-5', d: 'M 525 255 C 455 255, 440 385, 355 385', tone: 'a', alt: true },
+];
+
+const ARM_STYLES = [
+  { tone: 'a', alt: false },
+  { tone: 'b', alt: true },
+  { tone: 'b', alt: false },
+  { tone: 'a', alt: true },
+  { tone: 'b', alt: false },
+  { tone: 'a', alt: true },
 ];
 
 function selectTab(tabId) {
@@ -567,6 +576,15 @@ export default function HomeScreen() {
   );
   const [focusIdx, setFocusIdx] = useState(0);
   const [query, setQuery] = useState('');
+  const [armGeometry, setArmGeometry] = useState({
+    width: 1200,
+    height: 460,
+    arms: ARMS,
+  });
+
+  const cockpitRef = useRef(null);
+  const dialRef = useRef(null);
+  const podRefs = useRef(new Map());
 
   const content =
     typeof window !== 'undefined' && window.ELECTROHUB_CONTENT ? window.ELECTROHUB_CONTENT : EMPTY_CONTENT;
@@ -628,6 +646,104 @@ export default function HomeScreen() {
     [content.navTree]
   );
 
+  // Measure live DOM positions of the reactor dial and 6 pods so optical fibers connect edge-to-edge at any desktop width.
+  const measureArms = useCallback(() => {
+    if (typeof window === 'undefined' || isAdapted) return;
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
+
+    const cockpitEl = cockpitRef.current;
+    const dialEl = dialRef.current;
+    if (!cockpitEl || !dialEl) return;
+
+    const cockpitRect = cockpitEl.getBoundingClientRect();
+    if (cockpitRect.width < 100 || cockpitRect.height < 100) return;
+
+    const dialRect = dialEl.getBoundingClientRect();
+    const cx = dialRect.left - cockpitRect.left + dialRect.width / 2;
+    const cy = dialRect.top - cockpitRect.top + dialRect.height / 2;
+    const ringRadius = dialRect.width * (118 / 260);
+
+    const computed = [];
+    pods.forEach((node, orderIdx) => {
+      const podEl = podRefs.current.get(node.id);
+      if (!podEl) return;
+
+      const podRect = podEl.getBoundingClientRect();
+      const podCenterX = podRect.left - cockpitRect.left + podRect.width / 2;
+      const isRightOfDial = podCenterX > cx;
+      const rowIdx = orderIdx % 3;
+      const angleDeg = rowIdx === 0 ? -16 : rowIdx === 2 ? 16 : 0;
+      const angleRad = (angleDeg * Math.PI) / 180;
+      const dirSign = isRightOfDial ? 1 : -1;
+
+      const sx = cx + dirSign * ringRadius * Math.cos(angleRad);
+      const sy = cy + ringRadius * Math.sin(angleRad);
+      const ex = isRightOfDial
+        ? podRect.left - cockpitRect.left + 1
+        : podRect.right - cockpitRect.left - 1;
+      const ey = podRect.top - cockpitRect.top + podRect.height / 2;
+
+      const dx = ex - sx;
+      const c1x = sx + dx * 0.45;
+      const c2x = sx + dx * 0.55;
+      const style = ARM_STYLES[orderIdx] || { tone: orderIdx % 2 === 0 ? 'a' : 'b', alt: false };
+
+      computed.push({
+        id: `arm-${node.id}`,
+        d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        tone: style.tone,
+        alt: style.alt,
+      });
+    });
+
+    if (!computed.length) return;
+
+    const nextWidth = Math.round(cockpitRect.width);
+    const nextHeight = Math.round(cockpitRect.height);
+
+    setArmGeometry((prev) => {
+      if (
+        prev.width === nextWidth &&
+        prev.height === nextHeight &&
+        prev.arms.length === computed.length &&
+        prev.arms.every((arm, idx) => arm.d === computed[idx].d)
+      ) {
+        return prev;
+      }
+      return { width: nextWidth, height: nextHeight, arms: computed };
+    });
+  }, [isAdapted, pods]);
+
+  useLayoutEffect(() => {
+    if (isAdapted) return undefined;
+
+    let rafId = window.requestAnimationFrame(measureArms);
+    const scheduleMeasure = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(measureArms);
+    };
+
+    const cockpitEl = cockpitRef.current;
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined' && cockpitEl) {
+      resizeObserver = new ResizeObserver(scheduleMeasure);
+      resizeObserver.observe(cockpitEl);
+      const gridEl = cockpitEl.querySelector('.rx-grid');
+      if (gridEl) resizeObserver.observe(gridEl);
+    }
+
+    window.addEventListener('resize', scheduleMeasure);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleMeasure).catch(() => {});
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', scheduleMeasure);
+    };
+  }, [isAdapted, measureArms]);
+
   const toggleTheme = () => {
     if (typeof window.toggleTheme === 'function') {
       window.toggleTheme();
@@ -659,6 +775,10 @@ export default function HomeScreen() {
     return (
       <button
         key={node.id}
+        ref={(el) => {
+          if (el) podRefs.current.set(node.id, el);
+          else podRefs.current.delete(node.id);
+        }}
         type="button"
         data-tab={node.id}
         aria-pressed={isSelected}
@@ -787,18 +907,19 @@ export default function HomeScreen() {
         </div>
       </header>
 
-      <div className="rx-cockpit" role="region" aria-label="לוח בקרה ראשי">
+      <div ref={cockpitRef} className="rx-cockpit" role="region" aria-label="לוח בקרה ראשי">
         <svg
           className="rx-arms"
-          viewBox="0 0 1200 460"
+          viewBox={`0 0 ${armGeometry.width} ${armGeometry.height}`}
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {ARMS.map((arm) => (
-            <g key={arm.d}>
+          {armGeometry.arms.map((arm, idx) => (
+            <g key={arm.id || idx}>
               <path d={arm.d} className="rx-arm-base" />
               <path
                 d={arm.d}
+                pathLength={160}
                 className={`rx-arm-pulse rx-stroke-${arm.tone} ${arm.alt ? 'silk-pulse-alt' : 'silk-pulse'}`}
               />
             </g>
@@ -809,7 +930,7 @@ export default function HomeScreen() {
           <div className="rx-col">{rightPods.map((n, i) => renderPod(n, i))}</div>
 
           <div className="rx-center">
-            <div className="rx-dial">
+            <div ref={dialRef} className="rx-dial">
               <svg viewBox="0 0 260 260" fill="none" aria-hidden="true">
                 <circle cx="130" cy="130" r="118" className="rx-ring rx-ring-outer rx-ring-cw" />
                 <circle cx="130" cy="130" r="98" className="rx-ring rx-ring-mid rx-ring-ccw" />
