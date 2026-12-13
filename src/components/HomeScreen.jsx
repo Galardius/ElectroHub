@@ -5,6 +5,7 @@ import {
   CentralHudRings,
   ElectroHubLogo,
   HudCategorySchematic,
+  HudEnergyCore,
 } from './HudVisuals';
 import './HomeScreen.css';
 
@@ -74,7 +75,7 @@ export default function HomeScreen() {
     typeof window !== 'undefined' && window.__reactorActiveTab ? window.__reactorActiveTab : 'schedule'
   );
   const [hoveredCardId, setHoveredCardId] = useState(null);
-  const [focusIdx, setFocusIdx] = useState(0);
+  const [previewCategoryId, setPreviewCategoryId] = useState(null);
   const [query, setQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isBooting, setIsBooting] = useState(shouldRunStartupSequence);
@@ -90,13 +91,15 @@ export default function HomeScreen() {
   const dialRef = useRef(null);
   const podRefs = useRef(new Map());
   const isInViewRef = useRef(true);
+  const lastTouchInteractionRef = useRef(false);
 
   const content =
     typeof window !== 'undefined' && window.ELECTROHUB_CONTENT ? window.ELECTROHUB_CONTENT : EMPTY_CONTENT;
-  const landing = content.landing || {};
-  const telemetry = Array.isArray(landing.telemetry) ? landing.telemetry : [];
-  const focusSlides = Array.isArray(content.focusSlides) ? content.focusSlides : [];
-  const activeSlide = focusSlides[focusIdx] || focusSlides[0] || null;
+
+  // Keep last hovered category mounted during fade-out for a silky bidirectional cross-fade.
+  useEffect(() => {
+    if (hoveredCardId) setPreviewCategoryId(hoveredCardId);
+  }, [hoveredCardId]);
 
   // Run the subtle once-per-session startup choreography (<1.5s, non-blocking).
   useEffect(() => {
@@ -115,6 +118,7 @@ export default function HomeScreen() {
     const updatePauseState = () => {
       const hidden = document.visibilityState === 'hidden';
       setIsPaused(hidden || !isInViewRef.current);
+      if (hidden) setHoveredCardId(null);
     };
 
     document.addEventListener('visibilitychange', updatePauseState);
@@ -138,31 +142,34 @@ export default function HomeScreen() {
     };
   }, []);
 
-  // Keep the highlighted pod synced with the embedded workspace tab below the HUD.
+  // Keep the highlighted pod synced and clear any transient touch preview when navigating.
   useEffect(() => {
     const onTabChange = (e) => {
       if (e?.detail?.tab) setActiveTab(e.detail.tab);
+      if (lastTouchInteractionRef.current) {
+        setHoveredCardId(null);
+        lastTouchInteractionRef.current = false;
+      }
+    };
+    const onHashReset = () => {
+      if (lastTouchInteractionRef.current) {
+        setHoveredCardId(null);
+        lastTouchInteractionRef.current = false;
+      }
     };
     window.addEventListener('eh-reactor-tab-change', onTabChange);
+    window.addEventListener('hashchange', onHashReset);
     if (window.__reactorActiveTab) setActiveTab(window.__reactorActiveTab);
-    return () => window.removeEventListener('eh-reactor-tab-change', onTabChange);
+    return () => {
+      window.removeEventListener('eh-reactor-tab-change', onTabChange);
+      window.removeEventListener('hashchange', onHashReset);
+    };
   }, []);
-
-  // Rotate weekly focus slide when idle and visible (disabled under reduced motion).
-  useEffect(() => {
-    if (focusSlides.length <= 1 || isPaused || hoveredCardId) return undefined;
-    if (isReducedMotionPreferred()) return undefined;
-    const id = window.setInterval(() => setFocusIdx((p) => (p + 1) % focusSlides.length), 5800);
-    return () => window.clearInterval(id);
-  }, [focusSlides.length, isPaused, hoveredCardId]);
 
   const pods = useMemo(() => {
     const byId = new Map((content.navTree || []).map((n) => [n.id, n]));
     return POD_ORDER.map((id) => byId.get(id)).filter(Boolean);
   }, [content.navTree]);
-
-  const podsById = useMemo(() => new Map(pods.map((p) => [p.id, p])), [pods]);
-  const hoveredPod = hoveredCardId ? podsById.get(hoveredCardId) || null : null;
 
   // Measure live DOM geometry of the central HUD dial and 6 cards for symmetrical SVG conduits (>=1024px).
   const measureArms = useCallback(() => {
@@ -280,6 +287,7 @@ export default function HomeScreen() {
 
   const handleCardPointerEnter = useCallback((cardId, e) => {
     if (e.pointerType === 'touch') return;
+    lastTouchInteractionRef.current = false;
     setHoveredCardId(cardId);
   }, []);
 
@@ -288,10 +296,17 @@ export default function HomeScreen() {
     setHoveredCardId((prev) => (prev === cardId ? null : prev));
   }, []);
 
-  const primaryTelemetry = telemetry[0] || null;
-  const secondaryTelemetry = telemetry[1] || null;
-  const isExternalFocus = activeSlide?.tone === 'external';
-  const focusPath = activeSlide?.targetPath || 'schedule';
+  const handleCardPointerDown = useCallback((cardId, e) => {
+    if (e.pointerType !== 'touch') return;
+    lastTouchInteractionRef.current = true;
+    setHoveredCardId(cardId);
+  }, []);
+
+  const handleCardPointerCancel = useCallback((cardId, e) => {
+    if (e.pointerType !== 'touch') return;
+    lastTouchInteractionRef.current = false;
+    setHoveredCardId((prev) => (prev === cardId ? null : prev));
+  }, []);
 
   const renderPod = (node, orderIdx) => {
     const tone = orderIdx % 2 === 0 ? 'a' : 'b';
@@ -314,12 +329,20 @@ export default function HomeScreen() {
         className={`rx-pod rx-tone-${tone}${isSelected ? ' is-active' : ''}${isHovered ? ' is-hovered' : ''}${isDimmed ? ' is-dimmed' : ''}`}
         onPointerEnter={(e) => handleCardPointerEnter(node.id, e)}
         onPointerLeave={(e) => handleCardPointerLeave(node.id, e)}
+        onPointerDown={(e) => handleCardPointerDown(node.id, e)}
+        onPointerCancel={(e) => handleCardPointerCancel(node.id, e)}
         onPointerMove={handleCardPointerMove}
-        onFocus={() => setHoveredCardId(node.id)}
+        onFocus={() => {
+          if (!lastTouchInteractionRef.current) setHoveredCardId(node.id);
+        }}
         onBlur={() => setHoveredCardId((prev) => (prev === node.id ? null : prev))}
         onClick={() => {
           setActiveTab(node.id);
           selectTab(node.id);
+          if (lastTouchInteractionRef.current) {
+            setHoveredCardId(null);
+            lastTouchInteractionRef.current = false;
+          }
         }}
       >
         {/* Subtle 4-7% engineering blueprint backdrop */}
@@ -458,59 +481,28 @@ export default function HomeScreen() {
           {/* Right Column (RTL Start): Cards 01, 02, 03 */}
           <div className="rx-col rx-col-right">{rightPods.map((n, i) => renderPod(n, i))}</div>
 
-          {/* Center Stage: Precision Interactive Mechanical HUD */}
+          {/* Center Stage: Precision Interactive Mechanical HUD (Text-Free) */}
           <div className="rx-center">
             <div
               ref={dialRef}
               className={`rx-dial${hoveredCardId ? ' is-previewing' : ''}`}
-              aria-live="polite"
+              aria-hidden="true"
             >
               <CentralHudRings activeCategory={hoveredCardId} />
 
-              {/* Stationary Idle Telemetry Layer */}
+              {/* Idle State: Luminous Minimal Energy Core */}
               <div className={`rx-dial-layer rx-dial-idle${hoveredCardId ? ' is-hidden' : ''}`}>
-                {primaryTelemetry && (
-                  <>
-                    <span className="rx-dial-kicker">{primaryTelemetry.label}</span>
-                    <span className="rx-dial-value" dir="ltr">
-                      {primaryTelemetry.value}
-                    </span>
-                  </>
-                )}
-                {secondaryTelemetry && (
-                  <span className="rx-dial-meta">
-                    <span dir="ltr" className="rx-dial-meta-num">
-                      {secondaryTelemetry.value}
-                    </span>{' '}
-                    {secondaryTelemetry.label}
-                  </span>
-                )}
-                {activeSlide && (
-                  <button
-                    type="button"
-                    className={`rx-dial-focus ${isExternalFocus ? 'is-external' : 'is-accent'}`}
-                    onClick={() => {
-                      setActiveTab(focusPath);
-                      selectTab(focusPath);
-                    }}
-                    title={`${activeSlide.label} — ${activeSlide.title}: ${activeSlide.desc}`}
-                  >
-                    {activeSlide.title}
-                  </button>
-                )}
+                <div className="rx-dial-core-wrap">
+                  <HudEnergyCore />
+                </div>
               </div>
 
-              {/* Dynamic Hover / Focus Category Technical Illustration Layer */}
+              {/* Interactive State: Centered Animated Category Illustration Only */}
               <div className={`rx-dial-layer rx-dial-preview${hoveredCardId ? ' is-visible' : ''}`}>
-                {hoveredCardId && (
-                  <>
-                    <div className="rx-dial-schematic-wrap">
-                      <HudCategorySchematic categoryId={hoveredCardId} />
-                    </div>
-                    {hoveredPod && (
-                      <span className="rx-dial-preview-label">{hoveredPod.label}</span>
-                    )}
-                  </>
+                {previewCategoryId && (
+                  <div className="rx-dial-schematic-wrap">
+                    <HudCategorySchematic categoryId={previewCategoryId} />
+                  </div>
                 )}
               </div>
             </div>

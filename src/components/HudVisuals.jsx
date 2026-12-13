@@ -259,6 +259,74 @@ export const CentralHudRings = memo(function CentralHudRings({ activeCategory })
   );
 });
 
+export const HudEnergyCore = memo(function HudEnergyCore() {
+  return (
+    <svg
+      className="rx-core-svg"
+      viewBox="0 0 180 180"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="eh-core-atmosphere" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="var(--eh-energy)" stopOpacity="0.34" />
+          <stop offset="34%" stopColor="var(--eh-accent)" stopOpacity="0.18" />
+          <stop offset="68%" stopColor="var(--eh-accent)" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="var(--eh-accent)" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="eh-core-nucleus" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="var(--rx-core-center)" stopOpacity="1" />
+          <stop offset="30%" stopColor="var(--eh-energy)" stopOpacity="0.95" />
+          <stop offset="64%" stopColor="var(--eh-accent)" stopOpacity="0.52" />
+          <stop offset="100%" stopColor="var(--eh-accent)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Atmospheric radial depth glow */}
+      <circle cx="90" cy="90" r="76" fill="url(#eh-core-atmosphere)" className="rx-core-breathe" />
+
+      {/* Gentle outward expanding energy waves */}
+      <circle cx="90" cy="90" r="24" stroke="var(--eh-energy)" strokeWidth="1.15" className="rx-core-wave rx-core-wave-1" />
+      <circle cx="90" cy="90" r="24" stroke="var(--eh-accent)" strokeWidth="1" className="rx-core-wave rx-core-wave-2" />
+
+      {/* Restrained delicate electrical field filaments */}
+      <g className="rx-core-field-rot">
+        <circle
+          cx="90"
+          cy="90"
+          r="30"
+          stroke="var(--eh-accent)"
+          strokeOpacity="0.28"
+          strokeWidth="0.9"
+          strokeDasharray="10 14 4 12"
+        />
+        <path
+          d="M90 56 A34 34 0 0 1 114 66"
+          stroke="var(--eh-energy)"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+          className="rx-core-arc rx-core-arc-a"
+        />
+        <path
+          d="M90 124 A34 34 0 0 1 66 114"
+          stroke="var(--eh-accent)"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+          className="rx-core-arc rx-core-arc-b"
+        />
+      </g>
+
+      {/* Subtle inner containment ring */}
+      <circle cx="90" cy="90" r="19" stroke="var(--eh-energy)" strokeOpacity="0.32" strokeWidth="0.9" />
+
+      {/* Concentrated luminous blue-white energy source */}
+      <circle cx="90" cy="90" r="18" fill="url(#eh-core-nucleus)" className="rx-core-pulse" />
+      <circle cx="90" cy="90" r="5.5" fill="var(--rx-core-center)" className="rx-core-pinpoint" />
+      <circle cx="90" cy="90" r="2.6" fill="#FFFFFF" fillOpacity="0.96" />
+    </svg>
+  );
+});
+
 export const HudCategorySchematic = memo(function HudCategorySchematic({ categoryId }) {
   switch (categoryId) {
     case 'schedule':
@@ -306,31 +374,33 @@ export const HudCategorySchematic = memo(function HudCategorySchematic({ categor
     case 'equipment':
       return (
         <svg className="rx-schematic-svg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-          {/* Primary 12-tooth spur gear (CW) */}
-          <g transform="translate(74 96)">
-            <g className="rx-sch-gear-cw">
-              <path d={GEAR_MAIN_PATH} stroke="var(--eh-accent)" strokeWidth="1.6" fill="var(--rx-sch-fill)" />
-              <circle cx="0" cy="0" r="15" stroke="var(--eh-accent)" strokeOpacity="0.6" strokeWidth="1.3" />
-              <circle cx="0" cy="0" r="6" stroke="var(--eh-energy)" strokeWidth="1.8" />
-              <line x1="-15" y1="0" x2="-6" y2="0" stroke="var(--eh-accent)" strokeWidth="1.2" />
-              <line x1="6" y1="0" x2="15" y2="0" stroke="var(--eh-accent)" strokeWidth="1.2" />
-              <line x1="0" y1="-15" x2="0" y2="-6" stroke="var(--eh-accent)" strokeWidth="1.2" />
-              <line x1="0" y1="6" x2="0" y2="15" stroke="var(--eh-accent)" strokeWidth="1.2" />
+          <g transform="translate(90 90) scale(1.08) translate(-91.5 -88)">
+            {/* Primary 12-tooth spur gear (CW) */}
+            <g transform="translate(74 96)">
+              <g className="rx-sch-gear-cw">
+                <path d={GEAR_MAIN_PATH} stroke="var(--eh-accent)" strokeWidth="1.6" fill="var(--rx-sch-fill)" />
+                <circle cx="0" cy="0" r="15" stroke="var(--eh-accent)" strokeOpacity="0.6" strokeWidth="1.3" />
+                <circle cx="0" cy="0" r="6" stroke="var(--eh-energy)" strokeWidth="1.8" />
+                <line x1="-15" y1="0" x2="-6" y2="0" stroke="var(--eh-accent)" strokeWidth="1.2" />
+                <line x1="6" y1="0" x2="15" y2="0" stroke="var(--eh-accent)" strokeWidth="1.2" />
+                <line x1="0" y1="-15" x2="0" y2="-6" stroke="var(--eh-accent)" strokeWidth="1.2" />
+                <line x1="0" y1="6" x2="0" y2="15" stroke="var(--eh-accent)" strokeWidth="1.2" />
+              </g>
             </g>
-          </g>
-          {/* Secondary 8-tooth meshed gear (CCW, 1.5x speed) */}
-          <g transform="translate(120 68)">
-            <g className="rx-sch-gear-ccw">
-              <path d={GEAR_SEC_PATH} stroke="var(--eh-energy)" strokeWidth="1.5" fill="var(--rx-sch-fill)" />
-              <circle cx="0" cy="0" r="9" stroke="var(--eh-energy)" strokeOpacity="0.7" strokeWidth="1.3" />
-              <circle cx="0" cy="0" r="3.5" fill="var(--eh-energy)" />
+            {/* Secondary 8-tooth meshed gear (CCW, 1.5x speed) */}
+            <g transform="translate(120 68)">
+              <g className="rx-sch-gear-ccw">
+                <path d={GEAR_SEC_PATH} stroke="var(--eh-energy)" strokeWidth="1.5" fill="var(--rx-sch-fill)" />
+                <circle cx="0" cy="0" r="9" stroke="var(--eh-energy)" strokeOpacity="0.7" strokeWidth="1.3" />
+                <circle cx="0" cy="0" r="3.5" fill="var(--eh-energy)" />
+              </g>
             </g>
-          </g>
-          {/* Pinion 6-tooth gear (CW, 2x speed) */}
-          <g transform="translate(120 116)">
-            <g className="rx-sch-gear-fast">
-              <path d={GEAR_SMALL_PATH} stroke="var(--eh-accent)" strokeOpacity="0.85" strokeWidth="1.4" fill="var(--rx-sch-fill)" />
-              <circle cx="0" cy="0" r="4.5" stroke="var(--eh-accent)" strokeWidth="1.2" />
+            {/* Pinion 6-tooth gear (CW, 2x speed) */}
+            <g transform="translate(120 116)">
+              <g className="rx-sch-gear-fast">
+                <path d={GEAR_SMALL_PATH} stroke="var(--eh-accent)" strokeOpacity="0.85" strokeWidth="1.4" fill="var(--rx-sch-fill)" />
+                <circle cx="0" cy="0" r="4.5" stroke="var(--eh-accent)" strokeWidth="1.2" />
+              </g>
             </g>
           </g>
         </svg>
@@ -339,32 +409,34 @@ export const HudCategorySchematic = memo(function HudCategorySchematic({ categor
     case 'inspections':
       return (
         <svg className="rx-schematic-svg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-          {/* Precision checklist frame */}
-          <rect x="48" y="38" width="84" height="104" rx="10" stroke="var(--eh-accent)" strokeWidth="1.6" fill="var(--rx-sch-fill)" />
-          <rect x="72" y="32" width="36" height="12" rx="4" stroke="var(--eh-energy)" strokeWidth="1.4" fill="var(--rx-sch-fill)" />
-          {/* Checklist lines + animated verification checks */}
-          {[0, 1, 2].map((idx) => {
-            const y = 66 + idx * 24;
-            return (
-              <g key={idx}>
-                <rect x="60" y={y - 7} width="14" height="14" rx="3" stroke="var(--eh-accent)" strokeOpacity="0.55" strokeWidth="1.2" />
-                <path
-                  d={`M${63} ${y} L${66.5} ${y + 3.5} L${72} ${y - 3.5}`}
-                  stroke="var(--eh-energy)"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={`rx-sch-check rx-sch-check-${idx}`}
-                />
-                <line x1="82" y1={y - 2} x2="119" y2={y - 2} stroke="var(--eh-accent)" strokeOpacity="0.7" strokeWidth="1.6" strokeLinecap="round" />
-                <line x1="82" y1={y + 4} x2="107" y2={y + 4} stroke="var(--eh-accent)" strokeOpacity="0.32" strokeWidth="1.3" strokeLinecap="round" />
-              </g>
-            );
-          })}
-          {/* Precision scanning beam */}
-          <g className="rx-sch-scan">
-            <rect x="42" y="48" width="96" height="10" fill="var(--eh-energy)" fillOpacity="0.14" rx="2" />
-            <line x1="42" y1="53" x2="138" y2="53" stroke="var(--eh-energy)" strokeWidth="1.8" strokeLinecap="round" />
+          <g transform="translate(0 3)">
+            {/* Precision checklist frame */}
+            <rect x="48" y="38" width="84" height="104" rx="10" stroke="var(--eh-accent)" strokeWidth="1.6" fill="var(--rx-sch-fill)" />
+            <rect x="72" y="32" width="36" height="12" rx="4" stroke="var(--eh-energy)" strokeWidth="1.4" fill="var(--rx-sch-fill)" />
+            {/* Checklist lines + animated verification checks */}
+            {[0, 1, 2].map((idx) => {
+              const y = 66 + idx * 24;
+              return (
+                <g key={idx}>
+                  <rect x="60" y={y - 7} width="14" height="14" rx="3" stroke="var(--eh-accent)" strokeOpacity="0.55" strokeWidth="1.2" />
+                  <path
+                    d={`M${63} ${y} L${66.5} ${y + 3.5} L${72} ${y - 3.5}`}
+                    stroke="var(--eh-energy)"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`rx-sch-check rx-sch-check-${idx}`}
+                  />
+                  <line x1="82" y1={y - 2} x2="119" y2={y - 2} stroke="var(--eh-accent)" strokeOpacity="0.7" strokeWidth="1.6" strokeLinecap="round" />
+                  <line x1="82" y1={y + 4} x2="107" y2={y + 4} stroke="var(--eh-accent)" strokeOpacity="0.32" strokeWidth="1.3" strokeLinecap="round" />
+                </g>
+              );
+            })}
+            {/* Precision scanning beam */}
+            <g className="rx-sch-scan">
+              <rect x="42" y="48" width="96" height="10" fill="var(--eh-energy)" fillOpacity="0.14" rx="2" />
+              <line x1="42" y1="53" x2="138" y2="53" stroke="var(--eh-energy)" strokeWidth="1.8" strokeLinecap="round" />
+            </g>
           </g>
         </svg>
       );
@@ -404,67 +476,71 @@ export const HudCategorySchematic = memo(function HudCategorySchematic({ categor
     case 'contacts':
       return (
         <svg className="rx-schematic-svg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-          {/* Interconnected communication topology */}
-          <g stroke="var(--eh-accent)" strokeOpacity="0.35" strokeWidth="1.3">
-            <line x1="90" y1="90" x2="90" y2="42" />
-            <line x1="90" y1="90" x2="136" y2="72" />
-            <line x1="90" y1="90" x2="122" y2="130" />
-            <line x1="90" y1="90" x2="58" y2="130" />
-            <line x1="90" y1="90" x2="44" y2="72" />
-            <path d="M90 42 L136 72 L122 130 L58 130 L44 72 Z" strokeOpacity="0.2" strokeDasharray="4 4" />
-          </g>
-          {/* Traveling signal pulses */}
-          <path d="M90 90 L90 42" stroke="var(--eh-energy)" strokeWidth="2" pathLength="40" className="rx-sch-signal" />
-          <path d="M90 90 L136 72" stroke="var(--eh-energy)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d1" />
-          <path d="M90 90 L122 130" stroke="var(--eh-accent)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d2" />
-          <path d="M90 90 L58 130" stroke="var(--eh-energy)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d1" />
-          <path d="M90 90 L44 72" stroke="var(--eh-accent)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d2" />
-          {/* Peripheral nodes */}
-          {[
-            [90, 42],
-            [136, 72],
-            [122, 130],
-            [58, 130],
-            [44, 72],
-          ].map(([cx, cy], idx) => (
-            <g key={idx}>
-              <circle cx={cx} cy={cy} r="7" fill="var(--rx-sch-fill)" stroke="var(--eh-accent)" strokeWidth="1.5" />
-              <circle cx={cx} cy={cy} r="2.6" fill="var(--eh-energy)" />
+          <g transform="translate(0 4)">
+            {/* Interconnected communication topology */}
+            <g stroke="var(--eh-accent)" strokeOpacity="0.35" strokeWidth="1.3">
+              <line x1="90" y1="90" x2="90" y2="42" />
+              <line x1="90" y1="90" x2="136" y2="72" />
+              <line x1="90" y1="90" x2="122" y2="130" />
+              <line x1="90" y1="90" x2="58" y2="130" />
+              <line x1="90" y1="90" x2="44" y2="72" />
+              <path d="M90 42 L136 72 L122 130 L58 130 L44 72 Z" strokeOpacity="0.2" strokeDasharray="4 4" />
             </g>
-          ))}
-          {/* Central dispatch node */}
-          <circle cx="90" cy="90" r="14" fill="var(--rx-sch-fill)" stroke="var(--eh-energy)" strokeWidth="1.8" />
-          <circle cx="90" cy="90" r="5" fill="var(--eh-energy)" className="rx-sch-pulse" />
+            {/* Traveling signal pulses */}
+            <path d="M90 90 L90 42" stroke="var(--eh-energy)" strokeWidth="2" pathLength="40" className="rx-sch-signal" />
+            <path d="M90 90 L136 72" stroke="var(--eh-energy)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d1" />
+            <path d="M90 90 L122 130" stroke="var(--eh-accent)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d2" />
+            <path d="M90 90 L58 130" stroke="var(--eh-energy)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d1" />
+            <path d="M90 90 L44 72" stroke="var(--eh-accent)" strokeWidth="2" pathLength="40" className="rx-sch-signal rx-sch-signal-d2" />
+            {/* Peripheral nodes */}
+            {[
+              [90, 42],
+              [136, 72],
+              [122, 130],
+              [58, 130],
+              [44, 72],
+            ].map(([cx, cy], idx) => (
+              <g key={idx}>
+                <circle cx={cx} cy={cy} r="7" fill="var(--rx-sch-fill)" stroke="var(--eh-accent)" strokeWidth="1.5" />
+                <circle cx={cx} cy={cy} r="2.6" fill="var(--eh-energy)" />
+              </g>
+            ))}
+            {/* Central dispatch node */}
+            <circle cx="90" cy="90" r="14" fill="var(--rx-sch-fill)" stroke="var(--eh-energy)" strokeWidth="1.8" />
+            <circle cx="90" cy="90" r="5" fill="var(--eh-energy)" className="rx-sch-pulse" />
+          </g>
         </svg>
       );
 
     case 'documents':
       return (
         <svg className="rx-schematic-svg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-          {/* Back blueprint sheet unfolding */}
-          <g className="rx-sch-sheet-back">
-            <rect x="44" y="44" width="76" height="96" rx="8" stroke="var(--eh-accent)" strokeOpacity="0.45" strokeWidth="1.3" fill="var(--rx-sch-fill)" />
-          </g>
-          {/* Mid blueprint sheet */}
-          <g className="rx-sch-sheet-mid">
-            <rect x="52" y="40" width="76" height="96" rx="8" stroke="var(--eh-accent)" strokeOpacity="0.72" strokeWidth="1.4" fill="var(--rx-sch-fill)" />
-          </g>
-          {/* Front engineering drawing sheet */}
-          <g className="rx-sch-sheet-front">
-            <path
-              d="M60 36 H112 L134 58 V136 C134 140.4 130.4 144 126 144 H60 C55.6 144 52 140.4 52 136 V44 C52 39.6 55.6 36 60 36 Z"
-              stroke="var(--eh-energy)"
-              strokeWidth="1.6"
-              fill="var(--rx-sch-fill)"
-            />
-            <path d="M112 36 V58 H134" stroke="var(--eh-energy)" strokeWidth="1.4" strokeLinejoin="round" />
-            {/* Technical blueprint sketch lines */}
-            <circle cx="84" cy="82" r="16" stroke="var(--eh-accent)" strokeOpacity="0.85" strokeWidth="1.3" strokeDasharray="6 3" />
-            <circle cx="84" cy="82" r="6" stroke="var(--eh-energy)" strokeWidth="1.3" />
-            <line x1="62" y1="82" x2="106" y2="82" stroke="var(--eh-accent)" strokeOpacity="0.45" strokeWidth="1" />
-            <line x1="84" y1="60" x2="84" y2="104" stroke="var(--eh-accent)" strokeOpacity="0.45" strokeWidth="1" />
-            <line x1="64" y1="114" x2="120" y2="114" stroke="var(--eh-accent)" strokeOpacity="0.6" strokeWidth="1.4" strokeLinecap="round" />
-            <line x1="64" y1="124" x2="104" y2="124" stroke="var(--eh-accent)" strokeOpacity="0.35" strokeWidth="1.3" strokeLinecap="round" />
+          <g transform="translate(1 0)">
+            {/* Back blueprint sheet unfolding */}
+            <g className="rx-sch-sheet-back">
+              <rect x="44" y="44" width="76" height="96" rx="8" stroke="var(--eh-accent)" strokeOpacity="0.45" strokeWidth="1.3" fill="var(--rx-sch-fill)" />
+            </g>
+            {/* Mid blueprint sheet */}
+            <g className="rx-sch-sheet-mid">
+              <rect x="52" y="40" width="76" height="96" rx="8" stroke="var(--eh-accent)" strokeOpacity="0.72" strokeWidth="1.4" fill="var(--rx-sch-fill)" />
+            </g>
+            {/* Front engineering drawing sheet */}
+            <g className="rx-sch-sheet-front">
+              <path
+                d="M60 36 H112 L134 58 V136 C134 140.4 130.4 144 126 144 H60 C55.6 144 52 140.4 52 136 V44 C52 39.6 55.6 36 60 36 Z"
+                stroke="var(--eh-energy)"
+                strokeWidth="1.6"
+                fill="var(--rx-sch-fill)"
+              />
+              <path d="M112 36 V58 H134" stroke="var(--eh-energy)" strokeWidth="1.4" strokeLinejoin="round" />
+              {/* Technical blueprint sketch lines */}
+              <circle cx="84" cy="82" r="16" stroke="var(--eh-accent)" strokeOpacity="0.85" strokeWidth="1.3" strokeDasharray="6 3" />
+              <circle cx="84" cy="82" r="6" stroke="var(--eh-energy)" strokeWidth="1.3" />
+              <line x1="62" y1="82" x2="106" y2="82" stroke="var(--eh-accent)" strokeOpacity="0.45" strokeWidth="1" />
+              <line x1="84" y1="60" x2="84" y2="104" stroke="var(--eh-accent)" strokeOpacity="0.45" strokeWidth="1" />
+              <line x1="64" y1="114" x2="120" y2="114" stroke="var(--eh-accent)" strokeOpacity="0.6" strokeWidth="1.4" strokeLinecap="round" />
+              <line x1="64" y1="124" x2="104" y2="124" stroke="var(--eh-accent)" strokeOpacity="0.35" strokeWidth="1.3" strokeLinecap="round" />
+            </g>
           </g>
         </svg>
       );

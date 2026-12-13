@@ -20,6 +20,7 @@
   --rx-hud-rim-top: rgba(255, 255, 255, 0.95);
   --rx-hud-rim-bottom: rgba(15, 23, 42, 0.14);
   --rx-sch-fill: rgba(255, 255, 255, 0.72);
+  --rx-core-center: #E0F4FF;
   --rx-bp-opacity: 0.065;
   --rx-card-shadow: 0 2px 10px rgba(15, 23, 42, 0.05), 0 10px 24px -14px rgba(15, 23, 42, 0.10);
   --rx-card-shadow-hover: 0 12px 28px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px color-mix(in srgb, var(--rx-a) 22%, transparent);
@@ -52,6 +53,7 @@ html.dark .rx-root {
   --rx-hud-rim-top: rgba(255, 255, 255, 0.18);
   --rx-hud-rim-bottom: rgba(86, 180, 255, 0.12);
   --rx-sch-fill: rgba(13, 19, 30, 0.72);
+  --rx-core-center: #F0FAFF;
   --rx-bp-opacity: 0.055;
   --rx-card-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --rx-card-shadow-hover: 0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 24px -8px color-mix(in srgb, var(--rx-a) 32%, transparent);
@@ -548,6 +550,44 @@ html.dark .rx-brand-sheen {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  isolation: isolate;
+}
+
+/* Concentric External Ambient Glow — anchored strictly to .rx-dial center (50% 50%) */
+.rx-dial::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  height: 200%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--rx-a) 13%, transparent) 0%,
+    color-mix(in srgb, var(--rx-b) 6%, transparent) 34%,
+    transparent 68%
+  );
+  opacity: 0.82;
+  transition: opacity 360ms ease, transform 420ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+html.dark .rx-dial::before {
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--rx-a) 21%, transparent) 0%,
+    color-mix(in srgb, var(--rx-b) 9%, transparent) 36%,
+    transparent 68%
+  );
+  opacity: 0.95;
+}
+
+.rx-dial.is-previewing::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.05);
 }
 
 @media (min-width: 768px) {
@@ -657,107 +697,87 @@ html.dark .rx-hud-disc-bg {
   filter: drop-shadow(0 0 4px currentColor);
 }
 
-/* Stationary Inner HUD Viewport Layers (Idle Telemetry <-> Hover Technical Schematic) */
+/* Stationary Inner HUD Viewport Layers (Idle Energy Core <-> Centered Category Schematic Only) */
 .rx-dial-layer {
   position: absolute;
-  inset: 19%;
+  inset: 20%;
   border-radius: 9999px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  pointer-events: none;
   transition:
     opacity 360ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
     transform 360ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .rx-dial-idle {
-  gap: 4px;
-  padding: 12px;
   opacity: 1;
   transform: scale(1);
 }
 
 .rx-dial-idle.is-hidden {
   opacity: 0;
-  transform: scale(0.92);
-  pointer-events: none;
+  transform: scale(0.88);
 }
 
-.rx-dial-kicker {
-  font-family: 'Heebo', sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--rx-b);
-  max-width: 136px;
-  line-height: 1.2;
+.rx-dial-core-wrap {
+  width: 92%;
+  height: 92%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.rx-dial-value {
-  font-family: 'Play', sans-serif;
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: var(--rx-ink);
-  font-variant-numeric: tabular-nums;
+.rx-core-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.rx-dial-meta {
-  font-family: 'Heebo', sans-serif;
-  font-size: 11px;
-  color: var(--rx-muted);
-  max-width: 142px;
-  line-height: 1.25;
+.rx-core-breathe {
+  animation: rxCoreBreathe 4.6s ease-in-out infinite;
 }
 
-.rx-dial-meta-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--rx-ink);
+.rx-core-pulse {
+  transform-box: view-box;
+  transform-origin: 90px 90px;
+  animation: rxCorePulse 3.4s ease-in-out infinite;
 }
 
-.rx-dial-focus {
-  max-width: 138px;
-  margin-top: 4px;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  font-family: 'Heebo', sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: transform 160ms ease, filter 180ms ease;
+.rx-core-pinpoint {
+  filter: drop-shadow(0 0 8px var(--rx-b)) drop-shadow(0 0 16px color-mix(in srgb, var(--rx-a) 72%, transparent));
 }
 
-.rx-dial-focus:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
+.rx-core-wave {
+  transform-box: view-box;
+  transform-origin: 90px 90px;
+  opacity: 0;
+  animation: rxCoreWave 4.2s cubic-bezier(0.16, 0.72, 0.3, 1) infinite;
 }
 
-.rx-dial-focus.is-accent {
-  color: var(--rx-a);
-  background: color-mix(in srgb, var(--rx-a) 13%, transparent);
-  border-color: color-mix(in srgb, var(--rx-a) 34%, transparent);
+.rx-core-wave-2 {
+  animation-delay: 2.1s;
 }
 
-.rx-dial-focus.is-external {
-  color: var(--rx-b);
-  background: color-mix(in srgb, var(--rx-b) 13%, transparent);
-  border-color: color-mix(in srgb, var(--rx-b) 34%, transparent);
+.rx-core-field-rot {
+  transform-box: view-box;
+  transform-origin: 90px 90px;
+  animation: rxSpin 26s linear infinite;
+}
+
+.rx-core-arc {
+  opacity: 0;
+  animation: rxCoreArc 6.2s ease-in-out infinite;
+}
+
+.rx-core-arc-b {
+  animation-delay: 3.1s;
 }
 
 .rx-dial-preview {
-  gap: 2px;
-  padding: 8px;
   opacity: 0;
-  transform: scale(0.92);
-  pointer-events: none;
+  transform: scale(0.9);
 }
 
 .rx-dial-preview.is-visible {
@@ -766,8 +786,8 @@ html.dark .rx-hud-disc-bg {
 }
 
 .rx-dial-schematic-wrap {
-  width: 78%;
-  height: 74%;
+  width: 86%;
+  height: 86%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -776,16 +796,8 @@ html.dark .rx-hud-disc-bg {
 .rx-schematic-svg {
   width: 100%;
   height: 100%;
+  display: block;
   overflow: visible;
-}
-
-.rx-dial-preview-label {
-  font-family: 'Heebo', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--rx-ink);
-  letter-spacing: -0.01em;
-  margin-top: -4px;
 }
 
 /* ==========================================================================
@@ -1024,11 +1036,6 @@ html.dark .rx-hud-disc-bg {
   width: 100%;
 }
 
-.rx-dial-focus:focus-visible {
-  outline: 2px solid var(--rx-a);
-  outline-offset: 2px;
-}
-
 /* ==========================================================================
    11. ONCE-PER-SESSION STARTUP CHOREOGRAPHY (~1.3s, NON-BLOCKING)
    ========================================================================== */
@@ -1067,6 +1074,55 @@ html.dark .rx-hud-disc-bg {
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes rxCoreBreathe {
+  0%, 100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rxCorePulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes rxCoreWave {
+  0% {
+    transform: scale(0.68);
+    opacity: 0.55;
+  }
+  65% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+@keyframes rxCoreArc {
+  0%, 72%, 100% {
+    opacity: 0.12;
+  }
+  82% {
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.28;
+  }
+  93% {
+    opacity: 0.62;
   }
 }
 
@@ -1393,6 +1449,9 @@ html.dark .rx-hud-disc-bg {
     stroke-dashoffset: 0;
     opacity: 1;
   }
+  .rx-core-arc {
+    opacity: 0.35;
+  }
 }
 
 html.eh-reduced-motion .rx-root *,
@@ -1400,6 +1459,16 @@ html.eh-reduced-motion .rx-root *::before,
 html.eh-reduced-motion .rx-root *::after {
   animation: none !important;
   transition-duration: 0.01ms !important;
+}
+
+html.eh-reduced-motion .rx-sch-check,
+html.eh-reduced-motion .rx-sch-wave-ok {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+html.eh-reduced-motion .rx-core-arc {
+  opacity: 0.35;
 }
 
 /* ==========================================================================
@@ -1456,21 +1525,9 @@ html.eh-reduced-motion .rx-root *::after {
     height: 196px;
   }
 
-  .rx-dial-value {
-    font-size: 28px;
-  }
-
-  .rx-dial-kicker {
-    font-size: 10px;
-  }
-
-  .rx-dial-meta {
-    font-size: 10px;
-  }
-
-  .rx-dial-focus {
-    font-size: 10px;
-    padding: 2px 8px;
+  .rx-dial::before {
+    width: 180%;
+    height: 180%;
   }
 
   /* Balanced 2-column x 3-row mobile card grid */

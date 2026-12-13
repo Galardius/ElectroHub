@@ -179,40 +179,20 @@
     html.dark .eh-ambient-backdrop::after {
       background: radial-gradient(ellipse 90% 80% at 50% 38%, transparent 48%, rgba(2, 5, 10, 0.65) 100%);
     }
+    /* Primary HUD glow is now anchored directly to .rx-dial for exact concentric alignment */
     .eh-ambient-orb-primary {
-      position: absolute;
-      top: 110px;
-      left: 50%;
-      width: min(920px, 96vw);
-      height: 520px;
-      transform: translateX(-50%);
-      background: radial-gradient(
-        ellipse 56% 52% at 50% 48%,
-        color-mix(in srgb, var(--eh-accent) 9%, transparent) 0%,
-        color-mix(in srgb, var(--eh-energy) 4%, transparent) 42%,
-        transparent 74%
-      );
-      opacity: 0.72;
-    }
-    html.dark .eh-ambient-orb-primary {
-      background: radial-gradient(
-        ellipse 56% 52% at 50% 48%,
-        color-mix(in srgb, var(--eh-accent) 14%, transparent) 0%,
-        color-mix(in srgb, var(--eh-energy) 6%, transparent) 42%,
-        transparent 75%
-      );
-      opacity: 0.95;
+      display: none;
     }
     .eh-ambient-orb-secondary {
       position: absolute;
       top: 0;
       left: 50%;
       width: min(1200px, 100vw);
-      height: 220px;
+      height: 180px;
       transform: translateX(-50%);
       background: radial-gradient(
-        ellipse 60% 80% at 50% 0%,
-        color-mix(in srgb, var(--eh-accent) 5%, transparent) 0%,
+        ellipse 56% 72% at 50% 0%,
+        color-mix(in srgb, var(--eh-accent) 4%, transparent) 0%,
         transparent 70%
       );
     }
