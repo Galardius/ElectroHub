@@ -1,8 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  CardBlueprintBg,
+  CategoryIcon,
+  CentralHudRings,
+  ElectroHubLogo,
+  HudCategorySchematic,
+} from './HudVisuals';
 import './HomeScreen.css';
 
-/** Reactor pod order: right column (RTL) then left column. */
+/** Reactor card order: right column (RTL 01-03) then left column (RTL 04-06). */
 const POD_ORDER = ['schedule', 'equipment', 'inspections', 'faults', 'contacts', 'documents'];
+
+const POD_CODES = {
+  schedule: '01 · SCHEDULE',
+  equipment: '02 · SYSTEMS',
+  inspections: '03 · INSPECT',
+  faults: '04 · FAULTS',
+  contacts: '05 · CONTACTS',
+  documents: '06 · DOCS',
+};
 
 const EMPTY_CONTENT = {
   header: {},
@@ -14,23 +30,14 @@ const EMPTY_CONTENT = {
   scheduleView: { quarters: {} },
 };
 
-/** Fallback curved connector arms in 1200x460 viewBox, mirrored for RTL. */
-const ARMS = [
-  { id: 'arm-0', d: 'M 675 205 C 745 205, 760 75, 845 75', tone: 'a', alt: false },
-  { id: 'arm-1', d: 'M 695 230 C 750 230, 790 230, 845 230', tone: 'b', alt: true },
-  { id: 'arm-2', d: 'M 675 255 C 745 255, 760 385, 845 385', tone: 'b', alt: false },
-  { id: 'arm-3', d: 'M 525 205 C 455 205, 440 75, 355 75', tone: 'a', alt: true },
-  { id: 'arm-4', d: 'M 505 230 C 450 230, 410 230, 355 230', tone: 'b', alt: false },
-  { id: 'arm-5', d: 'M 525 255 C 455 255, 440 385, 355 385', tone: 'a', alt: true },
-];
-
-const ARM_STYLES = [
-  { tone: 'a', alt: false },
-  { tone: 'b', alt: true },
-  { tone: 'b', alt: false },
-  { tone: 'a', alt: true },
-  { tone: 'b', alt: false },
-  { tone: 'a', alt: true },
+/** Fallback symmetrical connector paths in 1200x480 viewBox. */
+const FALLBACK_ARMS = [
+  { id: 'schedule', d: 'M 730 185 C 790 185, 810 80, 875 80', sx: 730, sy: 185, ex: 875, ey: 80, tone: 'a' },
+  { id: 'equipment', d: 'M 745 240 C 795 240, 825 240, 875 240', sx: 745, sy: 240, ex: 875, ey: 240, tone: 'b' },
+  { id: 'inspections', d: 'M 730 295 C 790 295, 810 400, 875 400', sx: 730, sy: 295, ex: 875, ey: 400, tone: 'a' },
+  { id: 'faults', d: 'M 470 185 C 410 185, 390 80, 325 80', sx: 470, sy: 185, ex: 325, ey: 80, tone: 'b' },
+  { id: 'contacts', d: 'M 455 240 C 405 240, 375 240, 325 240', sx: 455, sy: 240, ex: 325, ey: 240, tone: 'a' },
+  { id: 'documents', d: 'M 470 295 C 410 295, 390 400, 325 400', sx: 470, sy: 295, ex: 325, ey: 400, tone: 'b' },
 ];
 
 function selectTab(tabId) {
@@ -44,578 +51,94 @@ function selectTab(tabId) {
   }
 }
 
-function navigate(path) {
-  if (!path || typeof window === 'undefined') return;
-  if (typeof window.navigateTo === 'function') window.navigateTo(path);
-  else window.location.hash = path;
-}
-
-function readLocalArray(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function getCurrentQuarterKey() {
-  const m = new Date().getMonth();
-  return `q${Math.floor(m / 3) + 1}`;
-}
-
-function normText(v) {
-  return String(v ?? '')
-    .toLowerCase()
-    .replace(/[\u0591-\u05C7"׳״'`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function collectBranches(nodes, prefix = '', out = []) {
-  for (const n of nodes || []) {
-    const p = prefix ? `${prefix}/${n.id}` : n.id;
-    if (n.id !== 'home' && n.id !== 'settings') {
-      out.push({ path: p, label: n.label, subtitle: n.subtitle || '' });
-    }
-    if (Array.isArray(n.children) && n.children.length) {
-      collectBranches(n.children, p, out);
-    }
-  }
-  return out;
-}
-
-function AdaptedHome({ content }) {
-  const [fieldQuery, setFieldQuery] = useState('');
-  const [drafts, setDrafts] = useState(() => readLocalArray('electrohub_drafts'));
-  const [defects, setDefects] = useState(() => readLocalArray('electrohub_defects'));
-  const [fieldFaults, setFieldFaults] = useState(() =>
-    readLocalArray('electrohub_field_faults').filter((f) => f.status !== 'resolved')
-  );
-
-  useEffect(() => {
-    const refresh = () => {
-      setDrafts(readLocalArray('electrohub_drafts'));
-      setDefects(readLocalArray('electrohub_defects'));
-      setFieldFaults(readLocalArray('electrohub_field_faults').filter((f) => f.status !== 'resolved'));
-    };
-    window.addEventListener('storage', refresh);
-    window.addEventListener('focus', refresh);
-    return () => {
-      window.removeEventListener('storage', refresh);
-      window.removeEventListener('focus', refresh);
-    };
-  }, []);
-
-  const qKey = getCurrentQuarterKey();
-  const quarter = content.scheduleView?.quarters?.[qKey] || {};
-  const monthIdx = new Date().getMonth() % 3;
-  const currentMonthName = quarter.months?.[monthIdx] || '';
-
-  const monthlyTreatments = useMemo(() => {
-    const rows = quarter.rows || [];
-    const list = [];
-    for (const row of rows) {
-      const groupName = row[0];
-      const cell = row[monthIdx + 1] || '—';
-      if (cell && cell !== '—') {
-        list.push({ groupName, cell });
-      }
-    }
-    return list;
-  }, [quarter, monthIdx]);
-
-  const allBranches = useMemo(() => collectBranches(content.navTree || []), [content.navTree]);
-
-  const quickResults = useMemo(() => {
-    const q = normText(fieldQuery);
-    if (!q) return null;
-
-    const equipment = (content.equipmentView?.inventory || [])
-      .filter((item) => normText(`${item.name || ''} ${item.dept || ''} ${item.domain || ''} ${item.group || ''} ${item.vendor || ''} ${item.notes || ''}`).includes(q))
-      .slice(0, 4);
-
-    const faults = (content.itemsByPath?.faults || [])
-      .filter((f) => normText(`${f.title || ''} ${f.code || ''} ${f.deptLabel || ''} ${f.fix || ''}`).includes(q))
-      .slice(0, 4);
-
-    const locations = allBranches
-      .filter((b) => normText(`${b.label} ${b.subtitle}`).includes(q))
-      .slice(0, 4);
-
-    const contacts = (content.itemsByPath?.contacts || [])
-      .filter((c) => normText(`${c.title || ''} ${c.domain || ''} ${c.phone || ''}`).includes(q))
-      .slice(0, 3);
-
-    return { equipment, faults, locations, contacts };
-  }, [fieldQuery, content, allBranches]);
-
-  const openFaultsCount = defects.length + fieldFaults.length;
-
-  const totalEquipmentCount = useMemo(() => {
-    const invSum = (content.equipmentView?.inventory || []).reduce((s, item) => s + (Number(item.qty) || 0), 0);
-    const bedsSum = (content.equipmentView?.bedsByDepartment || []).reduce((s, b) => s + (Number(b.total) || 0), 0);
-    const total = invSum + bedsSum;
-    return total > 0 ? `${total}+` : (content.landing?.telemetry?.[0]?.value || '690+');
-  }, [content]);
-
-  const formsCount = (content.inspectionForms || []).length;
-
+function isReducedMotionPreferred() {
+  if (typeof window === 'undefined') return false;
   return (
-    <div className="w-full max-w-[820px] mx-auto flex flex-col gap-3 pt-0.5" dir="rtl">
-      {/* 0. Zero-Wrap Hero & Sci-Fi Telemetry Gauge */}
-      <section className="relative flex items-center justify-between gap-2.5 px-2.5 py-2 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
-        <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
-        <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-title font-extrabold text-[20px] sm:text-[22px] leading-[1.15] tracking-tight">
-            <span className="block text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">אלקטרו-מכניקה חכמה</span>
-            <span className="block text-racing whitespace-nowrap">המרכז הרפואי ברזילי</span>
-          </h1>
-          <p className="mt-0.5 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap overflow-hidden text-ellipsis">
-            המחלקה לשירותים טכניים · בי&quot;ח ברזילי
-          </p>
-        </div>
-
-        {/* Central Sci-Fi Telemetry Gauge */}
-        <div className="relative shrink-0 w-[64px] h-[64px] sm:w-[76px] sm:h-[76px] flex items-center justify-center" aria-label={`מעל ${totalEquipmentCount.replace('+', '')} פריטי ציוד`}>
-          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
-          <span className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[color-mix(in_srgb,var(--eh-accent)_40%,transparent)]" aria-hidden="true" />
-          <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
-            <defs>
-              <linearGradient id="eh-gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="var(--eh-accent)" />
-                <stop offset="100%" stopColor="var(--eh-external)" />
-              </linearGradient>
-            </defs>
-            <circle cx="40" cy="40" r="33" fill="none" stroke="var(--eh-accent)" strokeOpacity="0.18" strokeWidth="2" strokeDasharray="2 4" />
-            <circle cx="40" cy="40" r="28" fill="none" stroke="url(#eh-gauge-grad)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="132 44" transform="rotate(-110 40 40)" />
-          </svg>
-          <span dir="ltr" className="absolute font-tech text-[15px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">{totalEquipmentCount}</span>
-        </div>
-      </section>
-
-      {/* 1. Quick Touch-Friendly Field Search Bar (No CTRL+K tag) */}
-      <div className="flex flex-col gap-2">
-        <div className="relative flex items-center gap-2.5 px-3 h-11 sm:h-12 rounded-[10px] border border-[color-mix(in_srgb,var(--eh-accent)_28%,transparent)] bg-light-surface dark:bg-dark-surface focus-within:border-[var(--eh-accent)] focus-within:ring-2 focus-within:ring-[var(--eh-accent)] transition-colors">
-          <span className="pointer-events-none absolute top-0 right-0 w-2 h-2 border-t border-r border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-tr-[10px]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-2 h-2 border-b border-l border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] rounded-bl-[10px]" aria-hidden="true" />
-          <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-racing shrink-0" aria-hidden="true">
-            search
-          </span>
-          <input
-            type="search"
-            autoComplete="off"
-            value={fieldQuery}
-            onChange={(e) => setFieldQuery(e.target.value)}
-            placeholder="חיפוש..."
-            aria-label="חיפוש ציוד, מיקום או תקלה"
-            className="w-full min-w-0 flex-1 bg-transparent border-0 p-0 text-[14px] sm:text-[15px] font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"
-          />
-          {fieldQuery && (
-            <button
-              type="button"
-              onClick={() => setFieldQuery('')}
-              aria-label="נקה חיפוש"
-              className="inline-flex items-center justify-center w-11 h-11 -ml-2 rounded-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                close
-              </span>
-            </button>
-          )}
-        </div>
-
-        {/* Live Inline Field Search Results */}
-        {quickResults && (
-          <div className="mt-3 flex flex-col gap-2">
-            {quickResults.equipment.length === 0 &&
-            quickResults.faults.length === 0 &&
-            quickResults.locations.length === 0 &&
-            quickResults.contacts.length === 0 ? (
-              <div className="soft-card p-3.5 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                לא נמצאו תוצאות עבור &ldquo;{fieldQuery}&rdquo;
-              </div>
-            ) : (
-              <>
-                {quickResults.equipment.map((eq, idx) => (
-                  <button
-                    key={`eq-${idx}-${eq.name}`}
-                    type="button"
-                    onClick={() => navigate('equipment')}
-                    className="soft-card p-3.5 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                        {eq.name}
-                      </div>
-                      <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                        {[eq.dept, eq.domain, eq.vendor].filter(Boolean).join(' · ')}
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">
-                      ציוד
-                    </span>
-                  </button>
-                ))}
-
-                {quickResults.faults.map((f, idx) => (
-                  <button
-                    key={`flt-${idx}-${f.title}`}
-                    type="button"
-                    onClick={() => navigate('faults')}
-                    className="soft-card p-3.5 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                        {f.title}
-                      </div>
-                      <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                        {f.fix || f.deptLabel}
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-tech text-tech-sm shrink-0">
-                      {f.code || 'תקלה'}
-                    </span>
-                  </button>
-                ))}
-
-                {quickResults.locations.map((loc) => (
-                  <button
-                    key={loc.path}
-                    type="button"
-                    onClick={() => navigate(loc.path)}
-                    className="soft-card p-3.5 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                        {loc.label}
-                      </div>
-                      {loc.subtitle && (
-                        <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                          {loc.subtitle}
-                        </div>
-                      )}
-                    </div>
-                    <span className="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">
-                      chevron_left
-                    </span>
-                  </button>
-                ))}
-
-                {quickResults.contacts.map((c, idx) => (
-                  <div
-                    key={`cnt-${idx}-${c.title}`}
-                    className="soft-card p-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                        {c.title}
-                      </div>
-                      <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                        {c.domain}
-                      </div>
-                    </div>
-                    {c.phone && (
-                      <a
-                        href={`tel:${String(c.phone).split('/')[0].replace(/[^0-9+*]/g, '')}`}
-                        dir="ltr"
-                        className="h-11 px-3.5 rounded-[10px] eh-pill-active inline-flex items-center gap-1.5 font-tech text-tech-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
-                      >
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                          call
-                        </span>
-                        <span>{c.phone}</span>
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* 2. Large Primary Action Buttons */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => navigate('inspections')}
-          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-pill-active font-title text-[16px] font-bold inline-flex items-center justify-center gap-2.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
-        >
-          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-            assignment
-          </span>
-          <span>התחל טופס ביקורת</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate('faults')}
-          className="min-h-[58px] px-5 py-3.5 rounded-[16px] eh-btn-tactile border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] hover:border-racing font-title text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
-        >
-          <span className="material-symbols-outlined text-[22px] text-racing" aria-hidden="true">
-            build
-          </span>
-          <span>מציאת / דיווח תקלה</span>
-        </button>
-      </div>
-
-      {/* 3. Open HUD Sections: Inspection Drafts, Open Faults & Monthly Maintenance */}
-      <div className="grid grid-cols-1 gap-4">
-        {/* Inspection Drafts */}
-        <section className="flex flex-col gap-2.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]" aria-label="טיוטות ביקורת">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
-                edit_document
-              </span>
-              <h2 className="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">
-                טיוטות ביקורת
-              </h2>
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full eh-badge-accent font-tech text-tech-sm tabular-nums" dir="ltr">
-              {drafts.length}
-            </span>
-          </div>
-
-          {drafts.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => navigate('inspections')}
-              className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
-            >
-              <div className="flex flex-col gap-0.5">
-                <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
-                  אין טיוטות שמורות כרגע
-                </span>
-                <span className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  לחץ לפתיחת אחד מ-{formsCount} טפסי הביקורת הרשמיים
-                </span>
-              </div>
-              <span className="material-symbols-outlined text-[20px] text-racing shrink-0" aria-hidden="true">
-                chevron_left
-              </span>
-            </button>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {drafts.map((d, i) => (
-                <button
-                  key={`${d.title}-${i}`}
-                  type="button"
-                  onClick={() => navigate('inspections')}
-                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--eh-accent)]"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                      {d.title}
-                    </div>
-                    <div className="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">
-                      {d.date}
-                    </div>
-                  </div>
-                  <span className="px-3 py-1.5 rounded-[10px] eh-pill-active font-label text-label-md shrink-0">
-                    המשך
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Open Faults */}
-        <section className="flex flex-col gap-2.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]" aria-label="תקלות פתוחות">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
-                warning
-              </span>
-              <h2 className="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">
-                תקלות פתוחות
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('faults')}
-              className="inline-flex items-center gap-1.5 font-label text-label-md text-racing"
-            >
-              <span>ספר תקלות ({(content.itemsByPath?.faults || []).length})</span>
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                chevron_left
-              </span>
-            </button>
-          </div>
-
-          {openFaultsCount === 0 ? (
-            <button
-              type="button"
-              onClick={() => navigate('faults')}
-              className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-            >
-              <div className="flex flex-col gap-0.5">
-                <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
-                  אין ליקויים או תקלות פתוחות
-                </span>
-                <span className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  לחץ לחיפוש פתרונות וקודי תקלה בספר התקלות
-                </span>
-              </div>
-              <span className="px-2.5 py-1 rounded-full eh-badge-accent font-tech text-tech-sm tabular-nums shrink-0" dir="ltr">
-                0
-              </span>
-            </button>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {defects.slice(0, 4).map((def, idx) => (
-                <button
-                  key={`def-${idx}-${def.item}`}
-                  type="button"
-                  onClick={() => navigate('faults')}
-                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                      {def.item}
-                    </div>
-                    <div className="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" dir="ltr">
-                      {def.date}
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">
-                    ליקוי מביקורת
-                  </span>
-                </button>
-              ))}
-              {fieldFaults.slice(0, 4).map((ff, idx) => (
-                <button
-                  key={`ff-${idx}-${ff.title || ff.id}`}
-                  type="button"
-                  onClick={() => navigate('faults')}
-                  className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                      {ff.title || ff.machine}
-                    </div>
-                    <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                      {ff.location || ff.notes}
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-[8px] eh-badge-accent font-label text-tech-sm shrink-0">
-                    פתוחה
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Monthly Maintenance */}
-        <section className="flex flex-col gap-2.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]" aria-label="טיפולי החודש">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-racing" aria-hidden="true">
-                calendar_month
-              </span>
-              <h2 className="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">
-                טיפולי החודש {currentMonthName ? `· ${currentMonthName}` : ''}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('schedule')}
-              className="inline-flex items-center gap-1 font-label text-label-md text-racing"
-            >
-              <span>לוח מלא</span>
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                chevron_left
-              </span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {monthlyTreatments.slice(0, 6).map((t) => (
-              <button
-                key={t.groupName}
-                type="button"
-                onClick={() => navigate('schedule')}
-                className="soft-card p-4 flex items-center justify-between gap-3 text-right hover:border-racing transition-colors"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">
-                    {t.groupName}
-                  </div>
-                  <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                    {t.cell}
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm shrink-0" dir="ltr">
-                  {qKey.toUpperCase()}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
-    </div>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('eh-reduced-motion')
   );
+}
+
+function shouldRunStartupSequence() {
+  if (typeof window === 'undefined') return false;
+  if (isReducedMotionPreferred()) return false;
+  try {
+    return window.sessionStorage.getItem('eh_v3_startup_done') !== '1';
+  } catch {
+    return false;
+  }
 }
 
 export default function HomeScreen() {
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
-  );
-  const [isAdapted, setIsAdapted] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
-  );
   const [activeTab, setActiveTab] = useState(() =>
     typeof window !== 'undefined' && window.__reactorActiveTab ? window.__reactorActiveTab : 'schedule'
   );
+  const [hoveredCardId, setHoveredCardId] = useState(null);
   const [focusIdx, setFocusIdx] = useState(0);
   const [query, setQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isBooting, setIsBooting] = useState(shouldRunStartupSequence);
+  const [isPaused, setIsPaused] = useState(false);
   const [armGeometry, setArmGeometry] = useState({
     width: 1200,
-    height: 460,
-    arms: ARMS,
+    height: 480,
+    arms: FALLBACK_ARMS,
   });
 
+  const rootRef = useRef(null);
   const cockpitRef = useRef(null);
   const dialRef = useRef(null);
   const podRefs = useRef(new Map());
+  const isInViewRef = useRef(true);
 
   const content =
     typeof window !== 'undefined' && window.ELECTROHUB_CONTENT ? window.ELECTROHUB_CONTENT : EMPTY_CONTENT;
   const landing = content.landing || {};
-  const header = content.header || {};
   const telemetry = Array.isArray(landing.telemetry) ? landing.telemetry : [];
   const focusSlides = Array.isArray(content.focusSlides) ? content.focusSlides : [];
   const activeSlide = focusSlides[focusIdx] || focusSlides[0] || null;
 
-  // Keep the theme, responsive breakpoint, and <meta name="theme-color"> in sync with <html> attributes.
+  // Run the subtle once-per-session startup choreography (<1.5s, non-blocking).
   useEffect(() => {
-    const html = document.documentElement;
-    const mql = window.matchMedia('(max-width: 767px)');
-    const sync = () => {
-      const dark = html.classList.contains('dark');
-      setIsDark(dark);
-      setIsAdapted(mql.matches);
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', dark ? '#090D12' : '#F8FAFC');
+    if (!isBooting) return undefined;
+    try {
+      window.sessionStorage.setItem('eh_v3_startup_done', '1');
+    } catch {
+      // Ignore private browsing storage errors.
+    }
+    const timer = window.setTimeout(() => setIsBooting(false), 1450);
+    return () => window.clearTimeout(timer);
+  }, [isBooting]);
+
+  // Pause continuous ambient SVG/CSS animations when off-screen or browser tab is hidden.
+  useEffect(() => {
+    const updatePauseState = () => {
+      const hidden = document.visibilityState === 'hidden';
+      setIsPaused(hidden || !isInViewRef.current);
     };
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(html, { attributes: true, attributeFilter: ['class', 'data-eh-theme'] });
-    mql.addEventListener('change', sync);
+
+    document.addEventListener('visibilitychange', updatePauseState);
+
+    let observer = null;
+    const target = cockpitRef.current;
+    if (typeof IntersectionObserver !== 'undefined' && target) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isInViewRef.current = entries.some((entry) => entry.isIntersecting);
+          updatePauseState();
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(target);
+    }
+
     return () => {
-      observer.disconnect();
-      mql.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', updatePauseState);
+      if (observer) observer.disconnect();
     };
   }, []);
 
-  // Keep the highlighted pod synced with the embedded workspace tab below the Reactor.
+  // Keep the highlighted pod synced with the embedded workspace tab below the HUD.
   useEffect(() => {
     const onTabChange = (e) => {
       if (e?.detail?.tab) setActiveTab(e.detail.tab);
@@ -625,30 +148,25 @@ export default function HomeScreen() {
     return () => window.removeEventListener('eh-reactor-tab-change', onTabChange);
   }, []);
 
-  // Rotate weekly focus slide (disabled under reduced motion).
+  // Rotate weekly focus slide when idle and visible (disabled under reduced motion).
   useEffect(() => {
-    if (focusSlides.length <= 1) return undefined;
-    const reduced =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.classList.contains('eh-reduced-motion');
-    if (reduced) return undefined;
-    const id = window.setInterval(() => setFocusIdx((p) => (p + 1) % focusSlides.length), 5500);
+    if (focusSlides.length <= 1 || isPaused || hoveredCardId) return undefined;
+    if (isReducedMotionPreferred()) return undefined;
+    const id = window.setInterval(() => setFocusIdx((p) => (p + 1) % focusSlides.length), 5800);
     return () => window.clearInterval(id);
-  }, [focusSlides.length]);
+  }, [focusSlides.length, isPaused, hoveredCardId]);
 
   const pods = useMemo(() => {
     const byId = new Map((content.navTree || []).map((n) => [n.id, n]));
     return POD_ORDER.map((id) => byId.get(id)).filter(Boolean);
   }, [content.navTree]);
 
-  const settingsNode = useMemo(
-    () => (content.navTree || []).find((n) => n.id === 'settings') || null,
-    [content.navTree]
-  );
+  const podsById = useMemo(() => new Map(pods.map((p) => [p.id, p])), [pods]);
+  const hoveredPod = hoveredCardId ? podsById.get(hoveredCardId) || null : null;
 
-  // Measure live DOM positions of the reactor dial and 6 pods so optical fibers connect edge-to-edge at any desktop width.
+  // Measure live DOM geometry of the central HUD dial and 6 cards for symmetrical SVG conduits (>=1024px).
   const measureArms = useCallback(() => {
-    if (typeof window === 'undefined' || isAdapted) return;
+    if (typeof window === 'undefined') return;
     if (!window.matchMedia('(min-width: 1024px)').matches) return;
 
     const cockpitEl = cockpitRef.current;
@@ -656,12 +174,12 @@ export default function HomeScreen() {
     if (!cockpitEl || !dialEl) return;
 
     const cockpitRect = cockpitEl.getBoundingClientRect();
-    if (cockpitRect.width < 100 || cockpitRect.height < 100) return;
+    if (cockpitRect.width < 120 || cockpitRect.height < 120) return;
 
     const dialRect = dialEl.getBoundingClientRect();
     const cx = dialRect.left - cockpitRect.left + dialRect.width / 2;
     const cy = dialRect.top - cockpitRect.top + dialRect.height / 2;
-    const ringRadius = dialRect.width * (118 / 260);
+    const ringRadius = dialRect.width * (149 / 320);
 
     const computed = [];
     pods.forEach((node, orderIdx) => {
@@ -672,27 +190,31 @@ export default function HomeScreen() {
       const podCenterX = podRect.left - cockpitRect.left + podRect.width / 2;
       const isRightOfDial = podCenterX > cx;
       const rowIdx = orderIdx % 3;
-      const angleDeg = rowIdx === 0 ? -16 : rowIdx === 2 ? 16 : 0;
+      const angleDeg = rowIdx === 0 ? -22 : rowIdx === 2 ? 22 : 0;
       const angleRad = (angleDeg * Math.PI) / 180;
       const dirSign = isRightOfDial ? 1 : -1;
 
       const sx = cx + dirSign * ringRadius * Math.cos(angleRad);
       const sy = cy + ringRadius * Math.sin(angleRad);
       const ex = isRightOfDial
-        ? podRect.left - cockpitRect.left + 1
-        : podRect.right - cockpitRect.left - 1;
+        ? podRect.left - cockpitRect.left
+        : podRect.right - cockpitRect.left;
       const ey = podRect.top - cockpitRect.top + podRect.height / 2;
 
       const dx = ex - sx;
-      const c1x = sx + dx * 0.45;
-      const c2x = sx + dx * 0.55;
-      const style = ARM_STYLES[orderIdx] || { tone: orderIdx % 2 === 0 ? 'a' : 'b', alt: false };
+      const c1x = sx + dx * 0.44;
+      const c2x = sx + dx * 0.56;
 
+      // Path is drawn from HUD docking node (sx, sy) -> card edge node (ex, ey).
       computed.push({
-        id: `arm-${node.id}`,
+        id: node.id,
+        orderIdx,
         d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-        tone: style.tone,
-        alt: style.alt,
+        sx: Number(sx.toFixed(1)),
+        sy: Number(sy.toFixed(1)),
+        ex: Number(ex.toFixed(1)),
+        ey: Number(ey.toFixed(1)),
+        tone: orderIdx % 2 === 0 ? 'a' : 'b',
       });
     });
 
@@ -712,11 +234,9 @@ export default function HomeScreen() {
       }
       return { width: nextWidth, height: nextHeight, arms: computed };
     });
-  }, [isAdapted, pods]);
+  }, [pods]);
 
   useLayoutEffect(() => {
-    if (isAdapted) return undefined;
-
     let rafId = window.requestAnimationFrame(measureArms);
     const scheduleMeasure = () => {
       window.cancelAnimationFrame(rafId);
@@ -742,27 +262,31 @@ export default function HomeScreen() {
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
     };
-  }, [isAdapted, measureArms]);
-
-  const toggleTheme = () => {
-    if (typeof window.toggleTheme === 'function') {
-      window.toggleTheme();
-    } else {
-      const next = document.documentElement.classList.toggle('dark');
-      try {
-        localStorage.setItem('electrohub_theme', next ? 'dark' : 'light');
-      } catch {}
-    }
-  };
-
+  }, [measureArms]);
 
   const openSearch = (value = '') => {
     if (typeof window.openSmartSearch === 'function') window.openSmartSearch(value);
   };
 
-  if (isAdapted) {
-    return <AdaptedHome content={content} />;
-  }
+  // Update card spotlight coordinates via CSS variables (zero React re-renders).
+  const handleCardPointerMove = useCallback((e) => {
+    if (e.pointerType === 'touch') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}px`);
+    e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}px`);
+  }, []);
+
+  const handleCardPointerEnter = useCallback((cardId, e) => {
+    if (e.pointerType === 'touch') return;
+    setHoveredCardId(cardId);
+  }, []);
+
+  const handleCardPointerLeave = useCallback((cardId, e) => {
+    if (e.pointerType === 'touch') return;
+    setHoveredCardId((prev) => (prev === cardId ? null : prev));
+  }, []);
 
   const primaryTelemetry = telemetry[0] || null;
   const secondaryTelemetry = telemetry[1] || null;
@@ -772,6 +296,10 @@ export default function HomeScreen() {
   const renderPod = (node, orderIdx) => {
     const tone = orderIdx % 2 === 0 ? 'a' : 'b';
     const isSelected = activeTab === node.id;
+    const isHovered = hoveredCardId === node.id;
+    const isDimmed = Boolean(hoveredCardId && !isHovered);
+    const techCode = POD_CODES[node.id] || `${String(orderIdx + 1).padStart(2, '0')} · ${node.id.toUpperCase()}`;
+
     return (
       <button
         key={node.id}
@@ -782,24 +310,43 @@ export default function HomeScreen() {
         type="button"
         data-tab={node.id}
         aria-pressed={isSelected}
-        className={`rx-pod rx-tone-${tone}${isSelected ? ' is-active' : ''}`}
+        style={{ '--boot-idx': orderIdx }}
+        className={`rx-pod rx-tone-${tone}${isSelected ? ' is-active' : ''}${isHovered ? ' is-hovered' : ''}${isDimmed ? ' is-dimmed' : ''}`}
+        onPointerEnter={(e) => handleCardPointerEnter(node.id, e)}
+        onPointerLeave={(e) => handleCardPointerLeave(node.id, e)}
+        onPointerMove={handleCardPointerMove}
+        onFocus={() => setHoveredCardId(node.id)}
+        onBlur={() => setHoveredCardId((prev) => (prev === node.id ? null : prev))}
         onClick={() => {
           setActiveTab(node.id);
           selectTab(node.id);
         }}
       >
+        {/* Subtle 4-7% engineering blueprint backdrop */}
+        <span className="rx-card-bp-wrap" aria-hidden="true">
+          <CardBlueprintBg categoryId={node.id} />
+        </span>
+
+        {/* Soft cursor-following spotlight layer */}
+        <span className="rx-card-spotlight" aria-hidden="true" />
+
+        {/* Minimal precision corner fiducials */}
+        <span className="rx-card-corner rx-card-corner-tr" aria-hidden="true" />
+        <span className="rx-card-corner rx-card-corner-bl" aria-hidden="true" />
+
         <span className="rx-pod-top">
           <span className="rx-pod-code" dir="ltr">
-            {String(orderIdx + 1).padStart(2, '0')} // {node.id.toUpperCase()}
+            {techCode}
           </span>
-          {node.icon && (
-            <span className="material-symbols-outlined rx-pod-icon" aria-hidden="true">
-              {node.icon}
-            </span>
-          )}
+          <span className="rx-pod-icon-wrap" aria-hidden="true">
+            <CategoryIcon categoryId={node.id} />
+          </span>
         </span>
-        <span className="rx-pod-title">{node.label}</span>
-        {node.subtitle && <span className="rx-pod-sub">{node.subtitle}</span>}
+
+        <span className="rx-pod-body">
+          <span className="rx-pod-title">{node.label}</span>
+          {node.subtitle && <span className="rx-pod-sub">{node.subtitle}</span>}
+        </span>
       </button>
     );
   };
@@ -808,72 +355,36 @@ export default function HomeScreen() {
   const leftPods = pods.slice(3, 6);
 
   return (
-    <div className="rx-root">
+    <div
+      ref={rootRef}
+      className={`rx-root${isBooting ? ' is-booting' : ''}${isPaused ? ' rx-anims-paused' : ''}`}
+    >
+      {/* SECTION 03 & 04: COMPACT HERO BRANDING + CENTERED GLOBAL SEARCH */}
       <header className="rx-header">
-        <div className="rx-utility">
-          <button
-            type="button"
-            className="rx-icon-btn rx-nav-btn"
-            onClick={() => typeof window.toggleDrawer === 'function' && window.toggleDrawer()}
-            aria-label="פתח תפריט ניווט"
-            title="תפריט ניווט"
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              menu
-            </span>
-          </button>
-
-          {settingsNode && (
-            <button
-              type="button"
-              className="rx-icon-btn"
-              onClick={() => navigate(settingsNode.id)}
-              aria-label={settingsNode.label}
-              title={settingsNode.label}
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">
-                {settingsNode.icon || 'settings'}
-              </span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            className="rx-chip"
-            onClick={toggleTheme}
-            aria-label="החלף מצב בהיר או כהה"
-            aria-pressed={isDark}
-          >
-            <span className="rx-chip-dot" aria-hidden="true" />
-            <span className="material-symbols-outlined rx-chip-icon" aria-hidden="true">
-              {isDark ? 'dark_mode' : 'light_mode'}
-            </span>
-            <span className="rx-chip-label" dir="ltr">
-              {isDark ? 'DARK' : 'LIGHT'}
-            </span>
-          </button>
-        </div>
-
         <div className="rx-heading">
-          <h1 className="rx-title">
-            {landing.titleLine1 ? (
-              <>
-                {landing.titleLine1} <span className="rx-title-accent">{landing.titleAccent}</span>{' '}
-                {landing.titleLine3}
-              </>
-            ) : (
-              landing.title
-            )}
-          </h1>
-          {(header.unit || header.hospital) && (
-            <p className="rx-subtitle">{[header.unit, header.hospital].filter(Boolean).join(' | ')}</p>
-          )}
+          {/* Desktop/Tablet Animated Metallic ElectroHub 3.0 Logo (hidden on <768px to prevent duplicate branding with mobile navbar) */}
+          <div className="rx-hero-logo-slot">
+            <ElectroHubLogo />
+          </div>
+
+          <h1 className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</h1>
+          <p className="rx-subtitle">המחלקה לשירותים טכניים | המרכז הרפואי האוניברסיטאי ברזילי</p>
         </div>
 
-        <div className="rx-search">
-          <span className="material-symbols-outlined rx-search-icon" aria-hidden="true">
-            search
-          </span>
+        <div className={`rx-search${isSearchFocused ? ' is-focused' : ''}`}>
+          <svg
+            className="rx-search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.85"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
           <input
             id="rx-search"
             type="search"
@@ -881,6 +392,8 @@ export default function HomeScreen() {
             value={query}
             placeholder="חיפוש מהיר בציוד, תקלות, ספקים ומסמכים..."
             aria-label="חיפוש מהיר"
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
             onChange={(e) => {
               const value = e.target.value;
               if (value.trim()) {
@@ -891,45 +404,71 @@ export default function HomeScreen() {
               }
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') openSearch('');
+              if (e.key === 'Enter') openSearch(query);
             }}
           />
           <kbd className="rx-kbd" dir="ltr">
             CTRL+K
           </kbd>
+          <span className="rx-search-focus-line" aria-hidden="true" />
         </div>
       </header>
 
+      {/* SECTION 05, 06, 07, 08: CENTRAL INTERACTIVE HUD + ENERGY CONNECTIONS + SIX NAVIGATION CARDS */}
       <div ref={cockpitRef} className="rx-cockpit" role="region" aria-label="לוח בקרה ראשי">
+        {/* Desktop Symmetrical Energy Conduits (>=1024px) */}
         <svg
           className="rx-arms"
           viewBox={`0 0 ${armGeometry.width} ${armGeometry.height}`}
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {armGeometry.arms.map((arm, idx) => (
-            <g key={arm.id || idx}>
-              <path d={arm.d} className="rx-arm-base" />
-              <path
-                d={arm.d}
-                pathLength={160}
-                className={`rx-arm-pulse rx-stroke-${arm.tone} ${arm.alt ? 'silk-pulse-alt' : 'silk-pulse'}`}
-              />
-            </g>
-          ))}
+          {armGeometry.arms.map((arm, idx) => {
+            const isLit = hoveredCardId === arm.id;
+            const isDimmed = Boolean(hoveredCardId && !isLit);
+            const isActiveSelected = activeTab === arm.id && !hoveredCardId;
+            return (
+              <g
+                key={arm.id || idx}
+                style={{ '--arm-idx': idx }}
+                className={`rx-arm-group${isLit ? ' is-lit' : ''}${isDimmed ? ' is-dimmed' : ''}${isActiveSelected ? ' is-selected' : ''}`}
+              >
+                {/* Thin base trace */}
+                <path d={arm.d} className="rx-arm-base" />
+
+                {/* Illuminated active highlight path */}
+                <path d={arm.d} className={`rx-arm-glow rx-stroke-${arm.tone}`} />
+
+                {/* Traveling energy pulse (card -> HUD when hovered, gentle ambient idle otherwise) */}
+                <path
+                  d={arm.d}
+                  pathLength={160}
+                  className={`rx-arm-pulse rx-stroke-${arm.tone}${isLit ? ' is-inbound' : idx % 2 === 1 ? ' is-idle-alt' : ' is-idle'}`}
+                />
+
+                {/* Docking endpoint nodes (HUD rim & card edge) */}
+                <circle cx={arm.sx} cy={arm.sy} r={isLit ? 3.8 : 2.6} className={`rx-arm-node rx-node-${arm.tone}`} />
+                <circle cx={arm.ex} cy={arm.ey} r={isLit ? 3.8 : 2.6} className={`rx-arm-node rx-node-${arm.tone}`} />
+              </g>
+            );
+          })}
         </svg>
 
         <div className="rx-grid">
-          <div className="rx-col">{rightPods.map((n, i) => renderPod(n, i))}</div>
+          {/* Right Column (RTL Start): Cards 01, 02, 03 */}
+          <div className="rx-col rx-col-right">{rightPods.map((n, i) => renderPod(n, i))}</div>
 
+          {/* Center Stage: Precision Interactive Mechanical HUD */}
           <div className="rx-center">
-            <div ref={dialRef} className="rx-dial">
-              <svg viewBox="0 0 260 260" fill="none" aria-hidden="true">
-                <circle cx="130" cy="130" r="118" className="rx-ring rx-ring-outer rx-ring-cw" />
-                <circle cx="130" cy="130" r="98" className="rx-ring rx-ring-mid rx-ring-ccw" />
-                <circle cx="130" cy="130" r="82" className="rx-ring rx-ring-core" />
-              </svg>
-              <div className="rx-dial-body">
+            <div
+              ref={dialRef}
+              className={`rx-dial${hoveredCardId ? ' is-previewing' : ''}`}
+              aria-live="polite"
+            >
+              <CentralHudRings activeCategory={hoveredCardId} />
+
+              {/* Stationary Idle Telemetry Layer */}
+              <div className={`rx-dial-layer rx-dial-idle${hoveredCardId ? ' is-hidden' : ''}`}>
                 {primaryTelemetry && (
                   <>
                     <span className="rx-dial-kicker">{primaryTelemetry.label}</span>
@@ -940,7 +479,10 @@ export default function HomeScreen() {
                 )}
                 {secondaryTelemetry && (
                   <span className="rx-dial-meta">
-                    <span dir="ltr">{secondaryTelemetry.value}</span> {secondaryTelemetry.label}
+                    <span dir="ltr" className="rx-dial-meta-num">
+                      {secondaryTelemetry.value}
+                    </span>{' '}
+                    {secondaryTelemetry.label}
                   </span>
                 )}
                 {activeSlide && (
@@ -957,10 +499,56 @@ export default function HomeScreen() {
                   </button>
                 )}
               </div>
+
+              {/* Dynamic Hover / Focus Category Technical Illustration Layer */}
+              <div className={`rx-dial-layer rx-dial-preview${hoveredCardId ? ' is-visible' : ''}`}>
+                {hoveredCardId && (
+                  <>
+                    <div className="rx-dial-schematic-wrap">
+                      <HudCategorySchematic categoryId={hoveredCardId} />
+                    </div>
+                    {hoveredPod && (
+                      <span className="rx-dial-preview-label">{hoveredPod.label}</span>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
+
+            {/* Adapted Compact Energy Bridge (<1024px: connects compact HUD to 2x3 card grid cleanly) */}
+            <svg
+              className="rx-mobile-bridge"
+              viewBox="0 0 320 34"
+              fill="none"
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+            >
+              <path
+                d="M160 2 V14 C160 19, 156 20, 148 20 H84 C78 20, 76 23, 76 30"
+                className="rx-bridge-base"
+              />
+              <path
+                d="M160 2 V14 C160 19, 164 20, 172 20 H236 C242 20, 244 23, 244 30"
+                className="rx-bridge-base"
+              />
+              <path
+                d="M160 2 V14 C160 19, 156 20, 148 20 H84 C78 20, 76 23, 76 30"
+                pathLength={100}
+                className="rx-bridge-pulse rx-stroke-a"
+              />
+              <path
+                d="M160 2 V14 C160 19, 164 20, 172 20 H236 C242 20, 244 23, 244 30"
+                pathLength={100}
+                className="rx-bridge-pulse rx-stroke-b"
+              />
+              <circle cx="160" cy="3" r="2.6" className="rx-arm-node rx-node-a" />
+              <circle cx="76" cy="30" r="2.4" className="rx-arm-node rx-node-a" />
+              <circle cx="244" cy="30" r="2.4" className="rx-arm-node rx-node-b" />
+            </svg>
           </div>
 
-          <div className="rx-col">{leftPods.map((n, i) => renderPod(n, i + 3))}</div>
+          {/* Left Column (RTL End): Cards 04, 05, 06 */}
+          <div className="rx-col rx-col-left">{leftPods.map((n, i) => renderPod(n, i + 3))}</div>
         </div>
       </div>
     </div>

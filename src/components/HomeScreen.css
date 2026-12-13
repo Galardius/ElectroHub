@@ -1,152 +1,72 @@
 /* ==========================================================================
-   ElectroHub — Reactor Cockpit (desktop home, >=768px)
-   All --rx-* tokens alias the global --eh-* design tokens (no hardcoded hex).
+   ElectroHub 3.0 — Unified Responsive Precision Control Center (RTL)
+   All colors, surfaces, borders, and energies consume global semantic tokens
+   so Light Mode, Dark Mode, and all 6 Barzilai theme presets adapt seamlessly.
    ========================================================================== */
 
-:root {
-  /* Keep primary accent vibrant and identical in both Light and Dark mode */
-  --eh-accent-ink: var(--eh-accent);
-  --eh-external-ink: var(--eh-external-deep, var(--eh-external));
-}
-
-html.dark {
-  --eh-accent-ink: var(--eh-accent);
-  --eh-external-ink: var(--eh-external);
-}
-
 .rx-root {
-  --rx-card: var(--eh-light-card);
-  --rx-card-hi: var(--eh-light-card-high);
-  --rx-ink: var(--eh-light-text);
-  --rx-muted: var(--eh-light-text-muted);
-  --rx-line: var(--eh-light-border);
-  --rx-line-hover: var(--eh-hairline-light-hover);
+  --rx-surface: rgba(255, 255, 255, 0.78);
+  --rx-surface-hover: rgba(255, 255, 255, 0.94);
+  --rx-surface-grad-start: rgba(255, 255, 255, 0.94);
+  --rx-surface-grad-end: rgba(238, 244, 251, 0.84);
+  --rx-ink: var(--eh-text-primary, #0F172A);
+  --rx-muted: var(--eh-text-secondary, #475569);
+  --rx-border: rgba(15, 23, 42, 0.11);
+  --rx-border-hover: color-mix(in srgb, var(--eh-accent) 44%, rgba(15, 23, 42, 0.14));
   --rx-a: var(--eh-accent);
-  --rx-a-ink: var(--eh-accent-ink);
-  --rx-b: var(--eh-external);
-  --rx-b-ink: var(--eh-external-ink);
+  --rx-b: var(--eh-energy, var(--eh-external));
+  --rx-inner-highlight: rgba(255, 255, 255, 0.92);
+  --rx-hud-disc: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.96) 0%, rgba(239, 245, 252, 0.92) 72%, rgba(226, 235, 246, 0.95) 100%);
+  --rx-hud-rim-top: rgba(255, 255, 255, 0.95);
+  --rx-hud-rim-bottom: rgba(15, 23, 42, 0.14);
+  --rx-sch-fill: rgba(255, 255, 255, 0.72);
+  --rx-bp-opacity: 0.065;
+  --rx-card-shadow: 0 2px 10px rgba(15, 23, 42, 0.05), 0 10px 24px -14px rgba(15, 23, 42, 0.10);
+  --rx-card-shadow-hover: 0 12px 28px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px color-mix(in srgb, var(--rx-a) 22%, transparent);
 
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
-  max-width: 100%;
-  padding-inline: clamp(12px, 1.5vw, 24px);
+  max-width: var(--eh-max-width, 1600px);
+  padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px));
+  padding-top: 8px;
+  padding-bottom: 12px;
   margin-inline: auto;
   box-sizing: border-box;
   direction: rtl;
   color: var(--rx-ink);
-  /* Subtle cool-slate depth in Light Mode — zero pink/magenta stain */
-  background-image: radial-gradient(
-    circle 380px at 50% 340px,
-    color-mix(in srgb, var(--rx-b) 4%, transparent) 0%,
-    transparent 70%
-  );
 }
 
 html.dark .rx-root {
-  --rx-card: var(--eh-dark-card);
-  --rx-card-hi: var(--eh-dark-card-high);
-  --rx-ink: var(--eh-dark-text);
-  --rx-muted: var(--eh-dark-text-muted);
-  --rx-line: var(--eh-dark-border);
-  --rx-line-hover: var(--eh-hairline-dark-hover);
-  background-image: radial-gradient(
-    circle 420px at 50% 340px,
-    color-mix(in srgb, var(--rx-a) 13%, transparent) 0%,
-    color-mix(in srgb, var(--rx-b) 5%, transparent) 45%,
-    transparent 75%
-  );
+  --rx-surface: rgba(17, 25, 37, 0.78);
+  --rx-surface-hover: rgba(22, 31, 46, 0.90);
+  --rx-surface-grad-start: rgba(22, 31, 46, 0.86);
+  --rx-surface-grad-end: rgba(13, 19, 30, 0.88);
+  --rx-ink: var(--eh-text-primary, #F1F5F9);
+  --rx-muted: var(--eh-text-secondary, #94A3B8);
+  --rx-border: rgba(37, 52, 72, 0.82);
+  --rx-border-hover: color-mix(in srgb, var(--eh-accent) 52%, rgba(37, 52, 72, 0.9));
+  --rx-inner-highlight: rgba(255, 255, 255, 0.075);
+  --rx-hud-disc: radial-gradient(circle at 50% 30%, rgba(22, 31, 46, 0.94) 0%, rgba(13, 19, 30, 0.96) 66%, rgba(8, 12, 20, 0.98) 100%);
+  --rx-hud-rim-top: rgba(255, 255, 255, 0.18);
+  --rx-hud-rim-bottom: rgba(86, 180, 255, 0.12);
+  --rx-sch-fill: rgba(13, 19, 30, 0.72);
+  --rx-bp-opacity: 0.055;
+  --rx-card-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --rx-card-shadow-hover: 0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 24px -8px color-mix(in srgb, var(--rx-a) 32%, transparent);
 }
 
-/* ---------------- Header ---------------- */
+/* ==========================================================================
+   03. HERO SECTION & ANIMATED ELECTROHUB 3.0 BRANDING
+   ========================================================================== */
 .rx-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--rx-line);
-}
-
-.rx-utility {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-}
-
-.rx-nav-btn {
-  margin-inline-end: auto;
-}
-
-.rx-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
-  border: 1px solid var(--rx-line);
-  background: var(--rx-card);
-  color: var(--rx-muted);
-  cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
-}
-
-.rx-icon-btn:hover,
-.rx-icon-btn:focus-visible {
-  border-color: var(--rx-line-hover);
-  color: var(--rx-ink);
-}
-
-.rx-icon-btn .material-symbols-outlined {
-  font-size: 18px;
-  color: inherit;
-}
-
-.rx-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding-inline: 13px;
-  border-radius: 9999px;
-  border: 1px solid var(--rx-line);
-  background: var(--rx-card);
-  color: var(--rx-ink);
-  font-family: 'Heebo', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.18s ease;
-}
-
-.rx-chip:hover,
-.rx-chip:focus-visible {
-  border-color: var(--rx-line-hover);
-}
-
-.rx-chip-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--rx-b);
-  box-shadow: 0 0 8px var(--rx-b);
-}
-
-.rx-chip-label {
-  font-family: 'Play', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-}
-
-.rx-chip .rx-chip-icon {
-  font-size: 18px;
-  color: var(--rx-a-ink);
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
 .rx-heading {
@@ -158,69 +78,245 @@ html.dark .rx-root {
   max-width: 820px;
 }
 
+.rx-hero-logo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.rx-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.rx-brand-emblem {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rx-a) 28%, transparent));
+}
+
+.rx-logo-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rxSpin 28s linear infinite;
+}
+
+.rx-logo-arc {
+  opacity: 0;
+  animation: rxMicroArc 7.5s ease-in-out infinite;
+}
+.rx-logo-arc-b {
+  animation-delay: 3.8s;
+}
+
+.rx-brand-wordmark-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding-bottom: 4px;
+}
+
+.rx-brand-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Play', sans-serif;
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.rx-brand-metal {
+  background: linear-gradient(180deg, #1E293B 0%, #334155 52%, #0F172A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .rx-brand-metal {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 46%, #94A3B8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rx-brand-accent {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rx-a) 82%, #ffffff) 0%, var(--rx-a) 55%, var(--rx-b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rx-brand-sheen {
+  position: absolute;
+  inset: -4px -40%;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 58%
+  );
+  transform: translateX(-120%);
+  animation: rxLogoSheen 6.5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+html.dark .rx-brand-sheen {
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 58%
+  );
+  mix-blend-mode: screen;
+}
+
+.rx-brand-version {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--rx-b);
+  font-variant-numeric: tabular-nums;
+}
+
+.rx-brand-sparkline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 8px;
+  pointer-events: none;
+}
+
+.rx-logo-arc-line {
+  stroke-dasharray: 28 160;
+  stroke-dashoffset: 188;
+  opacity: 0;
+  animation: rxSparkSweep 7.5s ease-in-out infinite;
+}
+
 .rx-title {
   margin: 0;
   font-family: 'Heebo', sans-serif;
-  font-size: 34px;
-  font-weight: 900;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.rx-title-accent {
-  color: var(--rx-a-ink);
+  font-size: clamp(21px, 2.1vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--rx-ink);
 }
 
 .rx-subtitle {
   margin: 0;
-  font-size: 15px;
-  font-weight: 500;
+  font-family: 'Heebo', sans-serif;
+  font-size: clamp(13px, 1.05vw, 14.5px);
+  font-weight: 400;
+  line-height: 1.45;
   color: var(--rx-muted);
 }
 
+/* ==========================================================================
+   04. CENTERED CAPSULE GLOBAL SEARCH BAR
+   ========================================================================== */
 .rx-search {
   position: relative;
   width: 100%;
-  max-width: 800px;
+  max-width: 650px;
+  margin-top: 2px;
+  transition: transform 240ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.rx-search.is-focused {
+  transform: scale(1.012);
 }
 
 .rx-search input {
   width: 100%;
-  height: 44px;
-  padding-inline: 84px;
+  height: 46px;
+  padding-inline: 46px 86px;
   border-radius: 9999px;
-  border: 1px solid var(--rx-line);
-  background: var(--rx-card);
+  border: 1px solid var(--rx-border);
+  background: var(--rx-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: var(--rx-ink);
+  font-family: 'Heebo', sans-serif;
   font-size: 14px;
-  text-align: center;
-  transition: border-color 0.18s ease;
+  font-weight: 400;
+  text-align: right;
+  box-shadow: var(--rx-card-shadow), inset 0 1px 0 var(--rx-inner-highlight);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 260ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .rx-search input::placeholder {
   color: var(--rx-muted);
-  text-align: center;
+  opacity: 0.88;
 }
 
 .rx-search input:hover {
-  border-color: var(--rx-line-hover);
+  border-color: var(--rx-border-hover);
 }
 
 .rx-search input:focus,
 .rx-search input:focus-visible {
-  outline: 2px solid var(--rx-a);
-  outline-offset: 2px;
-  box-shadow: none;
-  border-color: var(--rx-a);
+  outline: none;
+  border-color: color-mix(in srgb, var(--rx-a) 72%, transparent);
+  background: var(--rx-surface-hover);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--rx-a) 16%, transparent),
+    0 8px 28px -8px color-mix(in srgb, var(--rx-a) 32%, transparent),
+    inset 0 1px 0 var(--rx-inner-highlight);
+}
+
+.rx-search-focus-line {
+  position: absolute;
+  bottom: 0;
+  left: 24px;
+  right: 24px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--rx-a), var(--rx-b), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 300ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 220ms ease;
+}
+
+.rx-search.is-focused .rx-search-focus-line {
+  transform: scaleX(1);
+  opacity: 0.95;
 }
 
 .rx-search-icon {
   position: absolute;
   inset-inline-start: 16px;
   top: 50%;
+  width: 18px;
+  height: 18px;
   transform: translateY(-50%);
-  color: var(--rx-b-ink);
+  color: var(--rx-muted);
   pointer-events: none;
+  transition: color 200ms ease;
+}
+
+.rx-search.is-focused .rx-search-icon {
+  color: var(--rx-a);
 }
 
 .rx-kbd {
@@ -228,21 +324,25 @@ html.dark .rx-root {
   inset-inline-end: 12px;
   top: 50%;
   transform: translateY(-50%);
-  padding: 2px 10px;
+  padding: 3px 9px;
   border-radius: 9999px;
-  border: 1px solid var(--rx-line);
-  background: var(--rx-card-hi);
-  color: var(--rx-b-ink);
-  font-family: 'Play', sans-serif;
-  font-size: 10px;
-  font-weight: 700;
+  border: 1px solid var(--rx-border);
+  background: color-mix(in srgb, var(--rx-surface) 75%, transparent);
+  color: var(--rx-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
   pointer-events: none;
 }
 
-/* ---------------- Cockpit ---------------- */
+/* ==========================================================================
+   07. INTERACTIVE COCKPIT & SYMMETRICAL ENERGY CONNECTION SYSTEM
+   ========================================================================== */
 .rx-cockpit {
   position: relative;
-  padding-block: 8px;
+  padding-block: 4px;
 }
 
 .rx-arms {
@@ -256,15 +356,62 @@ html.dark .rx-root {
   z-index: 0;
 }
 
+.rx-arm-group {
+  transition: opacity 280ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.rx-arm-group.is-dimmed {
+  opacity: 0.3;
+}
+
 .rx-arm-base {
   fill: none;
-  stroke: var(--rx-line-hover);
-  stroke-width: 1.5;
+  stroke: var(--rx-border);
+  stroke-width: 1.2;
+  transition: stroke 240ms ease, stroke-opacity 240ms ease;
+}
+
+.rx-arm-glow {
+  fill: none;
+  stroke-width: 1.8;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.rx-arm-group.is-selected .rx-arm-glow {
+  opacity: 0.34;
+}
+
+.rx-arm-group.is-lit .rx-arm-glow {
+  opacity: 0.9;
 }
 
 .rx-arm-pulse {
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  opacity: 0.52;
+  transition: opacity 220ms ease, stroke-width 220ms ease;
+}
+
+.rx-arm-pulse.is-idle {
+  stroke-dasharray: 18 142;
+  animation: rxPulseIdle 4.4s ease-in-out infinite;
+}
+
+.rx-arm-pulse.is-idle-alt {
+  stroke-dasharray: 16 144;
+  animation: rxPulseIdle 5.2s ease-in-out infinite reverse;
+}
+
+/* Active hover pulse: directed from card edge -> central HUD */
+.rx-arm-pulse.is-inbound {
+  stroke-width: 2.5;
+  stroke-dasharray: 34 126;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: rxPulseInbound 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .rx-stroke-a {
@@ -277,6 +424,27 @@ html.dark .rx-root {
   color: var(--rx-b);
 }
 
+.rx-arm-node {
+  transition: r 220ms ease, opacity 220ms ease;
+  opacity: 0.72;
+}
+
+.rx-arm-group.is-lit .rx-arm-node {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.rx-node-a {
+  fill: var(--rx-a);
+  color: var(--rx-a);
+}
+
+.rx-node-b {
+  fill: var(--rx-b);
+  color: var(--rx-b);
+}
+
+/* Responsive Grid Layout: Adaptive Breakpoints */
 .rx-grid {
   position: relative;
   z-index: 1;
@@ -285,220 +453,602 @@ html.dark .rx-root {
   grid-template-areas:
     'center center'
     'right left';
-  gap: 24px;
-  align-items: center;
+  gap: 12px 12px;
+  align-items: stretch;
 }
 
 .rx-center {
   grid-area: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
-.rx-grid > .rx-col:first-child {
+.rx-col-right {
   grid-area: right;
 }
 
-.rx-grid > .rx-col:last-child {
+.rx-col-left {
   grid-area: left;
 }
 
 .rx-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
+/* Adapted Mobile/Tablet Energy Bridge */
+.rx-mobile-bridge {
+  display: block;
+  width: min(320px, 86%);
+  height: 30px;
+  margin-top: -2px;
+  margin-bottom: -2px;
+  pointer-events: none;
+}
+
+.rx-bridge-base {
+  stroke: var(--rx-border);
+  stroke-width: 1.25;
+}
+
+.rx-bridge-pulse {
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 22 78;
+  animation: rxBridgePulse 3.6s ease-in-out infinite;
+  opacity: 0.72;
+}
+
+@media (min-width: 768px) {
+  .rx-grid {
+    gap: 16px 20px;
+  }
+  .rx-col {
+    gap: 16px;
+  }
+  .rx-mobile-bridge {
+    width: min(440px, 68%);
+    height: 34px;
+  }
+}
+
+/* Desktop 3-Column Symmetrical HUD Layout (>= 1024px) */
 @media (min-width: 1024px) {
   .rx-arms {
     display: block;
   }
 
+  .rx-mobile-bridge {
+    display: none;
+  }
+
   .rx-grid {
-    grid-template-columns: minmax(0, 1fr) clamp(312px, 27%, 420px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 410px) minmax(0, 1fr);
     grid-template-areas: 'right center left';
-    gap: clamp(24px, 2.2vw, 40px);
+    gap: clamp(24px, 2.6vw, 48px);
+    align-items: center;
+  }
+
+  .rx-col {
+    gap: 16px;
   }
 }
 
-/* ---------------- Pods ---------------- */
-.rx-pod {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 100%;
-  gap: 2px;
-  padding: 16px;
-  text-align: right;
-  border-radius: var(--eh-radius-inner);
-  border: 1px solid var(--rx-line);
-  background: var(--rx-card);
-  color: var(--rx-ink);
-  cursor: pointer;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.rx-pod:hover,
-.rx-pod:focus-visible {
-  border-color: var(--rx-line-hover);
-}
-
-.rx-pod.is-active {
-  border-color: var(--rx-a);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--rx-a) 22%, transparent);
-}
-
-.rx-pod-top {
+/* ==========================================================================
+   05 & 06. CENTRAL INTERACTIVE MECHANICAL HUD & 6 SVG SCHEMATICS
+   ========================================================================== */
+.rx-dial {
+  position: relative;
+  width: 212px;
+  height: 212px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.rx-pod-code {
-  font-family: 'Play', sans-serif;
+@media (min-width: 768px) {
+  .rx-dial {
+    width: 268px;
+    height: 268px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rx-dial {
+    width: clamp(288px, 23vw, 336px);
+    height: clamp(288px, 23vw, 336px);
+  }
+}
+
+.rx-hud-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.12));
+  transition: filter 360ms ease;
+}
+
+html.dark .rx-hud-svg {
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.58));
+}
+
+.rx-hud-svg.is-engaged {
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--rx-a) 24%, transparent));
+}
+
+.rx-hud-hairline {
+  stroke: var(--rx-border);
+  stroke-width: 0.9;
+}
+
+.rx-hud-tick-minor {
+  stroke: var(--rx-muted);
+  stroke-opacity: 0.32;
+  stroke-width: 0.9;
+}
+
+.rx-hud-tick-major {
+  stroke: var(--rx-a);
+  stroke-opacity: 0.65;
+  stroke-width: 1.4;
+}
+
+.rx-hud-track-mid {
+  stroke: var(--rx-border);
+  stroke-opacity: 0.65;
+  stroke-width: 0.85;
+}
+
+.rx-hud-arc-mid {
+  opacity: 0.85;
+}
+
+.rx-hud-disc-bg {
+  fill: var(--rx-surface);
+  fill-opacity: 0.84;
+}
+
+html.dark .rx-hud-disc-bg {
+  fill: #0C1320;
+  fill-opacity: 0.9;
+}
+
+.rx-hud-inner-hairline {
+  stroke: color-mix(in srgb, var(--rx-a) 22%, transparent);
+  stroke-width: 0.9;
+  stroke-dasharray: 4 6;
+}
+
+.rx-hud-fiducials line {
+  stroke: var(--rx-b);
+  stroke-opacity: 0.6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.rx-ring-layer {
+  transform-box: view-box;
+  transform-origin: 160px 160px;
+  will-change: transform;
+}
+
+/* Precision Mechanical Ring Timings: Outer 60s CW, Middle 35s CCW, Inner 20s CW */
+.rx-ring-outer-rot {
+  animation: rxSpin 60s linear infinite;
+}
+
+.rx-ring-mid-rot {
+  animation: rxSpinRev 35s linear infinite;
+}
+
+.rx-ring-inner-rot {
+  animation: rxSpin 20s linear infinite;
+}
+
+.rx-hud-breathe {
+  animation: rxBreathe 5.5s ease-in-out infinite;
+}
+
+.rx-hud-particle {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+/* Stationary Inner HUD Viewport Layers (Idle Telemetry <-> Hover Technical Schematic) */
+.rx-dial-layer {
+  position: absolute;
+  inset: 19%;
+  border-radius: 9999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition:
+    opacity 360ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 360ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.rx-dial-idle {
+  gap: 4px;
+  padding: 12px;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.rx-dial-idle.is-hidden {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.rx-dial-kicker {
+  font-family: 'Heebo', sans-serif;
   font-size: 11px;
+  font-weight: 500;
+  color: var(--rx-b);
+  max-width: 136px;
+  line-height: 1.2;
+}
+
+.rx-dial-value {
+  font-family: 'Play', sans-serif;
+  font-size: clamp(28px, 3vw, 40px);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--rx-ink);
   font-variant-numeric: tabular-nums;
 }
 
+.rx-dial-meta {
+  font-family: 'Heebo', sans-serif;
+  font-size: 11px;
+  color: var(--rx-muted);
+  max-width: 142px;
+  line-height: 1.25;
+}
+
+.rx-dial-meta-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--rx-ink);
+}
+
+.rx-dial-focus {
+  max-width: 138px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-family: 'Heebo', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: transform 160ms ease, filter 180ms ease;
+}
+
+.rx-dial-focus:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.rx-dial-focus.is-accent {
+  color: var(--rx-a);
+  background: color-mix(in srgb, var(--rx-a) 13%, transparent);
+  border-color: color-mix(in srgb, var(--rx-a) 34%, transparent);
+}
+
+.rx-dial-focus.is-external {
+  color: var(--rx-b);
+  background: color-mix(in srgb, var(--rx-b) 13%, transparent);
+  border-color: color-mix(in srgb, var(--rx-b) 34%, transparent);
+}
+
+.rx-dial-preview {
+  gap: 2px;
+  padding: 8px;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.rx-dial-preview.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.rx-dial-schematic-wrap {
+  width: 78%;
+  height: 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rx-schematic-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rx-dial-preview-label {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rx-ink);
+  letter-spacing: -0.01em;
+  margin-top: -4px;
+}
+
+/* ==========================================================================
+   08. SIX PREMIUM GRAPHITE-GLASS NAVIGATION CARDS
+   ========================================================================== */
+.rx-pod {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+  min-height: 122px;
+  padding: 18px 20px;
+  gap: 10px;
+  text-align: right;
+  border-radius: 14px;
+  border: 1px solid var(--rx-border);
+  background: linear-gradient(155deg, var(--rx-surface-grad-start) 0%, var(--rx-surface-grad-end) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--rx-card-shadow), inset 0 1px 0 var(--rx-inner-highlight);
+  color: var(--rx-ink);
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 220ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 220ms ease,
+    box-shadow 260ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 240ms ease;
+}
+
+.rx-pod.is-dimmed {
+  opacity: 0.78;
+}
+
+.rx-pod.is-active {
+  border-color: color-mix(in srgb, var(--rx-a) 62%, var(--rx-border));
+  box-shadow:
+    var(--rx-card-shadow),
+    0 0 22px -6px color-mix(in srgb, var(--rx-a) 32%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--rx-a) 28%, var(--rx-inner-highlight));
+}
+
+@media (hover: hover) {
+  .rx-pod:hover {
+    transform: translateY(-3px);
+    border-color: var(--rx-border-hover);
+    box-shadow: var(--rx-card-shadow-hover), inset 0 1px 0 color-mix(in srgb, var(--rx-a) 24%, var(--rx-inner-highlight));
+  }
+}
+
+.rx-pod:focus-visible {
+  outline: 2px solid var(--rx-a);
+  outline-offset: 2px;
+  border-color: var(--rx-a);
+}
+
+.rx-pod:active {
+  transform: translateY(-1px) scale(0.992);
+}
+
+/* Soft Cursor-Following Radial Spotlight */
+.rx-card-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--rx-a) 13%, transparent) 0%,
+    color-mix(in srgb, var(--rx-b) 5%, transparent) 42%,
+    transparent 74%
+  );
+  transition: opacity 240ms ease;
+}
+
+@media (hover: hover) {
+  .rx-pod:hover .rx-card-spotlight {
+    opacity: 1;
+  }
+}
+
+/* Low-Opacity Engineering Blueprint Card Backdrop (4-7%) */
+.rx-card-bp-wrap {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -6px;
+  width: 62%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--rx-a);
+  opacity: var(--rx-bp-opacity);
+  transition: opacity 260ms ease, transform 320ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.rx-card-bp {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (hover: hover) {
+  .rx-pod:hover .rx-card-bp-wrap {
+    opacity: calc(var(--rx-bp-opacity) + 0.03);
+    transform: scale(1.03);
+  }
+}
+
+/* Minimal Technical Corner Fiducials */
+.rx-card-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.32;
+  transition: opacity 220ms ease, border-color 220ms ease;
+}
+
+.rx-card-corner-tr {
+  top: 7px;
+  right: 7px;
+  border-top: 1px solid var(--rx-a);
+  border-right: 1px solid var(--rx-a);
+  border-top-right-radius: 4px;
+}
+
+.rx-card-corner-bl {
+  bottom: 7px;
+  left: 7px;
+  border-bottom: 1px solid var(--rx-b);
+  border-left: 1px solid var(--rx-b);
+  border-bottom-left-radius: 4px;
+}
+
+@media (hover: hover) {
+  .rx-pod:hover .rx-card-corner {
+    opacity: 0.85;
+  }
+}
+
+.rx-pod-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.rx-pod-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .rx-tone-a .rx-pod-code,
-.rx-tone-a .rx-pod-icon {
-  color: var(--rx-a-ink);
+.rx-tone-a .rx-pod-icon-wrap {
+  color: var(--rx-a);
 }
 
 .rx-tone-b .rx-pod-code,
-.rx-tone-b .rx-pod-icon {
-  color: var(--rx-b-ink);
+.rx-tone-b .rx-pod-icon-wrap {
+  color: var(--rx-b);
+}
+
+.rx-pod-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  transition: transform 280ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)), filter 240ms ease;
+}
+
+.rx-cat-svg {
+  width: 28px;
+  height: 28px;
+}
+
+@media (hover: hover) {
+  .rx-pod:hover .rx-pod-icon-wrap {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, currentColor 42%, transparent));
+  }
+  .rx-pod:hover .rx-cat-equipment {
+    transform: rotate(35deg);
+    transition: transform 420ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+  .rx-pod:hover .rx-cat-faults {
+    transform: translateY(-1px) scale(1.06);
+    transition: transform 240ms ease;
+  }
+}
+
+.rx-pod-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
 }
 
 .rx-pod-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-family: 'Heebo', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--rx-ink);
   text-align: right;
   width: 100%;
 }
 
 .rx-pod-sub {
-  font-size: 12.5px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--rx-muted);
   text-align: right;
   width: 100%;
 }
 
-/* ---------------- Reactor dial ---------------- */
-.rx-center {
-  display: flex;
-  justify-content: center;
-  padding-block: 8px;
-}
-
-.rx-dial {
-  position: relative;
-  width: 288px;
-  height: 288px;
-}
-
-.rx-dial svg {
-  width: 100%;
-  height: 100%;
-}
-
-.rx-ring {
-  fill: none;
-}
-
-.rx-ring-outer {
-  stroke: var(--rx-line-hover);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 6;
-}
-
-.rx-ring-mid {
-  stroke: var(--rx-b);
-  stroke-opacity: 0.45;
-  stroke-width: 2;
-  stroke-dasharray: 28 14;
-}
-
-.rx-ring-core {
-  stroke: var(--rx-a);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-dasharray: 460 520;
-}
-
-.rx-dial-body {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 58px 52px;
-  text-align: center;
-}
-
-.rx-dial-kicker {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--rx-b-ink);
-  max-width: 138px;
-}
-
-.rx-dial-value {
-  font-family: 'Play', sans-serif;
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.rx-dial-meta {
-  font-size: 11.5px;
-  color: var(--rx-muted);
-  max-width: 142px;
-}
-
-.rx-dial-focus {
-  max-width: 142px;
-  margin-top: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rx-dial-focus.is-accent {
-  color: var(--rx-a-ink);
-  background: color-mix(in srgb, var(--rx-a) 14%, transparent);
-  border-color: color-mix(in srgb, var(--rx-a) 32%, transparent);
-}
-
-.rx-dial-focus.is-external {
-  color: var(--rx-b-ink);
-  background: color-mix(in srgb, var(--rx-b) 14%, transparent);
-  border-color: color-mix(in srgb, var(--rx-b) 32%, transparent);
-}
-
-.rx-dial-focus-label {
-  font-size: 11px;
-  color: var(--rx-muted);
-}
-
-.rx-dial-focus:focus-visible,
-.rx-pod:focus-visible,
-.rx-chip:focus-visible {
+.rx-dial-focus:focus-visible {
   outline: 2px solid var(--rx-a);
   outline-offset: 2px;
 }
 
-/* ---------------- Animations ---------------- */
+/* ==========================================================================
+   11. ONCE-PER-SESSION STARTUP CHOREOGRAPHY (~1.3s, NON-BLOCKING)
+   ========================================================================== */
+.rx-root.is-booting .rx-dial {
+  animation: rxBootHud 520ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.rx-root.is-booting .rx-arm-group {
+  animation: rxBootArm 560ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation-delay: calc(280ms + var(--arm-idx, 0) * 45ms);
+}
+
+.rx-root.is-booting .rx-pod {
+  animation: rxBootCard 460ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation-delay: calc(480ms + var(--boot-idx, 0) * 65ms);
+}
+
+/* ==========================================================================
+   KEYFRAME ANIMATIONS (GPU-COMPOSITED)
+   ========================================================================== */
 @keyframes rxSpin {
   to {
     transform: rotate(360deg);
@@ -511,13 +1061,250 @@ html.dark .rx-root {
   }
 }
 
-@keyframes silkConduct {
-  0% {
-    stroke-dashoffset: 160;
-    opacity: 0.25;
+@keyframes rxBreathe {
+  0%, 100% {
+    opacity: 0.72;
   }
   50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rxLogoSheen {
+  0%, 72% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
+}
+
+@keyframes rxMicroArc {
+  0%, 82%, 100% {
+    opacity: 0;
+  }
+  85% {
     opacity: 0.95;
+  }
+  88% {
+    opacity: 0.25;
+  }
+  91% {
+    opacity: 0.85;
+  }
+  95% {
+    opacity: 0;
+  }
+}
+
+@keyframes rxSparkSweep {
+  0%, 66% {
+    stroke-dashoffset: 188;
+    opacity: 0;
+  }
+  74% {
+    opacity: 0.9;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -36;
+    opacity: 0;
+  }
+}
+
+@keyframes rxPulseIdle {
+  0% {
+    stroke-dashoffset: 160;
+    opacity: 0.15;
+  }
+  45% {
+    opacity: 0.75;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.15;
+  }
+}
+
+@keyframes rxPulseInbound {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 160;
+    opacity: 0.1;
+  }
+}
+
+@keyframes rxBridgePulse {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.15;
+  }
+}
+
+@keyframes rxBootHud {
+  from {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rxBootArm {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rxBootCard {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HUD Category Schematic Animations */
+.rx-sch-spin-slow {
+  transform-box: view-box;
+  transform-origin: 90px 90px;
+  animation: rxSpin 18s linear infinite;
+}
+
+.rx-sch-gear-cw {
+  transform-origin: 0px 0px;
+  animation: rxSpin 12s linear infinite;
+}
+
+.rx-sch-gear-ccw {
+  transform-origin: 0px 0px;
+  animation: rxSpinRev 8s linear infinite;
+}
+
+.rx-sch-gear-fast {
+  transform-origin: 0px 0px;
+  animation: rxSpin 6s linear infinite;
+}
+
+.rx-sch-pulse {
+  animation: rxBreathe 1.8s ease-in-out infinite;
+}
+
+.rx-sch-dash {
+  animation: rxSchDash 2.6s linear infinite;
+}
+
+@keyframes rxSchDash {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+
+.rx-sch-scan {
+  animation: rxSchScan 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes rxSchScan {
+  0% {
+    transform: translateY(0px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(72px);
+    opacity: 0;
+  }
+}
+
+.rx-sch-check {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: rxSchCheck 2.6s ease-out infinite;
+}
+.rx-sch-check-1 {
+  animation-delay: 0.42s;
+}
+.rx-sch-check-2 {
+  animation-delay: 0.84s;
+}
+
+@keyframes rxSchCheck {
+  0%, 15% {
+    stroke-dashoffset: 20;
+    opacity: 0.2;
+  }
+  38%, 82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+.rx-sch-wave-err {
+  animation: rxWaveErr 3.2s ease-in-out infinite;
+}
+
+.rx-sch-wave-ok {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: rxWaveOk 3.2s ease-in-out infinite;
+}
+
+@keyframes rxWaveErr {
+  0%, 28% {
+    opacity: 0.85;
+  }
+  52%, 88% {
+    opacity: 0.14;
+  }
+  100% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes rxWaveOk {
+  0%, 18% {
+    stroke-dashoffset: 100;
+    opacity: 0.2;
+  }
+  52%, 86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
   100% {
     stroke-dashoffset: 0;
@@ -525,67 +1312,226 @@ html.dark .rx-root {
   }
 }
 
-.rx-ring-cw {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rxSpin 30s linear infinite;
+.rx-sch-signal {
+  stroke-dasharray: 10 30;
+  stroke-dashoffset: 40;
+  animation: rxSignalPulse 2.1s linear infinite;
+}
+.rx-sch-signal-d1 {
+  animation-delay: 0.45s;
+}
+.rx-sch-signal-d2 {
+  animation-delay: 0.9s;
 }
 
-.rx-ring-ccw {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rxSpinRev 20s linear infinite;
+@keyframes rxSignalPulse {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-.silk-pulse {
-  stroke-dasharray: 26 134;
-  animation: silkConduct 3.2s ease-in-out infinite;
-  filter: drop-shadow(0 0 4px currentColor);
+.rx-sch-sheet-back {
+  animation: rxSheetBack 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+.rx-sch-sheet-mid {
+  animation: rxSheetMid 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+.rx-sch-sheet-front {
+  animation: rxSheetFront 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
 }
 
-.silk-pulse-alt {
-  stroke-dasharray: 22 138;
-  animation: silkConduct 3.8s ease-in-out infinite reverse;
-  filter: drop-shadow(0 0 4px currentColor);
+@keyframes rxSheetBack {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-7px, 5px);
+  }
+}
+
+@keyframes rxSheetMid {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-3px, 2px);
+  }
+}
+
+@keyframes rxSheetFront {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(4px, -3px);
+  }
+}
+
+/* ==========================================================================
+   PERFORMANCE: PAUSE OFF-SCREEN / HIDDEN TAB & REDUCED MOTION
+   ========================================================================== */
+.rx-root.rx-anims-paused *,
+.rx-root.rx-anims-paused *::before,
+.rx-root.rx-anims-paused *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rx-ring-cw,
-  .rx-ring-ccw,
-  .silk-pulse,
-  .silk-pulse-alt {
-    animation: none;
+  .rx-root *,
+  .rx-root *::before,
+  .rx-root *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
-
-  .silk-pulse,
-  .silk-pulse-alt {
+  .rx-arm-pulse,
+  .rx-bridge-pulse {
     stroke-dashoffset: 0;
-    opacity: 0.7;
+    opacity: 0.55;
+  }
+  .rx-sch-check,
+  .rx-sch-wave-ok {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 
-html.eh-reduced-motion .rx-ring-cw,
-html.eh-reduced-motion .rx-ring-ccw,
-html.eh-reduced-motion .silk-pulse,
-html.eh-reduced-motion .silk-pulse-alt {
-  animation: none;
+html.eh-reduced-motion .rx-root *,
+html.eh-reduced-motion .rx-root *::before,
+html.eh-reduced-motion .rx-root *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
 }
 
-html.eh-reduced-motion .silk-pulse,
-html.eh-reduced-motion .silk-pulse-alt {
-  stroke-dashoffset: 0;
-  opacity: 0.7;
-}
-
+/* ==========================================================================
+   13. MOBILE-FIRST RESPONSIVE REFINEMENTS (< 768px & <= 360px)
+   ========================================================================== */
 @media (max-width: 767px) {
-  .rx-utility,
-  .rx-kbd {
-    display: none !important;
+  .rx-root {
+    gap: 14px;
+    padding-inline: 14px;
+    padding-top: 6px;
+    padding-bottom: 24px;
+  }
+
+  /* Prevent duplicate ElectroHub branding: logo sits centered in sticky mobile navbar */
+  .rx-hero-logo-slot {
+    display: none;
+  }
+
+  .rx-header {
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .rx-heading {
+    gap: 4px;
+  }
+
+  .rx-title {
+    font-size: 19px;
+    line-height: 1.24;
+  }
+
+  .rx-subtitle {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .rx-search {
+    max-width: 100%;
   }
 
   .rx-search input {
-    height: 38px;
-    padding-inline: 40px 16px;
+    height: 44px;
+    padding-inline: 42px 16px;
     font-size: 13.5px;
+  }
+
+  .rx-kbd {
+    display: none;
+  }
+
+  .rx-dial {
+    width: 196px;
+    height: 196px;
+  }
+
+  .rx-dial-value {
+    font-size: 28px;
+  }
+
+  .rx-dial-kicker {
+    font-size: 10px;
+  }
+
+  .rx-dial-meta {
+    font-size: 10px;
+  }
+
+  .rx-dial-focus {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+
+  /* Balanced 2-column x 3-row mobile card grid */
+  .rx-grid {
+    gap: 10px;
+  }
+
+  .rx-col {
+    gap: 10px;
+  }
+
+  .rx-pod {
+    min-height: 112px;
+    padding: 13px 13px 14px;
+    gap: 8px;
+    border-radius: 13px;
+  }
+
+  .rx-pod-code {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  .rx-pod-icon-wrap {
+    width: 26px;
+    height: 26px;
+  }
+
+  .rx-cat-svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .rx-pod-title {
+    font-size: 15px;
+    line-height: 1.24;
+  }
+
+  .rx-pod-sub {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  /* Reduce decorative complexity on mobile */
+  .rx-card-spotlight {
+    display: none;
+  }
+
+  .rx-card-bp-wrap {
+    width: 58%;
+    opacity: 0.04;
+  }
+}
+
+/* Single-column readability fallback only on ultra-narrow viewports */
+@media (max-width: 350px) {
+  .rx-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'center'
+      'right'
+      'left';
   }
 }

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090D12">
+  <meta name="theme-color" content="#080C14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ElectroHub">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
-  <title>ElectroHub</title>
+  <title>ElectroHub 3.0 — פורטל ניהול ציוד ומערכות אלקטרו־מכניות</title>
 
   <!-- קובץ התוכן והתצורה המרכזי -->
   <script src="content.js"></script>
@@ -22,7 +22,7 @@
         document.documentElement.classList.remove('dark');
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090D12' : '#F8FAFC');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#080C14' : '#F2F5FA');
       try {
         const THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
         const savedTheme = localStorage.getItem('electrohub_color_theme');
@@ -39,15 +39,15 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Play:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Play:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
     html, body {
-      background-color: var(--eh-light-bg, #E6ECF3);
+      background-color: var(--eh-bg-primary, #F2F5FA);
       min-height: 100dvh;
     }
     html.dark, html.dark body {
-      background-color: var(--eh-dark-bg, #080B12);
+      background-color: var(--eh-bg-primary, #080C14);
     }
     :root {
       /* Barzilai University Medical Center — official brand palette (source of truth) */
@@ -56,46 +56,165 @@
       --barzilai-navy: #1C2F85;
       --barzilai-purple: #7E287D;
       --barzilai-magenta: #B51E7B;
-      /* --eh-accent / --eh-external are set per theme preset below (data-eh-theme) */
 
-      /* Nested Matte Dark Surfaces (Reactor Obsidian -> Card -> Elevated) */
-      --eh-dark-bg: #080B12;
-      --eh-dark-card: #10141C;
-      --eh-dark-card-high: #171C26;
-      --eh-dark-text: #F8FAFC;
-      --eh-dark-text-muted: #A8B1C0;   /* 8.4:1 on card — AA */
-      --eh-dark-border: #2A3242;
+      /* Precision Engineering Dark Surfaces (Ice Blue / Graphite default) */
+      --eh-dark-bg: #080C14;
+      --eh-dark-bg-secondary: #0D131E;
+      --eh-dark-card: #111925;
+      --eh-dark-card-high: #161F2E;
+      --eh-dark-text: #F1F5F9;
+      --eh-dark-text-muted: #94A3B8;
+      --eh-dark-border: #253448;
 
-      /* Cool Slate Light Surfaces (Soft Cool Gray Canvas + Crisp Slate Cards) */
-      --eh-light-bg: #E6ECF3;
-      --eh-light-card: #F8FAFC;
-      --eh-light-card-high: #EEF2F7;
+      /* Complementary Cool-White / Light-Graphite Light Surfaces */
+      --eh-light-bg: #F2F5FA;
+      --eh-light-bg-secondary: #E8EEF6;
+      --eh-light-card: #FFFFFF;
+      --eh-light-card-high: #F7FAFD;
       --eh-light-text: #0F172A;
-      --eh-light-text-muted: #3F4C5F;  /* 8.6:1 on card — AA */
-      --eh-light-border: #B4C0CF;
+      --eh-light-text-muted: #475569;
+      --eh-light-border: #CBD6E4;
 
-      /* Hairline Translucent Borders & Concentric Radii */
-      --eh-hairline-dark: rgba(255, 255, 255, 0.13);
-      --eh-hairline-dark-hover: rgba(255, 255, 255, 0.2);
-      --eh-hairline-light: rgba(15, 23, 42, 0.18);
-      --eh-hairline-light-hover: rgba(15, 23, 42, 0.24);
-      --eh-radius-outer: 20px;
+      /* Hairline Translucent Borders & Concentric Radii (12px–16px system) */
+      --eh-hairline-dark: rgba(148, 163, 184, 0.16);
+      --eh-hairline-dark-hover: rgba(86, 180, 255, 0.34);
+      --eh-hairline-light: rgba(15, 23, 42, 0.12);
+      --eh-hairline-light-hover: rgba(0, 91, 159, 0.28);
+      --eh-radius-outer: 16px;
       --eh-radius-inner: 14px;
-      --eh-radius-control: 10px;
+      --eh-radius-control: 12px;
 
-      /* Global Unified Divider Tokens (Single Source of Truth) */
+      /* 4px Spacing Scale & Layout Geometry */
+      --eh-space-1: 4px;
+      --eh-space-2: 8px;
+      --eh-space-3: 12px;
+      --eh-space-4: 16px;
+      --eh-space-5: 20px;
+      --eh-space-6: 24px;
+      --eh-space-8: 32px;
+      --eh-max-width: 1600px;
+      --eh-page-gutter: clamp(16px, 2.4vw, 32px);
+
+      /* Unified Motion System */
+      --eh-dur-fast: 140ms;
+      --eh-dur-hover: 220ms;
+      --eh-dur-ui: 300ms;
+      --eh-dur-hud: 420ms;
+      --eh-ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* Global Unified Divider Tokens */
       --eh-divider-height: 1px;
       --eh-divider-opacity: 0.7;
       --eh-divider-beam-width: 24%;
       --eh-divider-beam-speed: 5s;
 
-      /* Active Surface & Border Aliases */
+      /* Semantic Active Aliases (Light Mode Default) */
+      --eh-bg-primary: var(--eh-light-bg);
+      --eh-bg-secondary: var(--eh-light-bg-secondary);
+      --eh-surface-card: var(--eh-light-card);
+      --eh-surface-elevated: var(--eh-light-card-high);
+      --eh-text-primary: var(--eh-light-text);
+      --eh-text-secondary: var(--eh-light-text-muted);
+      --eh-border-subtle: var(--eh-light-border);
       --eh-card: var(--eh-light-card);
       --eh-border: var(--eh-hairline-light);
+      --eh-shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05), 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+      --eh-shadow-elevated: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+      --eh-glass-bg: rgba(255, 255, 255, 0.78);
+      --eh-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --eh-energy: var(--eh-external);
     }
     html.dark {
+      --eh-bg-primary: var(--eh-dark-bg);
+      --eh-bg-secondary: var(--eh-dark-bg-secondary);
+      --eh-surface-card: var(--eh-dark-card);
+      --eh-surface-elevated: var(--eh-dark-card-high);
+      --eh-text-primary: var(--eh-dark-text);
+      --eh-text-secondary: var(--eh-dark-text-muted);
+      --eh-border-subtle: var(--eh-dark-border);
       --eh-card: var(--eh-dark-card);
       --eh-border: var(--eh-hairline-dark);
+      --eh-shadow-card: 0 4px 18px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.25);
+      --eh-shadow-elevated: 0 16px 40px -10px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.35);
+      --eh-glass-bg: rgba(17, 25, 37, 0.76);
+      --eh-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --eh-energy: var(--eh-external);
+    }
+
+    /* Atmospheric Engineering Blueprint Backdrop (Section 09) */
+    .eh-ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: var(--eh-bg-primary);
+    }
+    .eh-ambient-backdrop::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.036) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.036) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15, 23, 42, 0.016) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.016) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+      mask-image: radial-gradient(ellipse 82% 72% at 50% 34%, #000 20%, transparent 92%);
+      -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 34%, #000 20%, transparent 92%);
+    }
+    html.dark .eh-ambient-backdrop::before {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.048) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.048) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.018) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.018) 1px, transparent 1px);
+    }
+    .eh-ambient-backdrop::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 95% 85% at 50% 40%, transparent 55%, rgba(15, 23, 42, 0.05) 100%);
+    }
+    html.dark .eh-ambient-backdrop::after {
+      background: radial-gradient(ellipse 90% 80% at 50% 38%, transparent 48%, rgba(2, 5, 10, 0.65) 100%);
+    }
+    .eh-ambient-orb-primary {
+      position: absolute;
+      top: 110px;
+      left: 50%;
+      width: min(920px, 96vw);
+      height: 520px;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse 56% 52% at 50% 48%,
+        color-mix(in srgb, var(--eh-accent) 9%, transparent) 0%,
+        color-mix(in srgb, var(--eh-energy) 4%, transparent) 42%,
+        transparent 74%
+      );
+      opacity: 0.72;
+    }
+    html.dark .eh-ambient-orb-primary {
+      background: radial-gradient(
+        ellipse 56% 52% at 50% 48%,
+        color-mix(in srgb, var(--eh-accent) 14%, transparent) 0%,
+        color-mix(in srgb, var(--eh-energy) 6%, transparent) 42%,
+        transparent 75%
+      );
+      opacity: 0.95;
+    }
+    .eh-ambient-orb-secondary {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: min(1200px, 100vw);
+      height: 220px;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse 60% 80% at 50% 0%,
+        color-mix(in srgb, var(--eh-accent) 5%, transparent) 0%,
+        transparent 70%
+      );
     }
 
     /* Monochrome Active Pill (White on Dark / Black on Light — One UI / Linear) */
@@ -414,24 +533,26 @@
       transform: translateY(0) scale(0.99);
     }
 
-    /* ===== Reactor Theme Presets (Barzilai brand palette, AA-tuned per mode) ===== */
+    /* ===== Reactor Theme Presets (Ice Blue / Graphite default + Barzilai presets, AA-tuned per mode) ===== */
     :root, [data-eh-theme="core"] {
       --eh-accent: var(--barzilai-blue-primary);
-      --eh-accent-bright: var(--barzilai-blue-primary);
+      --eh-accent-bright: #0077C8;
       --eh-accent-deep: var(--barzilai-blue-primary);
-      --eh-external: #006E9C;
-      --eh-external-bright: var(--barzilai-cyan);
-      --eh-external-deep: #006E9C;
+      --eh-external: #0284C7;
+      --eh-external-bright: #0EA5E9;
+      --eh-external-deep: #0369A1;
+      --eh-energy: #0284C7;
       --eh-on-accent: #FFFFFF;
     }
     html.dark, html.dark [data-eh-theme="core"] {
-      --eh-accent: #5AA9E6;
-      --eh-accent-bright: #8FC6F0;
-      --eh-accent-deep: #5AA9E6;
-      --eh-external: #38B6E8;
-      --eh-external-bright: #7FD0F0;
-      --eh-external-deep: #38B6E8;
-      --eh-on-accent: #09090B;
+      --eh-accent: #56B4FF;
+      --eh-accent-bright: #88CCFF;
+      --eh-accent-deep: #3B9EFF;
+      --eh-external: #22D3EE;
+      --eh-external-bright: #67E8F9;
+      --eh-external-deep: #06B6D4;
+      --eh-energy: #22D3EE;
+      --eh-on-accent: #080C14;
     }
     :root[data-eh-theme="plasma"], [data-eh-theme="plasma"] {
       --eh-accent: var(--barzilai-magenta);
@@ -836,11 +957,383 @@
         width: 100%;
         box-sizing: border-box;
       }
-      html.rx-cockpit-mode #desktop-top-header {
+      html.rx-cockpit-mode #breadcrumb-bar {
         display: none !important;
       }
       html.rx-cockpit-mode #main-workspace-content {
-        padding-top: 0.5rem;
+        padding-top: 0;
+      }
+    }
+
+    /* ---------------- Integrated Full-Width Sticky Precision Navbar (RTL) ---------------- */
+    .eh-floating-header {
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      margin-top: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      box-sizing: border-box;
+    }
+
+    .floating-hud-bar {
+      --hud-nav-bg: rgba(246, 249, 253, 0.84);
+      --hud-popover-bg: rgba(255, 255, 255, 0.96);
+      --hud-border: rgba(15, 23, 42, 0.10);
+      --hud-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.12);
+      --hud-text-active: #0F172A;
+      --hud-text-inactive: #526278;
+      --hud-text-hover: #0F172A;
+      --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+      --hud-accent-bright: var(--eh-accent);
+
+      width: 100%;
+      min-height: calc(56px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+      border-radius: 0;
+      background-color: var(--hud-nav-bg);
+      border-bottom: 1px solid var(--hud-border);
+      box-shadow: var(--hud-shadow);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      position: relative;
+      transition: background-color var(--eh-dur-ui) ease, border-color var(--eh-dur-ui) ease;
+    }
+
+    .floating-hud-bar::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -1px;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 6%,
+        color-mix(in srgb, var(--eh-accent) 28%, transparent) 30%,
+        color-mix(in srgb, var(--eh-energy) 46%, transparent) 50%,
+        color-mix(in srgb, var(--eh-accent) 28%, transparent) 70%,
+        transparent 94%
+      );
+      opacity: 0.7;
+    }
+
+    html.dark .floating-hud-bar {
+      --hud-nav-bg: rgba(8, 12, 20, 0.78);
+      --hud-popover-bg: rgba(13, 19, 30, 0.96);
+      --hud-border: rgba(37, 52, 72, 0.75);
+      --hud-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.65);
+      --hud-text-active: #F1F5F9;
+      --hud-text-inactive: #94A3B8;
+      --hud-text-hover: #F1F5F9;
+      --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 10%, transparent);
+      --hud-accent-bright: color-mix(in srgb, var(--eh-accent) 78%, #ffffff);
+    }
+
+    html.dark .floating-hud-bar::after {
+      opacity: 0.95;
+    }
+
+    .eh-nav-inner {
+      width: 100%;
+      max-width: var(--eh-max-width);
+      height: 56px;
+      margin-inline: auto;
+      padding-inline: var(--eh-page-gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-sizing: border-box;
+    }
+
+    .hud-separator {
+      width: 1px;
+      height: 20px;
+      flex-shrink: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        color-mix(in srgb, var(--eh-accent) 32%, transparent) 50%,
+        transparent 100%
+      );
+    }
+
+    .hud-icon-btn {
+      color: var(--hud-text-inactive);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: color var(--eh-dur-hover) ease, background-color var(--eh-dur-hover) ease, border-color var(--eh-dur-hover) ease, filter var(--eh-dur-hover) ease;
+    }
+
+    .hud-icon-btn:hover {
+      color: var(--hud-text-hover);
+      background-color: var(--hud-hover-pill);
+      border-color: color-mix(in srgb, var(--eh-accent) 20%, transparent);
+    }
+
+    .hud-icon-btn.is-active {
+      color: var(--eh-accent);
+    }
+
+    html.dark .hud-icon-btn.is-active {
+      color: var(--hud-accent-bright);
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--eh-accent) 52%, transparent));
+    }
+
+    .hud-text-tab {
+      position: relative;
+      z-index: 2;
+      font-family: 'Heebo', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--hud-text-inactive);
+      transition: color var(--eh-dur-hover) ease, text-shadow var(--eh-dur-hover) ease;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      padding-inline: 10px;
+    }
+
+    .hud-text-tab .hud-tab-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.72;
+      transition: opacity var(--eh-dur-hover) ease, color var(--eh-dur-hover) ease, transform var(--eh-dur-hover) var(--eh-ease-premium);
+    }
+
+    .hud-text-tab:hover {
+      color: var(--hud-text-hover);
+      text-shadow: 0 0 12px color-mix(in srgb, var(--eh-accent) 26%, transparent);
+    }
+
+    .hud-text-tab:hover .hud-tab-icon {
+      opacity: 1;
+      color: var(--eh-accent);
+    }
+
+    /* Prevent layout shift on active tab: keep consistent 500 weight with subtle visual reinforcement */
+    .hud-text-tab.is-active {
+      color: var(--eh-accent);
+      text-shadow: 0 0 0.45px currentColor;
+    }
+
+    .hud-text-tab.is-active .hud-tab-icon {
+      opacity: 1;
+      color: var(--eh-accent);
+    }
+
+    html.dark .hud-text-tab.is-active {
+      color: var(--hud-text-active);
+      text-shadow: 0 0 0.4px currentColor, 0 0 14px color-mix(in srgb, var(--eh-accent) 48%, transparent);
+    }
+
+    html.dark .hud-text-tab.is-active .hud-tab-icon {
+      color: var(--eh-accent);
+    }
+
+    .hud-icon-btn:focus-visible,
+    .hud-text-tab:focus-visible,
+    .hud-popover-btn:focus-visible,
+    .eh-mobile-brand-btn:focus-visible {
+      outline: 2px solid var(--eh-accent);
+      outline-offset: -2px;
+    }
+
+    #hoverPill {
+      position: absolute;
+      top: 9px;
+      bottom: 9px;
+      border-radius: 10px;
+      background-color: var(--hud-hover-pill);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+      transition: left 280ms var(--eh-ease-premium), width 280ms var(--eh-ease-premium), opacity 180ms ease;
+    }
+
+    #activeUnderline {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--eh-accent), var(--eh-energy));
+      box-shadow:
+        0 0 10px color-mix(in srgb, var(--eh-accent) 70%, transparent),
+        0 -1px 8px color-mix(in srgb, var(--eh-energy) 45%, transparent);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      transition: left 300ms var(--eh-ease-premium), width 300ms var(--eh-ease-premium), opacity 200ms ease;
+    }
+
+    .gear-svg {
+      transition: transform 0.45s var(--eh-ease-premium);
+    }
+
+    .hud-icon-btn:hover .gear-svg,
+    .hud-icon-btn.is-open .gear-svg {
+      transform: rotate(90deg);
+    }
+
+    /* Mobile Header Brand Wordmark (Visible ONLY < 768px so no duplicate branding with Hero) */
+    .eh-mobile-only {
+      display: none;
+    }
+    .eh-desktop-nav-only {
+      display: flex;
+    }
+
+    .eh-mobile-brand-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding-inline: 10px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .eh-mobile-brand-word {
+      font-family: 'Play', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      background: linear-gradient(180deg, #0F172A 0%, #334155 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html.dark .eh-mobile-brand-word {
+      background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 62%, #94A3B8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .eh-mobile-brand-accent {
+      color: var(--eh-accent);
+      background: none;
+      -webkit-text-fill-color: var(--eh-accent);
+    }
+    .eh-mobile-brand-ver {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--eh-energy);
+      letter-spacing: 0.04em;
+      padding-top: 2px;
+    }
+
+    .hud-popover {
+      background-color: var(--hud-popover-bg);
+      border: 1px solid var(--hud-border);
+      box-shadow: var(--eh-shadow-elevated);
+      color: var(--hud-text-active);
+    }
+
+    .hud-popover-btn {
+      border: 1px solid color-mix(in srgb, var(--hud-text-inactive) 28%, transparent);
+      color: var(--hud-text-inactive);
+      background: transparent;
+      transition: color var(--eh-dur-hover) ease, border-color var(--eh-dur-hover) ease, background-color var(--eh-dur-hover) ease;
+    }
+
+    .hud-popover-btn:hover {
+      color: var(--hud-text-active);
+      border-color: color-mix(in srgb, var(--eh-accent) 45%, transparent);
+    }
+
+    .hud-popover-btn.is-selected {
+      border-color: var(--hud-accent-bright);
+      color: var(--eh-accent);
+      background-color: color-mix(in srgb, var(--eh-accent) 13%, transparent);
+      font-weight: 700;
+    }
+
+    html.dark .hud-popover-btn.is-selected {
+      color: var(--hud-accent-bright);
+    }
+
+    .hud-popover-action {
+      border: 1px solid var(--hud-border);
+      background-color: color-mix(in srgb, var(--eh-accent) 14%, transparent);
+      color: var(--eh-accent);
+      transition: filter var(--eh-dur-hover) ease, background-color var(--eh-dur-hover) ease;
+    }
+
+    html.dark .hud-popover-action {
+      color: var(--hud-accent-bright);
+    }
+
+    .hud-popover-action:hover {
+      filter: brightness(1.08);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sub-page Breadcrumb Alignment Container */
+    #breadcrumb-bar {
+      width: 100%;
+      max-width: var(--eh-max-width);
+      margin-inline: auto;
+      padding-inline: var(--eh-page-gutter);
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 1080px) {
+      .hud-text-tab {
+        font-size: 13px;
+        gap: 5px;
+        padding-inline: 6px;
+      }
+      .hud-text-tab .hud-tab-icon {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    @media (max-width: 959px) {
+      .hud-text-tab {
+        flex: 1 0 auto;
+        padding-inline: 6px;
+      }
+      .hud-text-tab .hud-tab-icon {
+        display: none;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .eh-nav-inner {
+        height: 54px;
+        padding-inline: 12px;
+      }
+      .eh-mobile-only {
+        display: inline-flex;
+      }
+      .eh-mobile-brand-btn {
+        display: inline-flex;
+      }
+      .eh-desktop-nav-only,
+      .hud-separator {
+        display: none !important;
       }
     }
 
@@ -1012,50 +1505,14 @@
       }
     }
 
-    /* Adapted Mode (Mobile / Field-Ready Unified Mode) */
+    /* Unified Responsive Mode (No duplicated fixed bottom nav bar) */
     #adapted-bottom-nav {
-      display: none;
+      display: none !important;
     }
     #main-workspace-content {
       min-height: 100dvh;
     }
     @media (max-width: 767px) {
-      html {
-        scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-      }
-      #workspace-views {
-        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-      }
-      #adapted-bottom-nav {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 4px;
-        position: fixed;
-        inset-inline: 0;
-        bottom: 0;
-        z-index: 40;
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid var(--eh-light-border);
-        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
-        background: var(--eh-light-card);
-      }
-      html.dark #adapted-bottom-nav {
-        border-top-color: var(--eh-dark-border);
-        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.45);
-        background: var(--eh-dark-card);
-      }
-      #desktop-top-header > .eh-glass-bar {
-        border-bottom: 1px solid rgba(0, 147, 201, 0.25);
-        padding-top: env(safe-area-inset-top, 0px);
-      }
-      #desktop-top-header > .eh-glass-bar > div:first-child {
-        height: 52px;
-        padding-block: 0;
-      }
-      #header-date {
-        display: none !important;
-      }
-      html.eh-home-route #desktop-top-header > .eh-divider,
       html.eh-home-route #breadcrumb-bar {
         display: none !important;
       }
@@ -1107,86 +1564,209 @@
   <div id="main-workspace-content" class="relative z-10 w-full min-h-screen overflow-x-clip transition-[filter] duration-state-change ease-state-change">
     <div class="w-full min-h-screen flex flex-col gap-4">
 
-      <!-- 1. TOP HEADER BAR + DOCKED BREADCRUMBS & UTILITY ICONS (Edge-to-Edge) -->
-      <header id="desktop-top-header" class="w-full relative z-30 top-0">
-        <div class="eh-glass-bar w-full border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-visible">
-          <!-- Top Half: Brand + Quick Nav + Date/Time Pinned Left -->
-          <div class="w-full px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
-              <!-- Unified Inline Hamburger (Mobile + Desktop — never floats or clips at 390px) -->
-              <button id="hamburger-btn-desktop" type="button" aria-label="פתח תפריט ניווט" aria-expanded="false" aria-controls="side-drawer" onclick="toggleDrawer()" class="no-print inline-flex items-center justify-center w-8 h-8 rounded-[9px] bg-transparent border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant hover:bg-black/5 dark:hover:bg-white/[0.06] text-light-on-surface dark:text-dark-on-surface transition-colors shrink-0">
-                <span class="w-4 h-3 flex flex-col justify-between" aria-hidden="true">
-                  <span class="block w-4 h-0.5 rounded-full bg-current"></span>
-                  <span class="block w-4 h-0.5 rounded-full bg-current"></span>
-                  <span class="block w-4 h-0.5 rounded-full bg-current"></span>
-                </span>
-              </button>
+      <!-- 1. INTEGRATED FULL-WIDTH STICKY PRECISION NAVIGATION BAR (RTL) -->
+      <header id="desktop-top-header" class="eh-floating-header no-print">
+        <nav
+          id="floating-pill-nav"
+          aria-label="ניווט ראשי ElectroHub"
+          class="floating-hud-bar select-none"
+        >
+          <div class="eh-nav-inner">
+            <!-- 1. RIGHT ANCHOR (RTL START): DESKTOP HOME ICON / MOBILE MENU DRAWER -->
+            <button
+              id="btn-home"
+              type="button"
+              onclick="navigateTo('home')"
+              aria-label="דף הבית"
+              title="דף הבית"
+              class="eh-desktop-nav-only hud-icon-btn is-active w-10 h-10 rounded-[10px] items-center justify-center shrink-0 cursor-pointer"
+            >
+              <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5.5 8.5V20h13V8.5" />
+                <path d="M9.5 20v-6h5v6" />
+              </svg>
+            </button>
 
-              <!-- Brand Logo -->
-              <button type="button" onclick="navigateTo('home')" class="font-tech text-[19px] font-bold text-light-on-surface dark:text-dark-on-surface tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing rounded inline-flex items-center gap-1.5 shrink-0">
-                <span dir="ltr"><span id="hdr-brand-prefix">Electro</span><span id="hdr-brand-accent" class="text-racing">Hub</span></span>
-              </button>
+            <button
+              id="btn-mobile-menu"
+              type="button"
+              onclick="toggleDrawer(true)"
+              aria-label="פתח תפריט ניווט"
+              title="תפריט ניווט"
+              class="eh-mobile-only hud-icon-btn w-11 h-11 rounded-[10px] items-center justify-center shrink-0 cursor-pointer"
+            >
+              <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="15" y2="17" />
+              </svg>
+            </button>
 
-              <span class="hidden sm:inline-block w-px h-[1em] bg-light-outline-variant dark:bg-dark-outline-variant" aria-hidden="true"></span>
-              <span id="hdr-department" class="hidden sm:inline font-title text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-              <span id="hdr-badge" class="hidden" aria-hidden="true"></span>
-              <span id="hdr-unit" class="hidden" aria-hidden="true"></span>
-              <span id="hdr-hospital" class="hidden" aria-hidden="true"></span>
+            <!-- VERTICAL SEPARATOR 1 -->
+            <div class="hud-separator" aria-hidden="true"></div>
+
+            <!-- 2A. DESKTOP CENTER ZONE: ALL 6 NAVIGATION TABS WITH MINIMAL OUTLINE ICONS -->
+            <div
+              id="desktop-quick-nav"
+              onmouseleave="hideHudHoverPill()"
+              class="eh-desktop-nav-only relative flex-1 h-full items-center justify-between gap-1 overflow-x-auto no-scrollbar px-1"
+            >
+              <!-- Soft Sliding Hover Pill -->
+              <div id="hoverPill" aria-hidden="true"></div>
+
+              <!-- Illuminated Sliding Active Bottom Indicator -->
+              <div id="activeUnderline" aria-hidden="true"></div>
             </div>
 
-            <!-- Desktop Quick-Nav Matte Pill Tray (Fits cleanly from 1180px+) -->
-            <nav id="desktop-quick-nav" aria-label="ניווט מהיר" class="no-print hidden min-[1180px]:flex items-center gap-0.5 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-1 min-w-0"></nav>
+            <!-- 2B. MOBILE CENTER ZONE: ELECTROHUB 3.0 WORDMARK (NO DUPLICATION WITH HERO) -->
+            <button
+              type="button"
+              onclick="navigateTo('home')"
+              aria-label="ElectroHub 3.0 — דף הבית"
+              class="eh-mobile-brand-btn"
+              dir="ltr"
+            >
+              <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" stroke="var(--eh-accent)" stroke-width="1.4" stroke-opacity="0.65" stroke-dasharray="12 4" />
+                <path d="M13 5.5L8.2 13h4.2L11 18.5L15.8 11h-4.2L13 5.5Z" fill="var(--eh-energy)" />
+              </svg>
+              <span class="eh-mobile-brand-word">Electro<span class="eh-mobile-brand-accent">Hub</span></span>
+              <span class="eh-mobile-brand-ver">3.0</span>
+            </button>
 
-            <!-- Left Edge: Mode Toggle + Theme (Mobile) + Date + Clock -->
-            <div class="flex items-center gap-2 font-tech tabular-nums shrink-0">
-              <button type="button" role="switch" aria-checked="true" aria-label="החלף מצב בהיר או כהה" onclick="toggleTheme()" class="md:hidden theme-square-btn focus-visible:outline focus-visible:outline-2 focus-visible:outline-racing">
-                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4"/>
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                </svg>
-                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            <!-- VERTICAL SEPARATOR 2 -->
+            <div class="hud-separator" aria-hidden="true"></div>
+
+            <!-- 3. LEFT ANCHOR (RTL END): SETTINGS ICON + COMPACT POPOVER -->
+            <div class="relative shrink-0">
+              <button
+                id="btn-settings"
+                type="button"
+                onclick="toggleHudSettingsMenu()"
+                aria-label="הגדרות"
+                aria-expanded="false"
+                aria-controls="settingsMenu"
+                title="הגדרות"
+                class="hud-icon-btn w-11 h-11 md:w-10 md:h-10 rounded-[10px] flex items-center justify-center cursor-pointer"
+              >
+                <svg class="gear-svg w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
               </button>
-              <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
+
+              <!-- Compact Sci-Fi HUD Settings Popover -->
+              <div
+                id="settingsMenu"
+                class="hud-popover hidden absolute left-0 top-[calc(100%+10px)] w-64 rounded-[14px] p-3.5 z-50 backdrop-blur-xl transition-all"
+              >
+              <!-- Theme Mode Switch -->
+              <div class="mb-3">
+                <div class="text-[11px] font-semibold opacity-65 mb-1.5">מצב תצוגה</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button
+                    id="hud-opt-dark"
+                    type="button"
+                    onclick="setThemeMode('dark')"
+                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                  >
+                    מצב כהה
+                  </button>
+                  <button
+                    id="hud-opt-light"
+                    type="button"
+                    onclick="setThemeMode('light')"
+                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                  >
+                    מצב בהיר
+                  </button>
+                </div>
+              </div>
+
+              <!-- Accent Color Switch -->
+              <div class="mb-3">
+                <div class="text-[11px] font-semibold opacity-65 mb-1.5">צבע הדגשה</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button
+                    id="hud-opt-cyan"
+                    type="button"
+                    onclick="applyColorTheme('core')"
+                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                  >
+                    ציאן (ברזילי)
+                  </button>
+                  <button
+                    id="hud-opt-magenta"
+                    type="button"
+                    onclick="applyColorTheme('fusion')"
+                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                  >
+                    מג׳נטה
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onclick="toggleHudSettingsMenu(false); navigateTo('settings');"
+                  class="hud-popover-action w-full py-2 px-3 rounded-[8px] text-xs font-bold cursor-pointer text-center"
+                >
+                  כל ההגדרות וערכות הנושא
+                </button>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onclick="toggleHudSettingsMenu(false); window.openSmartSearch && window.openSmartSearch();"
+                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
+                  >
+                    חיפוש מהיר
+                  </button>
+                  <button
+                    type="button"
+                    onclick="toggleHudSettingsMenu(false); toggleDrawer(true);"
+                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
+                  >
+                    עץ ניווט מלא
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
+          </div>
+        </nav>
 
-          <!-- Centered Inset Divider (Cut at Both Ends) -->
-          <div class="eh-divider no-print"></div>
+        <!-- Sub-page Breadcrumbs & Utilities (Hidden in Reactor / Home Mode) -->
+        <div id="breadcrumb-bar" class="no-print w-full flex items-center justify-between gap-3 pt-2">
+          <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0 p-0" aria-label="פירורי לחם"></nav>
 
-          <!-- Bottom Half: Breadcrumbs (Right) + 3 Borderless Utility Icons (Left) -->
-          <div id="breadcrumb-bar" class="no-print w-full px-4 py-2.5 flex items-center justify-between gap-3">
-            <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0 p-0" aria-label="פירורי לחם"></nav>
+          <div class="flex items-center gap-1.5 shrink-0 mr-auto">
+            <button id="smart-search-trigger" type="button" onclick="window.openSmartSearch && window.openSmartSearch()" aria-label="חיפוש חכם (Ctrl+K)" title="חיפוש חכם (Ctrl+K)" class="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            </button>
 
-            <div class="flex items-center gap-1.5 shrink-0 mr-auto">
-              <!-- 1. Smart Search Icon (Borderless) -->
-              <button id="smart-search-trigger" type="button" onclick="window.openSmartSearch && window.openSmartSearch()" aria-label="חיפוש חכם (Ctrl+K)" title="חיפוש חכם (Ctrl+K)" class="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            <span class="w-px h-4 bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>
+
+            <div class="relative">
+              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+                <span id="bell-count" dir="ltr" class="hidden absolute -top-1 -left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
               </button>
 
-              <span class="w-px h-4 bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>
-
-              <!-- 2. Notification Bell Icon (Borderless) -->
-              <div class="relative">
-                <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
-                  <span id="bell-count" dir="ltr" class="hidden absolute -top-1 -left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
-                </button>
-
-                <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[118px] sm:top-auto sm:mt-2 sm:w-80 rounded-[16px] eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
-                  <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
-                    <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
-                    <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
-                  </div>
-                  <div class="flex flex-col gap-1.5">
-                    <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
-                    <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                  </div>
-                  <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
-                    <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
-                    <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                  </div>
+              <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[118px] sm:top-auto sm:mt-2 sm:w-80 rounded-[16px] eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
+                <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+                  <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
+                  <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
+                  <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+                </div>
+                <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
+                  <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
+                  <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
                 </div>
               </div>
             </div>
@@ -1772,15 +2352,22 @@
 
     function hydrateStaticContent() {
       document.title = CONTENT.siteTitle || 'ElectroHub';
-      document.getElementById('hdr-brand-prefix').textContent = CONTENT.header.brandPrefix;
-      document.getElementById('hdr-brand-accent').textContent = CONTENT.header.brandAccent;
+      const hdrPrefix = document.getElementById('hdr-brand-prefix');
+      const hdrAccent = document.getElementById('hdr-brand-accent');
+      if (hdrPrefix) hdrPrefix.textContent = CONTENT.header.brandPrefix;
+      if (hdrAccent) hdrAccent.textContent = CONTENT.header.brandAccent;
       const hdrBadge = document.getElementById('hdr-badge');
       if (hdrBadge && CONTENT.header.badge) hdrBadge.textContent = CONTENT.header.badge;
-      document.getElementById('drawer-brand-prefix').textContent = CONTENT.header.brandPrefix;
-      document.getElementById('drawer-brand-accent').textContent = CONTENT.header.brandAccent;
-      document.getElementById('hdr-department').textContent = CONTENT.header.department;
-      document.getElementById('hdr-unit').textContent = CONTENT.header.unit;
-      document.getElementById('hdr-hospital').textContent = CONTENT.header.hospital;
+      const drawerPrefix = document.getElementById('drawer-brand-prefix');
+      const drawerAccent = document.getElementById('drawer-brand-accent');
+      if (drawerPrefix) drawerPrefix.textContent = CONTENT.header.brandPrefix;
+      if (drawerAccent) drawerAccent.textContent = CONTENT.header.brandAccent;
+      const hdrDept = document.getElementById('hdr-department');
+      const hdrUnit = document.getElementById('hdr-unit');
+      const hdrHosp = document.getElementById('hdr-hospital');
+      if (hdrDept) hdrDept.textContent = CONTENT.header.department;
+      if (hdrUnit) hdrUnit.textContent = CONTENT.header.unit;
+      if (hdrHosp) hdrHosp.textContent = CONTENT.header.hospital;
       document.getElementById('global-search-input').placeholder = CONTENT.search.placeholder;
 
       // Notification Bell static labels
@@ -1837,22 +2424,126 @@
 
 
 
+    let hudSettingsMenuOpen = false;
+    let hudTabsInitialized = false;
+
+    function toggleHudSettingsMenu(forceState) {
+      const menu = document.getElementById('settingsMenu');
+      const btn = document.getElementById('btn-settings');
+      if (!menu || !btn) return;
+      hudSettingsMenuOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !hudSettingsMenuOpen);
+      btn.classList.toggle('is-open', hudSettingsMenuOpen);
+      btn.setAttribute('aria-expanded', String(hudSettingsMenuOpen));
+    }
+    window.toggleHudSettingsMenu = toggleHudSettingsMenu;
+
+    document.addEventListener('click', (e) => {
+      if (!hudSettingsMenuOpen) return;
+      const menu = document.getElementById('settingsMenu');
+      const btn = document.getElementById('btn-settings');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        toggleHudSettingsMenu(false);
+      }
+    });
+
+    function moveHudHoverPill(btn) {
+      const pill = document.getElementById('hoverPill');
+      if (!pill || !btn) return;
+      pill.style.opacity = '1';
+      pill.style.left = `${btn.offsetLeft}px`;
+      pill.style.width = `${btn.offsetWidth}px`;
+    }
+
+    function hideHudHoverPill() {
+      const pill = document.getElementById('hoverPill');
+      if (pill) pill.style.opacity = '0';
+    }
+    window.hideHudHoverPill = hideHudHoverPill;
+
+    function updateHudActiveIndicator() {
+      const underline = document.getElementById('activeUnderline');
+      if (!underline) return;
+
+      const rootSection = currentPath.split('/')[0];
+      if (rootSection === 'home' || rootSection === 'settings') {
+        underline.style.opacity = '0';
+        return;
+      }
+
+      const activeBtn = document.getElementById(`hud-tab-${rootSection}`);
+      if (!activeBtn) {
+        underline.style.opacity = '0';
+        return;
+      }
+
+      const inset = 12;
+      const width = Math.max(20, activeBtn.offsetWidth - inset * 2);
+      underline.style.opacity = '1';
+      underline.style.left = `${activeBtn.offsetLeft + inset}px`;
+      underline.style.width = `${width}px`;
+    }
+
+    const HUD_NAV_ICONS = {
+      schedule: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+      equipment: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/></svg>',
+      inspections: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 11l2 2 4-4M9 16h6"/></svg>',
+      faults: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5.5 13.5H12L11 21L18.5 10.5H12L13 3Z"/></svg>',
+      contacts: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3"/><path d="M4 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17.5" cy="9.5" r="2.2"/><path d="M17.5 14.5c1.8 0 3.2 1 3.7 3.2"/></svg>',
+      documents: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7.5A2 2 0 0 0 5.5 5.5v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8L14 3.5Z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4.5"/></svg>',
+    };
+
     function renderDesktopQuickNav() {
       const container = document.getElementById('desktop-quick-nav');
-      if (!container) return;
-      const topNodes = (CONTENT.navTree || []).filter(n => n.id !== 'settings');
+      const topNodes = (CONTENT.navTree || []).filter(n => n.id !== 'home' && n.id !== 'settings');
       const rootSection = currentPath.split('/')[0];
-      container.innerHTML = topNodes.map(node => {
+
+      const homeBtn = document.getElementById('btn-home');
+      if (homeBtn) {
+        homeBtn.classList.toggle('is-active', rootSection === 'home');
+        homeBtn.setAttribute('aria-current', rootSection === 'home' ? 'page' : 'false');
+      }
+
+      const settingsBtn = document.getElementById('btn-settings');
+      if (settingsBtn) {
+        settingsBtn.classList.toggle('is-active', rootSection === 'settings');
+      }
+
+      if (!container) return;
+
+      if (!hudTabsInitialized) {
+        hudTabsInitialized = true;
+        topNodes.forEach(node => {
+          const btn = document.createElement('button');
+          btn.id = `hud-tab-${node.id}`;
+          btn.type = 'button';
+          const iconSvg = HUD_NAV_ICONS[node.id] || '';
+          btn.innerHTML = `${iconSvg}<span>${esc(node.label)}</span>`;
+          btn.className = 'hud-text-tab';
+          btn.onclick = () => navigateTo(node.id);
+          btn.onmouseenter = () => moveHudHoverPill(btn);
+          container.appendChild(btn);
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => updateHudActiveIndicator());
+          ro.observe(container);
+        }
+        container.addEventListener('scroll', updateHudActiveIndicator, { passive: true });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(updateHudActiveIndicator).catch(() => {});
+        }
+      }
+
+      topNodes.forEach(node => {
+        const el = document.getElementById(`hud-tab-${node.id}`);
+        if (!el) return;
         const active = rootSection === node.id;
-        return `
-          <button type="button" onclick="navigateTo('${node.id}')" aria-current="${active ? 'page' : 'false'}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9px] font-label text-label-md whitespace-nowrap transition-colors ${
-            active ? 'eh-pill-active' : 'eh-pill-idle'
-          }">
-            ${node.icon ? `<span class="material-symbols-outlined text-[16px]" aria-hidden="true">${node.icon}</span>` : ''}
-            <span>${esc(node.label)}</span>
-          </button>
-        `;
-      }).join('');
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+
+      requestAnimationFrame(updateHudActiveIndicator);
     }
 
     // ==========================================================
@@ -3387,7 +4078,8 @@
 
     function selectReactorTab(tabId) {
       if (!REACTOR_TABS.includes(tabId)) return navigateTo(tabId);
-      preserveReactorScroll = true;
+      const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
+      preserveReactorScroll = !isMobileViewport;
       navigateTo(tabId, false, false);
       preserveReactorScroll = false;
     }
@@ -3563,6 +4255,7 @@
         history.pushState(null, '', '#' + path);
       }
       if (closeDrawerAfter && drawerOpen) toggleDrawer(false);
+      if (hudSettingsMenuOpen) toggleHudSettingsMenu(false);
       if (!preserveReactorScroll) {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
@@ -3707,8 +4400,14 @@
     function syncThemeUI() {
       const isDark = document.documentElement.classList.contains('dark');
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090D12' : '#F8FAFC');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#080C14' : '#F2F5FA');
       document.querySelectorAll('.theme-square-btn').forEach(el => el.setAttribute('aria-checked', String(isDark)));
+      const hudDark = document.getElementById('hud-opt-dark');
+      const hudLight = document.getElementById('hud-opt-light');
+      if (hudDark && hudLight) {
+        hudDark.classList.toggle('is-selected', isDark);
+        hudLight.classList.toggle('is-selected', !isDark);
+      }
       const dBtn = document.getElementById('pref-theme-dark');
       const lBtn = document.getElementById('pref-theme-light');
       if (dBtn && lBtn) {
@@ -3778,6 +4477,12 @@
       document.querySelectorAll('[data-theme-card]').forEach(card => {
         card.setAttribute('aria-pressed', String(card.getAttribute('data-theme-card') === current));
       });
+      const hudCyan = document.getElementById('hud-opt-cyan');
+      const hudMagenta = document.getElementById('hud-opt-magenta');
+      if (hudCyan && hudMagenta) {
+        hudCyan.classList.toggle('is-selected', current === 'core');
+        hudMagenta.classList.toggle('is-selected', current === 'fusion');
+      }
     }
 
     function applyColorTheme(id) {
@@ -3802,7 +4507,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && drawerOpen) toggleDrawer(false);
+      if (e.key === 'Escape') {
+        if (drawerOpen) toggleDrawer(false);
+        if (hudSettingsMenuOpen) toggleHudSettingsMenu(false);
+      }
     });
 
     window.addEventListener('hashchange', () => {

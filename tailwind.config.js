@@ -43,6 +43,7 @@ export default {
         'body': ['"Heebo"', 'sans-serif'],
         'label': ['"Heebo"', 'sans-serif'],
         'tech': ['"Play"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
         'page-title': ['26px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '800' }],

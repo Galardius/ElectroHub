@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroHub — Floating Sci-Fi Tactical HUD Navbar</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Assistant & Heebo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-canvas: #090D12;
+      --bg-nav: rgba(13, 19, 27, 0.90);
+      --bg-popover: rgba(13, 19, 27, 0.96);
+      --border-nav: rgba(56, 189, 248, 0.22);
+      --shadow-nav: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px -8px rgba(0, 0, 0, 0.75);
+      --accent-primary: #0093C9;
+      --accent-bright: #38BDF8;
+      --accent-rgb: 56, 189, 248;
+      --text-active: #F8FAFC;
+      --text-inactive: #94A3B8;
+      --text-hover: #E2E8F0;
+      --hover-pill: rgba(56, 189, 248, 0.08);
+      --grid-dot: rgba(56, 189, 248, 0.11);
+    }
+
+    body.accent-magenta {
+      --accent-primary: #B51E7B;
+      --accent-bright: #F472B6;
+      --accent-rgb: 244, 114, 182;
+      --border-nav: rgba(244, 114, 182, 0.24);
+      --hover-pill: rgba(244, 114, 182, 0.09);
+    }
+
+    body.theme-light {
+      --bg-canvas: #EEF2F6;
+      --bg-nav: rgba(248, 250, 252, 0.95);
+      --bg-popover: rgba(255, 255, 255, 0.98);
+      --border-nav: #CBD5E1;
+      --shadow-nav: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px -6px rgba(15, 23, 42, 0.10);
+      --text-active: #0F172A;
+      --text-inactive: #64748B;
+      --text-hover: #1E293B;
+      --hover-pill: rgba(0, 147, 201, 0.08);
+      --grid-dot: rgba(15, 23, 42, 0.08);
+    }
+
+    body.theme-light.accent-magenta {
+      --hover-pill: rgba(181, 30, 123, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Assistant', 'Heebo', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.10) 0%, transparent 55%),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+      color: var(--text-active);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Floating Rectangular Navbar with Rounded Corners */
+    .floating-hud-bar {
+      background-color: var(--bg-nav);
+      border: 1px solid var(--border-nav);
+      box-shadow: var(--shadow-nav);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Crisp 1px Vertical Hairline Divider with Fading Ends & 3px Center Node */
+    .hud-separator {
+      position: relative;
+      width: 1px;
+      height: 24px;
+      flex-shrink: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(var(--accent-rgb), 0.35) 50%,
+        transparent 100%
+      );
+    }
+
+    .hud-separator::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      background-color: var(--accent-bright);
+      box-shadow: 0 0 6px var(--accent-bright);
+    }
+
+    /* Icon Anchor Buttons (Home & Settings ONLY) */
+    .hud-icon-btn {
+      color: var(--text-inactive);
+      transition: color 0.25s ease, background-color 0.25s ease, filter 0.25s ease;
+    }
+
+    .hud-icon-btn:hover {
+      color: var(--text-hover);
+      background-color: var(--hover-pill);
+    }
+
+    .hud-icon-btn.is-active {
+      color: var(--accent-bright);
+      filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.55));
+    }
+
+    body.theme-light .hud-icon-btn.is-active {
+      color: var(--accent-primary);
+      filter: none;
+    }
+
+    /* Pure Text Navigation Tabs */
+    .hud-text-tab {
+      position: relative;
+      z-index: 2;
+      font-size: 15.5px;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--text-inactive);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hud-text-tab:hover {
+      color: var(--text-hover);
+    }
+
+    .hud-text-tab.is-active {
+      color: var(--text-active);
+      font-weight: 700;
+      text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.45);
+    }
+
+    body.theme-light .hud-text-tab.is-active {
+      color: var(--accent-primary);
+      text-shadow: none;
+    }
+
+    /* Smooth Sliding Hover Pill & Razor-Sharp 2px Active Bottom Bar */
+    #hoverPill {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      border-radius: 9px;
+      background-color: var(--hover-pill);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #activeUnderline {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-bright));
+      box-shadow: 0 0 10px var(--accent-bright), 0 -1px 8px rgba(var(--accent-rgb), 0.55);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Settings Gear Subtle Rotation */
+    .gear-svg {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hud-icon-btn:hover .gear-svg,
+    .hud-icon-btn.is-open .gear-svg {
+      transform: rotate(90deg);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="selection:bg-sky-500/30">
+
+  <!-- FLOATING RECTANGULAR TOP NAVIGATION BAR (EDGE-TO-EDGE ROUNDED CORNERS) -->
+  <header class="w-full pt-5 px-4">
+    <nav
+      aria-label="ניווט ראשי ElectroHub"
+      class="floating-hud-bar relative w-[calc(100%-32px)] max-w-[1220px] h-[56px] mx-auto rounded-[14px] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none"
+    >
+      <!-- 1. RIGHT ANCHOR (RTL START): HOME ICON ONLY -->
+      <button
+        id="btn-home"
+        type="button"
+        onclick="setActiveTab('home')"
+        aria-label="דף הבית"
+        title="דף הבית"
+        class="hud-icon-btn is-active w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 cursor-pointer"
+      >
+        <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5.5 8.5V20h13V8.5" />
+          <path d="M9.5 20v-6h5v6" />
+        </svg>
+      </button>
+
+      <!-- VERTICAL SEPARATOR 1 -->
+      <div class="hud-separator" aria-hidden="true"></div>
+
+      <!-- 2. CENTER ZONE: ALL 6 PURE TEXT TABS (NO ICONS) -->
+      <div
+        id="tabsContainer"
+        onmouseleave="hideHoverPill()"
+        class="relative flex-1 h-full flex items-center justify-between sm:justify-center gap-1 lg:gap-2 overflow-x-auto no-scrollbar px-1"
+      >
+        <!-- Soft Sliding Hover Pill -->
+        <div id="hoverPill"></div>
+
+        <!-- Razor-Sharp 2px Glowing Active Bottom Indicator -->
+        <div id="activeUnderline"></div>
+
+        <!-- 6 Pure Text Tabs Rendered Here -->
+      </div>
+
+      <!-- VERTICAL SEPARATOR 2 -->
+      <div class="hud-separator" aria-hidden="true"></div>
+
+      <!-- 3. LEFT ANCHOR (RTL END): SETTINGS ICON ONLY + COMPACT POPOVER -->
+      <div class="relative shrink-0">
+        <button
+          id="btn-settings"
+          type="button"
+          onclick="toggleSettingsMenu()"
+          aria-label="הגדרות"
+          title="הגדרות"
+          class="hud-icon-btn w-10 h-10 rounded-[10px] flex items-center justify-center cursor-pointer"
+        >
+          <svg class="gear-svg w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+
+        <!-- Compact Sci-Fi HUD Settings Popover -->
+        <div
+          id="settingsMenu"
+          class="hidden absolute left-0 top-[calc(100%+12px)] w-64 rounded-[12px] p-3.5 z-50 border backdrop-blur-xl transition-all"
+          style="background-color: var(--bg-popover); border-color: var(--border-nav); box-shadow: var(--shadow-nav);"
+        >
+          <!-- Theme Mode Switch -->
+          <div class="mb-3">
+            <div class="text-[11px] font-semibold opacity-65 mb-1.5">מצב תצוגה</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                id="opt-dark"
+                type="button"
+                onclick="setTheme('dark')"
+                class="py-1.5 px-2 rounded-[8px] text-xs font-bold border transition cursor-pointer"
+                style="border-color: var(--accent-bright); color: var(--accent-bright); background: rgba(var(--accent-rgb), 0.12);"
+              >
+                מצב כהה
+              </button>
+              <button
+                id="opt-light"
+                type="button"
+                onclick="setTheme('light')"
+                class="py-1.5 px-2 rounded-[8px] text-xs font-semibold border border-slate-500/25 opacity-70 hover:opacity-100 transition cursor-pointer"
+              >
+                מצב בהיר
+              </button>
+            </div>
+          </div>
+
+          <!-- Accent Color Switch -->
+          <div class="mb-3">
+            <div class="text-[11px] font-semibold opacity-65 mb-1.5">צבע הדגשה</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                id="opt-cyan"
+                type="button"
+                onclick="setAccent('cyan')"
+                class="py-1.5 px-2 rounded-[8px] text-xs font-bold border border-sky-400/50 bg-sky-500/15 text-sky-400 transition cursor-pointer"
+              >
+                Cyan
+              </button>
+              <button
+                id="opt-magenta"
+                type="button"
+                onclick="setAccent('magenta')"
+                class="py-1.5 px-2 rounded-[8px] text-xs font-semibold border border-pink-500/25 text-pink-400 opacity-70 hover:opacity-100 transition cursor-pointer"
+              >
+                Magenta
+              </button>
+            </div>
+          </div>
+
+          <!-- One-Click Copy React JSX -->
+          <button
+            type="button"
+            onclick="copyReactJSX()"
+            class="w-full py-2 px-3 rounded-[8px] text-xs font-bold border transition cursor-pointer text-center"
+            style="border-color: var(--border-nav); background: rgba(var(--accent-rgb), 0.14); color: var(--accent-bright);"
+          >
+            העתק קוד React JSX
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- LOW-PROFILE MICRO-PILL IN BOTTOM-LEFT CORNER -->
+  <div class="fixed bottom-3 left-3 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] opacity-40 hover:opacity-100 transition-opacity duration-200 backdrop-blur-md"
+       style="background-color: var(--bg-nav); border-color: var(--border-nav);">
+    <button type="button" onclick="copyReactJSX()" id="miniCopyBtn" class="font-semibold hover:underline cursor-pointer" style="color: var(--accent-bright);">
+      העתק JSX
+    </button>
+    <span class="opacity-30">|</span>
+    <button type="button" onclick="toggleTheme()" class="opacity-80 hover:opacity-100 cursor-pointer">
+      כהה / בהיר
+    </button>
+  </div>
+
+  <script>
+    const TABS = [
+      { id: 'maintenance', label: 'תוכנית אחזקה' },
+      { id: 'specs360', label: 'מפרט ציוד 360°' },
+      { id: 'simulators', label: 'סימולטורים' },
+      { id: 'inspections', label: 'טפסי ביקורת' },
+      { id: 'troubleshooting', label: 'איתור תקלות' },
+      { id: 'vendors', label: 'ספקים וקבלנים' }
+    ];
+
+    let activeTab = 'home';
+
+    function initNavbar() {
+      const container = document.getElementById('tabsContainer');
+
+      TABS.forEach(tab => {
+        const btn = document.createElement('button');
+        btn.id = `tab-${tab.id}`;
+        btn.type = 'button';
+        btn.textContent = tab.label;
+        btn.className = 'hud-text-tab flex-1 h-full px-3 sm:px-4 flex items-center justify-center font-medium';
+        btn.onclick = () => setActiveTab(tab.id);
+        btn.onmouseenter = () => moveHoverPill(btn);
+        container.appendChild(btn);
+      });
+
+      const ro = new ResizeObserver(() => {
+        updateActiveIndicator();
+      });
+      ro.observe(container);
+
+      container.addEventListener('scroll', updateActiveIndicator, { passive: true });
+      setActiveTab('home');
+    }
+
+    function moveHoverPill(btn) {
+      const pill = document.getElementById('hoverPill');
+      if (!pill || !btn) return;
+      pill.style.opacity = '1';
+      pill.style.left = `${btn.offsetLeft}px`;
+      pill.style.width = `${btn.offsetWidth}px`;
+    }
+
+    function hideHoverPill() {
+      const pill = document.getElementById('hoverPill');
+      if (pill) pill.style.opacity = '0';
+    }
+
+    function updateActiveIndicator() {
+      const underline = document.getElementById('activeUnderline');
+      if (!underline) return;
+
+      if (activeTab === 'home') {
+        underline.style.opacity = '0';
+        return;
+      }
+
+      const activeBtn = document.getElementById(`tab-${activeTab}`);
+      if (!activeBtn) {
+        underline.style.opacity = '0';
+        return;
+      }
+
+      const inset = 12;
+      const width = Math.max(20, activeBtn.offsetWidth - inset * 2);
+      underline.style.opacity = '1';
+      underline.style.left = `${activeBtn.offsetLeft + inset}px`;
+      underline.style.width = `${width}px`;
+    }
+
+    function setActiveTab(id) {
+      activeTab = id;
+
+      const homeBtn = document.getElementById('btn-home');
+      if (homeBtn) homeBtn.classList.toggle('is-active', id === 'home');
+
+      TABS.forEach(tab => {
+        const el = document.getElementById(`tab-${tab.id}`);
+        if (el) el.classList.toggle('is-active', tab.id === id);
+      });
+
+      updateActiveIndicator();
+    }
+
+    function toggleSettingsMenu() {
+      const menu = document.getElementById('settingsMenu');
+      const btn = document.getElementById('btn-settings');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      btn.classList.toggle('is-open', willOpen);
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('settingsMenu');
+      const btn = document.getElementById('btn-settings');
+      if (!menu || !btn) return;
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+        btn.classList.remove('is-open');
+      }
+    });
+
+    function setTheme(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('theme-light', isLight);
+
+      const optDark = document.getElementById('opt-dark');
+      const optLight = document.getElementById('opt-light');
+      if (optDark && optLight) {
+        if (isLight) {
+          optLight.style.borderColor = 'var(--accent-primary)';
+          optLight.style.color = 'var(--accent-primary)';
+          optLight.style.background = 'rgba(var(--accent-rgb), 0.12)';
+          optLight.classList.remove('opacity-70');
+          optDark.style.borderColor = 'rgba(100,116,139,0.25)';
+          optDark.style.color = '';
+          optDark.style.background = 'transparent';
+          optDark.classList.add('opacity-70');
+        } else {
+          optDark.style.borderColor = 'var(--accent-bright)';
+          optDark.style.color = 'var(--accent-bright)';
+          optDark.style.background = 'rgba(var(--accent-rgb), 0.12)';
+          optDark.classList.remove('opacity-70');
+          optLight.style.borderColor = 'rgba(100,116,139,0.25)';
+          optLight.style.color = '';
+          optLight.style.background = 'transparent';
+          optLight.classList.add('opacity-70');
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.contains('theme-light');
+      setTheme(isLight ? 'dark' : 'light');
+    }
+
+    function setAccent(accent) {
+      document.body.classList.toggle('accent-magenta', accent === 'magenta');
+      const cBtn = document.getElementById('opt-cyan');
+      const mBtn = document.getElementById('opt-magenta');
+      if (cBtn && mBtn) {
+        cBtn.classList.toggle('opacity-70', accent !== 'cyan');
+        mBtn.classList.toggle('opacity-70', accent !== 'magenta');
+      }
+    }
+
+    function copyReactJSX() {
+      const reactCode = `import React, { useState, useRef, useEffect } from 'react';
+
+export type NavTabId =
+  | 'home'
+  | 'maintenance'
+  | 'specs360'
+  | 'simulators'
+  | 'inspections'
+  | 'troubleshooting'
+  | 'vendors';
+
+const TABS: { id: Exclude<NavTabId, 'home'>; label: string }[] = [
+  { id: 'maintenance', label: 'תוכנית אחזקה' },
+  { id: 'specs360', label: 'מפרט ציוד 360°' },
+  { id: 'simulators', label: 'סימולטורים' },
+  { id: 'inspections', label: 'טפסי ביקורת' },
+  { id: 'troubleshooting', label: 'איתור תקלות' },
+  { id: 'vendors', label: 'ספקים וקבלנים' },
+];
+
+export function ElectroHubTopNavbar({
+  activeTab = 'home',
+  onSelectTab,
+  onOpenSettings,
+}: {
+  activeTab?: NavTabId;
+  onSelectTab?: (tab: NavTabId) => void;
+  onOpenSettings?: () => void;
+}) {
+  const [current, setCurrent] = useState<NavTabId>(activeTab);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, opacity: 0 });
+  const [hoverPill, setHoverPill] = useState({ left: 0, width: 0, opacity: 0 });
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    setCurrent(activeTab);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (current === 'home') {
+      setIndicator((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
+    const el = tabRefs.current[current];
+    if (el) {
+      setIndicator({
+        left: el.offsetLeft + 12,
+        width: Math.max(20, el.offsetWidth - 24),
+        opacity: 1,
+      });
+    }
+  }, [current]);
+
+  const handleSelect = (id: NavTabId) => {
+    setCurrent(id);
+    onSelectTab?.(id);
+  };
+
+  return (
+    <header dir="rtl" className="w-full pt-5 px-4 select-none">
+      <nav
+        aria-label="ניווט ראשי ElectroHub"
+        className="relative w-[calc(100%-32px)] max-w-[1220px] h-[56px] mx-auto rounded-[14px] px-3 sm:px-4 bg-[#0D131B]/90 backdrop-blur-md border border-sky-400/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_12px_32px_-8px_rgba(0,0,0,0.75)] flex items-center justify-between gap-2 sm:gap-3"
+      >
+        {/* Right Anchor: Home Icon Only */}
+        <button
+          type="button"
+          aria-label="דף הבית"
+          onClick={() => handleSelect('home')}
+          className={\`w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 transition-all \${
+            current === 'home'
+              ? 'text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.55)]'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-sky-400/10'
+          }\`}
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5.5 8.5V20h13V8.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
+        </button>
+
+        {/* Vertical Hairline Separator 1 */}
+        <div className="relative w-[1px] h-6 shrink-0 bg-gradient-to-b from-transparent via-sky-400/35 to-transparent">
+          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[3px] h-[3px] rounded-full bg-sky-400 shadow-[0_0_6px_#38BDF8]" />
+        </div>
+
+        {/* Center Zone: 6 Pure Text Tabs */}
+        <div
+          onMouseLeave={() => setHoverPill((p) => ({ ...p, opacity: 0 }))}
+          className="relative flex-1 h-full flex items-center justify-between sm:justify-center gap-1 lg:gap-2 overflow-x-auto px-1"
+        >
+          <div
+            style={{ left: hoverPill.left, width: hoverPill.width, opacity: hoverPill.opacity }}
+            className="absolute top-1.5 bottom-1.5 rounded-[9px] bg-sky-400/10 pointer-events-none transition-all duration-300 ease-out"
+          />
+          <div
+            style={{ left: indicator.left, width: indicator.width, opacity: indicator.opacity }}
+            className="absolute bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#0093C9] to-[#38BDF8] shadow-[0_0_10px_#38BDF8] pointer-events-none transition-all duration-300 ease-out"
+          />
+
+          {TABS.map((tab) => {
+            const isActive = current === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => { tabRefs.current[tab.id] = el; }}
+                type="button"
+                onClick={() => handleSelect(tab.id)}
+                onMouseEnter={(e) => {
+                  const target = e.currentTarget;
+                  setHoverPill({ left: target.offsetLeft, width: target.offsetWidth, opacity: 1 });
+                }}
+                className={\`relative z-10 flex-1 h-full px-3 sm:px-4 flex items-center justify-center text-[15.5px] whitespace-nowrap transition-colors \${
+                  isActive
+                    ? 'text-slate-50 font-bold drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]'
+                    : 'text-slate-400 font-medium hover:text-slate-200'
+                }\`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Vertical Hairline Separator 2 */}
+        <div className="relative w-[1px] h-6 shrink-0 bg-gradient-to-b from-transparent via-sky-400/35 to-transparent">
+          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[3px] h-[3px] rounded-full bg-sky-400 shadow-[0_0_6px_#38BDF8]" />
+        </div>
+
+        {/* Left Anchor: Settings Icon Only */}
+        <button
+          type="button"
+          aria-label="הגדרות"
+          onClick={onOpenSettings}
+          className="group w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 text-slate-400 hover:text-slate-200 hover:bg-sky-400/10 transition-colors"
+        >
+          <svg className="w-5 h-5 transition-transform duration-500 group-hover:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+  );
+}
+`;
+
+      const ta = document.createElement('textarea');
+      ta.value = reactCode;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const mini = document.getElementById('miniCopyBtn');
+        if (mini) {
+          mini.textContent = 'הועתק ✓';
+          setTimeout(() => { mini.textContent = 'העתק JSX'; }, 2000);
+        }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    window.addEventListener('DOMContentLoaded', initNavbar);
+  </script>
+</body>
+</html>
