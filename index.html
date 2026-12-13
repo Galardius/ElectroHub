@@ -963,26 +963,6 @@
     #workspace-views > .rx-embedded-tab {
       padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px)) !important;
     }
-    @media (max-width: 767px) {
-      #workspace-views > .rx-embedded-tab {
-        padding-inline: 16px !important;
-      }
-    }
-
-    @media (min-width: 768px) {
-      #view-schedule.rx-embedded-tab {
-        max-width: var(--eh-max-width, 1600px);
-        margin-inline: auto;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      html.rx-cockpit-mode #breadcrumb-bar {
-        display: none !important;
-      }
-      html.rx-cockpit-mode #main-workspace-content {
-        padding-top: 0;
-      }
-    }
 
     /* ---------------- Integrated Full-Width Sticky Precision Navbar (RTL) ---------------- */
     .eh-floating-header {
@@ -1414,7 +1394,8 @@
       #drawer-backdrop,
       #hamburger-btn-mobile,
       #hamburger-btn-desktop,
-      #breadcrumb-bar,
+      #persistent-shell-header-root,
+      #branch-context-nav,
       header,
       .eh-ambient-backdrop,
       .no-print {
@@ -1621,154 +1602,152 @@
             <!-- VERTICAL SEPARATOR 2 -->
             <div class="hud-separator" aria-hidden="true"></div>
 
-            <!-- 3. LEFT ANCHOR (RTL END): SETTINGS ICON + COMPACT POPOVER -->
-            <div class="relative shrink-0">
-              <button
-                id="btn-settings"
-                type="button"
-                onclick="toggleHudSettingsMenu()"
-                aria-label="הגדרות"
-                aria-expanded="false"
-                aria-controls="settingsMenu"
-                title="הגדרות"
-                class="hud-icon-btn w-11 h-11 md:w-10 md:h-10 rounded-[10px] flex items-center justify-center cursor-pointer"
-              >
-                <svg class="gear-svg w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                </svg>
-              </button>
-
-              <!-- Compact Sci-Fi HUD Settings Popover -->
-              <div
-                id="settingsMenu"
-                class="hud-popover hidden absolute left-0 top-[calc(100%+10px)] w-64 rounded-[14px] p-3.5 z-50 backdrop-blur-xl transition-all"
-              >
-              <!-- Theme Mode Switch -->
-              <div class="mb-3">
-                <div class="text-[11px] font-semibold opacity-65 mb-1.5">מצב תצוגה</div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button
-                    id="hud-opt-dark"
-                    type="button"
-                    onclick="setThemeMode('dark')"
-                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                  >
-                    מצב כהה
-                  </button>
-                  <button
-                    id="hud-opt-light"
-                    type="button"
-                    onclick="setThemeMode('light')"
-                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                  >
-                    מצב בהיר
-                  </button>
-                </div>
-              </div>
-
-              <!-- Accent Color Switch -->
-              <div class="mb-3">
-                <div class="text-[11px] font-semibold opacity-65 mb-1.5">צבע הדגשה</div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button
-                    id="hud-opt-cyan"
-                    type="button"
-                    onclick="applyColorTheme('core')"
-                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                  >
-                    ציאן (ברזילי)
-                  </button>
-                  <button
-                    id="hud-opt-magenta"
-                    type="button"
-                    onclick="applyColorTheme('fusion')"
-                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                  >
-                    מג׳נטה
-                  </button>
-                </div>
-              </div>
-
-              <!-- Quick Actions -->
-              <div class="flex flex-col gap-1.5">
+            <!-- 3. LEFT ANCHOR (RTL END): DISCREET NOTIFICATIONS + SETTINGS POPOVER -->
+            <div class="eh-header-actions-group">
+              <div class="relative shrink-0">
                 <button
+                  id="bell-btn"
                   type="button"
-                  onclick="toggleHudSettingsMenu(false); navigateTo('settings');"
-                  class="hud-popover-action w-full py-2 px-3 rounded-[8px] text-xs font-bold cursor-pointer text-center"
+                  aria-label="התראות ביקורות וליקויים"
+                  aria-expanded="false"
+                  aria-controls="bell-dropdown"
+                  title="התראות ביקורות וליקויים"
+                  class="hud-icon-btn w-11 h-11 md:w-10 md:h-10 rounded-[10px] flex items-center justify-center cursor-pointer relative"
                 >
-                  כל ההגדרות וערכות הנושא
+                  <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                  <span id="bell-count" dir="ltr" class="hidden absolute top-1 left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
                 </button>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onclick="toggleHudSettingsMenu(false); window.openSmartSearch && window.openSmartSearch();"
-                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
-                  >
-                    חיפוש מהיר
-                  </button>
-                  <button
-                    type="button"
-                    onclick="toggleHudSettingsMenu(false); toggleDrawer(true);"
-                    class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
-                  >
-                    עץ ניווט מלא
-                  </button>
+
+                <div id="bell-dropdown" class="hidden eh-bell-popover eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl flex flex-col gap-3 font-body">
+                  <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+                    <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
+                    <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
+                    <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
+                    <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
+                    <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+                  </div>
                 </div>
+              </div>
+
+              <div class="relative shrink-0">
+                <button
+                  id="btn-settings"
+                  type="button"
+                  onclick="toggleHudSettingsMenu()"
+                  aria-label="הגדרות"
+                  aria-expanded="false"
+                  aria-controls="settingsMenu"
+                  title="הגדרות"
+                  class="hud-icon-btn w-11 h-11 md:w-10 md:h-10 rounded-[10px] flex items-center justify-center cursor-pointer"
+                >
+                  <svg class="gear-svg w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                </button>
+
+                <!-- Compact Sci-Fi HUD Settings Popover -->
+                <div
+                  id="settingsMenu"
+                  class="hud-popover hidden absolute left-0 top-[calc(100%+10px)] w-64 rounded-[14px] p-3.5 z-50 backdrop-blur-xl transition-all"
+                >
+                <!-- Theme Mode Switch -->
+                <div class="mb-3">
+                  <div class="text-[11px] font-semibold opacity-65 mb-1.5">מצב תצוגה</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button
+                      id="hud-opt-dark"
+                      type="button"
+                      onclick="setThemeMode('dark')"
+                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                    >
+                      מצב כהה
+                    </button>
+                    <button
+                      id="hud-opt-light"
+                      type="button"
+                      onclick="setThemeMode('light')"
+                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                    >
+                      מצב בהיר
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Accent Color Switch -->
+                <div class="mb-3">
+                  <div class="text-[11px] font-semibold opacity-65 mb-1.5">צבע הדגשה</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button
+                      id="hud-opt-cyan"
+                      type="button"
+                      onclick="applyColorTheme('core')"
+                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                    >
+                      ציאן (ברזילי)
+                    </button>
+                    <button
+                      id="hud-opt-magenta"
+                      type="button"
+                      onclick="applyColorTheme('fusion')"
+                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
+                    >
+                      מג׳נטה
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    onclick="toggleHudSettingsMenu(false); navigateTo('settings');"
+                    class="hud-popover-action w-full py-2 px-3 rounded-[8px] text-xs font-bold cursor-pointer text-center"
+                  >
+                    כל ההגדרות וערכות הנושא
+                  </button>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onclick="toggleHudSettingsMenu(false); window.openSmartSearch && window.openSmartSearch();"
+                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
+                    >
+                      חיפוש מהיר
+                    </button>
+                    <button
+                      type="button"
+                      onclick="toggleHudSettingsMenu(false); toggleDrawer(true);"
+                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
+                    >
+                      עץ ניווט מלא
+                    </button>
+                  </div>
+                </div>
+              </div>
               </div>
             </div>
-          </div>
           </div>
         </nav>
       </header>
 
-      <!-- 3. MAIN WORKSPACE -->
-      <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4 pb-6">
+      <!-- 3. MAIN WORKSPACE: PERSISTENT BRANDING/SEARCH + SINGLE DYNAMIC CONTENT AREA -->
+      <main id="workspace-views" class="w-full flex-1 flex flex-col pb-6">
 
-        <!-- Inline Secondary Context Bar (Non-sticky, Normal Page Flow — Hidden on Home) -->
-        <div id="breadcrumb-bar" class="eh-context-bar no-print">
-          <div class="eh-context-start">
-            <button id="internal-back-btn" type="button" onclick="navigateBack()" class="eh-back-btn hidden" aria-label="חזרה אחורה" title="חזרה אחורה">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-              <span class="eh-back-btn-label">חזרה</span>
-            </button>
-            <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0" aria-label="פירורי לחם"></nav>
-          </div>
+        <!-- Shared Persistent Application Shell Header (Mounted once, visible on all routes, natural scroll) -->
+        <div id="persistent-shell-header-root" class="w-full no-print"></div>
 
-          <div class="eh-context-end">
-            <button id="smart-search-trigger" type="button" onclick="window.openSmartSearch && window.openSmartSearch()" aria-label="חיפוש חכם (Ctrl+K)" title="חיפוש חכם (Ctrl+K)" class="eh-context-icon-btn">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
-            </button>
+        <!-- Single Dynamic Content Region (Only active route view renders here) -->
+        <div id="dynamic-content-region" class="eh-dynamic-region w-full flex-1 flex flex-col">
 
-            <span class="eh-context-sep" aria-hidden="true"></span>
-
-            <div class="relative">
-              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="eh-context-icon-btn">
-                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
-                <span id="bell-count" dir="ltr" class="hidden absolute top-0.5 left-0.5 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
-              </button>
-
-              <div id="bell-dropdown" class="hidden eh-bell-popover eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl flex flex-col gap-3 font-body">
-                <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
-                  <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
-                  <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
-                  <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                </div>
-                <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
-                  <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
-                  <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- HOME VIEW (React + OGL ElectricLogo Island) -->
+        <!-- HOME VIEW (Central Interactive Reactor HUD + 6 Navigation Cards only) -->
         <section id="view-home" class="hidden flex-col shrink-0">
           <div id="home-react-root" class="w-full flex-1 flex flex-col">
             <!-- Initial Skeleton Shimmer while React island mounts -->
@@ -1807,37 +1786,47 @@
           </div>
         </section>
 
-        <!-- SCHEDULE VIEW (Iteration 2.2 — Unified Maintenance Planning Workspace) -->
-        <section id="view-schedule" class="eh-page hidden flex-col flex-1">
-          <header class="eh-page-header">
-            <div class="eh-page-header-row">
-              <div class="eh-page-heading">
-                <h1 id="schedule-title" class="eh-page-title"></h1>
-                <p id="schedule-subtitle" class="eh-page-subtitle"></p>
-              </div>
-              <div class="eh-page-actions no-print">
-                <div id="schedule-view-tabs" role="tablist" aria-label="תצוגת תקופה" class="eh-segmented"></div>
-                <button type="button" data-sched-print="true" class="eh-btn-secondary">
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
-                  <span>הדפס A4</span>
+        <!-- SCHEDULE VIEW (Iteration 2.2.1 — Quarterly Maintenance Calendar) -->
+        <section id="view-schedule" class="eh-page eh-cal-page hidden flex-col flex-1">
+          <div class="eh-cal-top">
+            <h1 id="schedule-title" class="eh-cal-page-title">תוכנית טיפולים ותחזוקה שנתית</h1>
+            <div class="eh-cal-print-wrap no-print">
+              <button
+                type="button"
+                id="schedule-print-trigger"
+                class="eh-cal-print-trigger"
+                aria-label="אפשרויות הדפסת A4"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                title="הדפסת לוח טיפולים (A4)"
+              >
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">print</span>
+              </button>
+              <div id="schedule-print-menu" class="eh-cal-print-menu" role="menu" aria-hidden="true">
+                <button type="button" role="menuitem" class="eh-cal-print-opt" data-cal-print-mode="quarter">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">calendar_view_month</span>
+                  <span>הדפסת רבעון נוכחי</span>
+                </button>
+                <button type="button" role="menuitem" class="eh-cal-print-opt" data-cal-print-mode="month">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">today</span>
+                  <span>הדפסת חודש נוכחי</span>
+                </button>
+                <button type="button" role="menuitem" class="eh-cal-print-opt" data-cal-print-mode="year">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">view_column</span>
+                  <span>הדפסת תוכנית שנתית</span>
                 </button>
               </div>
             </div>
-          </header>
-
-          <div class="eh-sched-controls no-print">
-            <div class="eh-sched-controls-row">
-              <div id="schedule-period-nav" class="eh-sched-period-nav"></div>
-              <div id="schedule-legend" class="eh-sched-legend" aria-label="מקרא תדירויות תחזוקה"></div>
-            </div>
-            <div class="eh-sched-controls-row eh-sched-controls-secondary">
-              <div id="schedule-week-filter" class="eh-sched-week-filter"></div>
-              <div id="schedule-filter-meta" class="eh-sched-filter-meta"></div>
-            </div>
           </div>
 
-          <div id="schedule-desktop-root" class="eh-sched-desktop"></div>
-          <div id="schedule-mobile-root" class="eh-sched-mobile"></div>
+          <div class="eh-cal-qbar-wrap no-print">
+            <div id="schedule-quarter-nav" class="eh-cal-qbar"></div>
+          </div>
+
+          <div id="schedule-desktop-calendar" class="eh-cal-desktop"></div>
+          <div id="schedule-mobile-calendar" class="eh-cal-mobile"></div>
+
+          <div id="schedule-calendar-legend" class="eh-cal-legend no-print" aria-label="מקרא תדירויות תחזוקה"></div>
         </section>
 
         <!-- EQUIPMENT VIEW (690 Units Summary + Tabbed Searchable Explorer: 114 Inv / 14 Serials / 24 Beds) -->
@@ -2064,6 +2053,17 @@
 
         <!-- DYNAMIC BRANCH / PAGE VIEW (Reference Elevators Page & All Sub-Branches) -->
         <section id="view-branch" class="eh-page hidden flex-col flex-1">
+          <!-- Compact Contextual Sub-Navigation (Visible ONLY for nested routes) -->
+          <div id="branch-context-nav" class="eh-branch-context-nav hidden no-print">
+            <button id="internal-back-btn" type="button" onclick="navigateBack()" class="eh-back-btn" aria-label="חזרה לקטגוריה הקודמת" title="חזרה">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+              <span class="eh-back-btn-label">חזרה</span>
+            </button>
+            <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0" aria-label="נתיב ענף"></nav>
+          </div>
+
           <header class="eh-page-header">
             <div class="eh-page-header-row">
               <div class="eh-page-heading">
@@ -2201,12 +2201,15 @@
           </div>
         </section>
 
+        </div>
       </main>
     </div>
     <!-- Dedicated Desktop A4 Print Sheet for Inspection Forms (Visible ONLY in @media print) -->
     <div id="desktop-print-sheet" dir="rtl"></div>
     <!-- Isolated A4 Landscape Print Sheet for Maintenance Schedule (Iteration 2.2) -->
     <div id="schedule-print-sheet" dir="rtl" aria-hidden="true"></div>
+    <!-- Contextual Maintenance Detail Popover (Desktop) & Bottom Sheet (Mobile) -->
+    <div id="schedule-detail-layer" class="eh-cal-detail-layer no-print" aria-hidden="true"></div>
   </div>
 
   <!-- Slide-Out Side Navigation Drawer (Right Edge — Tree Navigation) -->
@@ -2397,6 +2400,14 @@
       const btn = document.getElementById('btn-settings');
       if (!menu || !btn) return;
       hudSettingsMenuOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      if (hudSettingsMenuOpen) {
+        const bellDropdown = document.getElementById('bell-dropdown');
+        const bellBtn = document.getElementById('bell-btn');
+        if (bellDropdown && !bellDropdown.classList.contains('hidden')) {
+          bellDropdown.classList.add('hidden');
+          if (bellBtn) bellBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
       menu.classList.toggle('hidden', !hudSettingsMenuOpen);
       btn.classList.toggle('is-open', hudSettingsMenuOpen);
       btn.setAttribute('aria-expanded', String(hudSettingsMenuOpen));
@@ -3612,8 +3623,10 @@
       if (bellBtn && bellDropdown) {
         bellBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          bellDropdown.classList.toggle('hidden');
-          bellBtn.setAttribute('aria-expanded', String(!bellDropdown.classList.contains('hidden')));
+          const willOpen = bellDropdown.classList.contains('hidden');
+          if (willOpen && hudSettingsMenuOpen) toggleHudSettingsMenu(false);
+          bellDropdown.classList.toggle('hidden', !willOpen);
+          bellBtn.setAttribute('aria-expanded', String(willOpen));
         });
         document.addEventListener('click', (e) => {
           if (!bellDropdown.classList.contains('hidden') && !bellDropdown.contains(e.target) && !bellBtn.contains(e.target)) {
@@ -3865,22 +3878,19 @@
     }
 
     function renderBreadcrumbs(path) {
+      const contextNav = document.getElementById('branch-context-nav');
       const trailEl = document.getElementById('breadcrumb-trail');
-      const backBtn = document.getElementById('internal-back-btn');
-      if (!trailEl) return;
-      if (path === 'home' || !PATH_MAP[path]) {
+      if (!contextNav || !trailEl) return;
+
+      // Show compact contextual breadcrumbs ONLY inside nested routes (e.g., equipment/elevators)
+      if (!path || !path.includes('/') || !PATH_MAP[path]) {
         trailEl.innerHTML = '';
-        trailEl.classList.add('hidden');
-        if (backBtn) backBtn.classList.add('hidden');
+        contextNav.classList.add('hidden');
         return;
       }
-      trailEl.classList.remove('hidden');
-      if (backBtn) backBtn.classList.remove('hidden');
 
-      const homeLabel = PATH_MAP['home'] ? PATH_MAP['home'].node.label : 'בית';
-      const segments = [{ path: 'home', label: homeLabel }, ...PATH_MAP[path].trail];
-
-      const homeIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`;
+      contextNav.classList.remove('hidden');
+      const segments = PATH_MAP[path].trail || [];
       const sepSvg = `<span class="breadcrumb-sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span>`;
 
       trailEl.innerHTML = `<ol class="breadcrumb-list">${segments.map((seg, idx) => {
@@ -3888,8 +3898,7 @@
         if (isLast) {
           return `<li class="breadcrumb-item"><span class="breadcrumb-current" aria-current="page">${esc(seg.label)}</span></li>`;
         }
-        const icon = idx === 0 ? homeIconSvg : '';
-        return `<li class="breadcrumb-item"><a href="#${esc(seg.path)}" onclick="event.preventDefault(); navigateTo('${seg.path}')" class="breadcrumb-link">${icon}<span>${esc(seg.label)}</span></a>${sepSvg}</li>`;
+        return `<li class="breadcrumb-item"><a href="#${esc(seg.path)}" onclick="event.preventDefault(); navigateTo('${seg.path}')" class="breadcrumb-link"><span>${esc(seg.label)}</span></a>${sepSvg}</li>`;
       }).join('')}</ol>`;
     }
 
@@ -3908,10 +3917,14 @@
     }
     window.selectReactorTab = selectReactorTab;
 
+    let currentVisibleViewEl = null;
+
     function navigateTo(path, closeDrawerAfter = false, skipHash = false) {
       if (!PATH_MAP[path]) path = 'home';
+      const prevViewEl = currentVisibleViewEl;
       currentPath = path;
       document.documentElement.classList.toggle('eh-home-route', path === 'home');
+      document.documentElement.classList.remove('rx-cockpit-mode');
 
       // Auto-expand ancestors in sidebar tree
       const parts = path.split('/');
@@ -3933,54 +3946,28 @@
         'view-settings',
       ].map(id => document.getElementById(id));
 
-      allViews.forEach(v => {
-        if (!v) return;
-        v.classList.add('hidden');
-        v.classList.remove('flex', 'rx-embedded-tab');
-      });
-
-      let activeViewEl = null;
-
-      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
-      const isHomeDesktop = !isAdapted && path === 'home';
-      document.documentElement.classList.toggle('rx-cockpit-mode', isHomeDesktop);
+      let targetViewEl = null;
 
       if (path === 'home') {
-        const homeEl = document.getElementById('view-home');
-        if (homeEl) {
-          homeEl.classList.remove('hidden');
-          homeEl.classList.add('flex');
-        }
-        if (isHomeDesktop) {
-          const scheduleEl = document.getElementById('view-schedule');
-          if (scheduleEl) {
-            scheduleEl.classList.remove('hidden');
-            scheduleEl.classList.add('flex', 'rx-embedded-tab');
-          }
-          window.__reactorActiveTab = 'schedule';
-          activeViewEl = scheduleEl || homeEl;
-          window.dispatchEvent(new CustomEvent('eh-reactor-tab-change', { detail: { tab: 'schedule' } }));
-        } else {
-          activeViewEl = homeEl;
-        }
+        targetViewEl = document.getElementById('view-home');
         if (typeof window.__loadHomeIsland === 'function') window.__loadHomeIsland();
       } else if (REACTOR_TABS.includes(path)) {
-        // Standalone internal workspace view on both desktop and mobile
-        activeViewEl = document.getElementById(`view-${path}`);
-        if (activeViewEl) {
-          if (path === 'inspections') {
-            const dateEl = document.getElementById('insp-date');
-            if (dateEl) dateEl.value = formatStamp();
-          }
-          activeViewEl.classList.remove('hidden');
-          activeViewEl.classList.add('flex');
+        targetViewEl = document.getElementById(`view-${path}`);
+        if (path === 'inspections') {
+          const dateEl = document.getElementById('insp-date');
+          if (dateEl) dateEl.value = formatStamp();
         }
+        window.__reactorActiveTab = path;
       } else if (path === 'settings') {
-        document.getElementById('settings-title').textContent = PATH_MAP[path].node.label;
-        activeViewEl = document.getElementById('view-settings');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
+        targetViewEl = document.getElementById('view-settings');
+        const settingsTitle = document.getElementById('settings-title');
+        if (settingsTitle) settingsTitle.textContent = PATH_MAP[path].node.label;
       } else {
+        targetViewEl = document.getElementById('view-branch');
+      }
+
+      const prepareBranchView = () => {
+        if (path === 'home' || REACTOR_TABS.includes(path) || path === 'settings') return;
         const entry = PATH_MAP[path];
         const titleEl = document.getElementById('branch-title');
         const subEl = document.getElementById('branch-subtitle');
@@ -4054,26 +4041,54 @@
             `;
           }).join('');
         }
+      };
 
-        activeViewEl = document.getElementById('view-branch');
-        activeViewEl.classList.remove('hidden');
-        activeViewEl.classList.add('flex');
-      }
+      const applyViewSwap = () => {
+        prepareBranchView();
+        renderBreadcrumbs(path);
 
-      renderBreadcrumbs(path);
+        allViews.forEach(v => {
+          if (!v) return;
+          v.classList.add('hidden');
+          v.classList.remove('flex', 'rx-embedded-tab');
+        });
+
+        if (targetViewEl) {
+          targetViewEl.classList.remove('hidden');
+          targetViewEl.classList.add('flex');
+        }
+
+        currentVisibleViewEl = targetViewEl;
+        window.dispatchEvent(new CustomEvent('eh-route-change', { detail: { path } }));
+        handleContactsWindowScroll();
+        if (window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      };
+
       renderDrawerTree();
       renderDesktopQuickNav();
-      handleContactsWindowScroll();
 
       if (!skipHash && window.location.hash !== '#' + path) {
         history.pushState(null, '', '#' + path);
       }
       if (closeDrawerAfter && drawerOpen) toggleDrawer(false);
       if (hudSettingsMenuOpen) toggleHudSettingsMenu(false);
-      window.scrollTo({ top: 0, behavior: 'instant' });
 
-      if (activeViewEl && typeof window.EH_ANIMATE_VIEW === 'function') {
-        window.EH_ANIMATE_VIEW(activeViewEl);
+      const bellDropdown = document.getElementById('bell-dropdown');
+      const bellBtn = document.getElementById('bell-btn');
+      if (bellDropdown && !bellDropdown.classList.contains('hidden')) {
+        bellDropdown.classList.add('hidden');
+        if (bellBtn) bellBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      if (typeof window.EH_TRANSITION_VIEW === 'function') {
+        window.EH_TRANSITION_VIEW(prevViewEl, targetViewEl, applyViewSwap);
+      } else {
+        applyViewSwap();
+        if (targetViewEl && typeof window.EH_ANIMATE_VIEW === 'function') {
+          window.EH_ANIMATE_VIEW(targetViewEl);
+        }
       }
     }
 

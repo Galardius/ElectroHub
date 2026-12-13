@@ -1,1103 +1,1025 @@
 /* ==========================================================================
-   ElectroHub 3.0 — Maintenance Schedule Workspace Styles (Iteration 2.2)
+   ElectroHub 3.0 — Quarterly Maintenance Calendar Styles (Iteration 2.2.1)
    Industrial Sci-Fi · Precision Engineering · Graphite & Ice Blue
-   Reuses Iteration 2.1 internalShell tokens, zero nested card boxing,
-   theme-invariant semantic maintenance frequency colors, mobile-first zero
-   horizontal overflow, and isolated A4 landscape black-and-white print sheet.
+   Three symmetrical monthly panels · Four aligned maintenance weeks per month
+   Glowing 7.5px semantic indicators · Contextual Popover & Mobile Bottom Sheet
+   Isolated A4 Landscape institutional black-and-white print sheet preserved.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   01. SEMANTIC MAINTENANCE FREQUENCY TOKENS (Consistent across all 6 themes)
+   01. SEMANTIC MAINTENANCE COLOR TOKENS (Consistent across all 6 themes)
    -------------------------------------------------------------------------- */
 :root {
-  /* Light Mode — WCAG AA (>= 4.5:1 text contrast on light tinted badges) */
-  --eh-freq-monthly-text: #047857;
-  --eh-freq-monthly-bg: rgba(16, 185, 129, 0.11);
-  --eh-freq-monthly-border: rgba(4, 120, 87, 0.28);
-  --eh-freq-monthly-dot: #10B981;
+  --eh-cal-dot-monthly: #10B981;
+  --eh-cal-dot-quarterly: #F97316;
+  --eh-cal-dot-annual: #3B82F6;
+  --eh-cal-dot-external: #A855F7;
+  --eh-cal-dot-neutral: #64748B;
 
-  --eh-freq-quarterly-text: #C2410C;
-  --eh-freq-quarterly-bg: rgba(249, 115, 22, 0.11);
-  --eh-freq-quarterly-border: rgba(194, 65, 12, 0.28);
-  --eh-freq-quarterly-dot: #F97316;
+  --eh-cal-glow-monthly: rgba(16, 185, 129, 0.35);
+  --eh-cal-glow-quarterly: rgba(249, 115, 22, 0.35);
+  --eh-cal-glow-annual: rgba(59, 130, 246, 0.35);
+  --eh-cal-glow-external: rgba(168, 85, 247, 0.35);
+  --eh-cal-glow-neutral: rgba(100, 116, 139, 0.25);
 
-  --eh-freq-annual-text: #1D4ED8;
-  --eh-freq-annual-bg: rgba(59, 130, 246, 0.11);
-  --eh-freq-annual-border: rgba(29, 78, 216, 0.28);
-  --eh-freq-annual-dot: #3B82F6;
-
-  --eh-freq-external-text: #7E22CE;
-  --eh-freq-external-bg: rgba(168, 85, 247, 0.11);
-  --eh-freq-external-border: rgba(126, 34, 206, 0.28);
-  --eh-freq-external-dot: #A855F7;
+  --eh-cal-external-text: #7E22CE;
 }
 
 html.dark {
-  /* Dark Mode — Reference accents (#34D399, #FB923C, #60A5FA, #C084FC) */
-  --eh-freq-monthly-text: #6EE7B7;
-  --eh-freq-monthly-bg: rgba(52, 211, 153, 0.14);
-  --eh-freq-monthly-border: rgba(52, 211, 153, 0.34);
-  --eh-freq-monthly-dot: #34D399;
+  --eh-cal-dot-monthly: #34D399;
+  --eh-cal-dot-quarterly: #FB923C;
+  --eh-cal-dot-annual: #60A5FA;
+  --eh-cal-dot-external: #C084FC;
+  --eh-cal-dot-neutral: #94A3B8;
 
-  --eh-freq-quarterly-text: #FDBA74;
-  --eh-freq-quarterly-bg: rgba(251, 146, 60, 0.14);
-  --eh-freq-quarterly-border: rgba(251, 146, 60, 0.36);
-  --eh-freq-quarterly-dot: #FB923C;
+  --eh-cal-glow-monthly: rgba(52, 211, 153, 0.55);
+  --eh-cal-glow-quarterly: rgba(251, 146, 60, 0.55);
+  --eh-cal-glow-annual: rgba(96, 165, 250, 0.55);
+  --eh-cal-glow-external: rgba(192, 132, 252, 0.58);
+  --eh-cal-glow-neutral: rgba(148, 163, 184, 0.35);
 
-  --eh-freq-annual-text: #93C5FD;
-  --eh-freq-annual-bg: rgba(96, 165, 250, 0.15);
-  --eh-freq-annual-border: rgba(96, 165, 250, 0.36);
-  --eh-freq-annual-dot: #60A5FA;
-
-  --eh-freq-external-text: #D8B4FE;
-  --eh-freq-external-bg: rgba(192, 132, 252, 0.15);
-  --eh-freq-external-border: rgba(192, 132, 252, 0.38);
-  --eh-freq-external-dot: #C084FC;
+  --eh-cal-external-text: #D8B4FE;
 }
 
 /* --------------------------------------------------------------------------
-   02. OPERATIONAL COMMAND STRIP & PERIOD NAVIGATION
+   02. WORKSPACE SHELL & CENTERED HEADER
    -------------------------------------------------------------------------- */
-.eh-sched-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+#view-schedule.eh-cal-page {
+  gap: 16px;
+  padding-top: 6px;
+  padding-bottom: 28px;
 }
 
-.eh-sched-controls-row {
+.eh-cal-top {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
+  justify-content: center;
+  min-height: 36px;
 }
 
-.eh-sched-controls-secondary {
-  padding-top: 10px;
-  border-top: 1px solid var(--eh-border);
+.eh-cal-page-title {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--eh-text-primary);
+  text-align: center;
+  padding-inline: 44px;
 }
 
-.eh-sched-period-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+/* Discreet Print Action (Top Inline-End Corner, Zero Visual Clutter) */
+.eh-cal-print-wrap {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
 }
 
-.eh-sched-seg-btn {
+.eh-cal-print-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 5px 12px;
-  border-radius: 9px;
-  font-family: 'Heebo', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--eh-border);
+  background: color-mix(in srgb, var(--eh-surface-card) 82%, transparent);
+  color: var(--eh-text-secondary);
   cursor: pointer;
   transition:
     color var(--eh-dur-fast, 140ms) ease,
-    background-color var(--eh-dur-hover, 220ms) ease,
     border-color var(--eh-dur-hover, 220ms) ease,
-    box-shadow var(--eh-dur-hover, 220ms) ease;
+    background-color var(--eh-dur-hover, 220ms) ease;
 }
 
-.eh-sched-seg-btn:focus-visible,
-.eh-sched-today-btn:focus-visible,
-.eh-sched-month-select:focus-visible,
-.eh-sched-row:focus-visible,
-.eh-sched-m-trigger:focus-visible {
+.eh-cal-print-trigger:hover,
+.eh-cal-print-trigger[aria-expanded='true'] {
+  color: var(--eh-accent);
+  border-color: color-mix(in srgb, var(--eh-accent) 45%, var(--eh-border));
+  background: var(--eh-surface-elevated);
+}
+
+.eh-cal-print-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 196px;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--eh-border-subtle);
+  background: var(--eh-surface-card);
+  box-shadow: var(--eh-shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.98);
+  transition:
+    opacity 150ms ease,
+    transform 180ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    visibility 150ms ease;
+}
+
+.eh-cal-print-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.eh-cal-print-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--eh-text-primary);
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.eh-cal-print-opt:hover {
+  background: color-mix(in srgb, var(--eh-accent) 11%, transparent);
+  color: var(--eh-accent);
+}
+
+/* --------------------------------------------------------------------------
+   03. COMPACT CENTERED QUARTER SEGMENTED CONTROL (Animated Sliding Thumb)
+   -------------------------------------------------------------------------- */
+.eh-cal-qbar-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.eh-cal-qbar {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  padding: 4px;
+  border-radius: 13px;
+  border: 1px solid var(--eh-border);
+  background: color-mix(in srgb, var(--eh-bg-secondary) 86%, var(--eh-surface-card));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .eh-cal-qbar {
+  background: rgba(13, 19, 30, 0.84);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.eh-cal-qbar-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--eh-accent) 16%, var(--eh-surface-card));
+  border: 1px solid color-mix(in srgb, var(--eh-accent) 44%, transparent);
+  box-shadow:
+    0 2px 10px -4px color-mix(in srgb, var(--eh-accent) 36%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: translateX(calc(var(--q-index, 0) * -100%));
+  transition: transform 280ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+  pointer-events: none;
+  z-index: 0;
+}
+
+html.dark .eh-cal-qbar-thumb {
+  background: color-mix(in srgb, var(--eh-accent) 22%, var(--eh-surface-elevated));
+  border-color: color-mix(in srgb, var(--eh-accent) 56%, transparent);
+  box-shadow:
+    0 4px 16px -6px color-mix(in srgb, var(--eh-accent) 55%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.eh-cal-qbar-track {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+.eh-cal-qbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--eh-text-secondary);
+  font-family: 'Heebo', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.eh-cal-qbtn:hover {
+  color: var(--eh-text-primary);
+}
+
+.eh-cal-qbtn.is-active {
+  color: var(--eh-accent);
+  font-weight: 600;
+}
+
+html.dark .eh-cal-qbtn.is-active {
+  color: var(--eh-text-primary);
+}
+
+.eh-cal-qbtn:focus-visible,
+.eh-cal-row:focus-visible,
+.eh-cal-print-trigger:focus-visible,
+.eh-cal-print-opt:focus-visible,
+.eh-cal-mobile-arrow:focus-visible,
+.eh-cal-detail-close:focus-visible {
   outline: 2px solid var(--eh-accent);
   outline-offset: 2px;
 }
 
-.eh-sched-q-current {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--eh-accent);
-  flex-shrink: 0;
-}
-
-.eh-sched-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.eh-sched-month-select-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.eh-sched-month-select {
-  height: 38px;
-  padding: 0 12px 0 28px;
-  border-radius: 10px;
-  border: 1px solid var(--eh-border-subtle);
-  background-color: var(--eh-surface-card);
-  color: var(--eh-text-primary);
-  font-family: 'Heebo', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color var(--eh-dur-hover, 220ms) ease;
-}
-
-.eh-sched-month-select:hover {
-  border-color: color-mix(in srgb, var(--eh-accent) 48%, var(--eh-border-subtle));
-}
-
-.eh-sched-now-dot,
-.eh-sched-now-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--eh-accent) 14%, transparent);
-  color: var(--eh-accent);
-  font-family: 'Heebo', sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-.eh-sched-today-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--eh-accent) 40%, var(--eh-border));
-  background: color-mix(in srgb, var(--eh-accent) 10%, var(--eh-surface-card));
-  color: var(--eh-accent);
-  font-family: 'Heebo', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--eh-dur-fast, 140ms) ease,
-    border-color var(--eh-dur-fast, 140ms) ease;
-}
-
-.eh-sched-today-btn:hover {
-  background: color-mix(in srgb, var(--eh-accent) 18%, var(--eh-surface-card));
-  border-color: var(--eh-accent);
-}
-
-.eh-sched-period-caption,
-.eh-sched-year-note,
-.eh-sched-visible-count,
-.eh-sched-bar-label {
-  font-family: 'Heebo', sans-serif;
-  font-size: 13px;
-  color: var(--eh-text-secondary);
-}
-
-.eh-sched-year-summary {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.eh-sched-year-title {
-  font-family: 'Heebo', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--eh-text-primary);
-}
-
-.eh-sched-meta-sep {
-  color: var(--eh-text-secondary);
-  opacity: 0.6;
-}
-
-.eh-sched-week-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  min-width: 0;
-}
-
-.eh-sched-filter-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.eh-sched-count-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.85;
-}
-
-/* Discreet Semantic Legend */
-.eh-sched-legend {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-}
-
-.eh-sched-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Heebo', sans-serif;
-  font-size: 12.5px;
-  color: var(--eh-text-secondary);
-  white-space: nowrap;
-}
-
-.eh-legend-monthly {
-  background: var(--eh-freq-monthly-dot);
-}
-
-.eh-legend-quarterly {
-  background: var(--eh-freq-quarterly-dot);
-}
-
-.eh-legend-annual {
-  background: var(--eh-freq-annual-dot);
-}
-
-.eh-legend-external {
-  background: var(--eh-freq-external-dot);
-}
-
 /* --------------------------------------------------------------------------
-   03. SEMANTIC FREQUENCY & EXTERNAL BADGES (Non-Color-Only Identifiers)
+   04. THREE-MONTH SYMMETRICAL DESKTOP CALENDAR (Subgrid Horizontal Alignment)
    -------------------------------------------------------------------------- */
-.eh-freq-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  font-family: 'Heebo', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.eh-freq-badge.is-compact {
-  padding: 1px 6px;
-  font-size: 11px;
-  gap: 4px;
-}
-
-.eh-freq-monthly {
-  color: var(--eh-freq-monthly-text);
-  background: var(--eh-freq-monthly-bg);
-  border-color: var(--eh-freq-monthly-border);
-}
-
-.eh-freq-monthly .eh-freq-mark-dot {
-  background: var(--eh-freq-monthly-dot);
-}
-
-.eh-freq-quarterly {
-  color: var(--eh-freq-quarterly-text);
-  background: var(--eh-freq-quarterly-bg);
-  border-color: var(--eh-freq-quarterly-border);
-}
-
-.eh-freq-quarterly .eh-freq-mark-dot {
-  background: var(--eh-freq-quarterly-dot);
-}
-
-.eh-freq-annual {
-  color: var(--eh-freq-annual-text);
-  background: var(--eh-freq-annual-bg);
-  border-color: var(--eh-freq-annual-border);
-}
-
-.eh-freq-annual .eh-freq-mark-dot {
-  background: var(--eh-freq-annual-dot);
-}
-
-.eh-freq-external {
-  color: var(--eh-freq-external-text);
-  background: var(--eh-freq-external-bg);
-  border-color: var(--eh-freq-external-border);
-}
-
-.eh-freq-external .eh-freq-mark-diamond {
-  background: var(--eh-freq-external-dot);
-}
-
-.eh-freq-neutral {
-  color: var(--eh-text-secondary);
-  background: color-mix(in srgb, var(--eh-text-secondary) 10%, transparent);
-  border-color: var(--eh-border);
-}
-
-.eh-freq-mark-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-
-.eh-freq-mark-diamond {
-  width: 6px;
-  height: 6px;
-  border-radius: 1.5px;
-  transform: rotate(45deg);
-  flex-shrink: 0;
-}
-
-.eh-freq-mark-diamond.is-tiny {
-  width: 4px;
-  height: 4px;
-  background: var(--eh-freq-external-dot);
-}
-
-.eh-sched-event-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.eh-sched-event-stack.is-compact {
-  gap: 3px;
-}
-
-.eh-sched-event-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px 6px;
-}
-
-.eh-sched-badge-row {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-.eh-sched-week-tag {
-  font-family: 'JetBrains Mono', 'Heebo', monospace;
-  font-size: 11.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--eh-text-secondary);
-  white-space: nowrap;
-}
-
-.eh-sched-week-pill {
-  font-family: 'JetBrains Mono', 'Heebo', monospace;
-  font-size: 12.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--eh-text-primary);
-  white-space: nowrap;
-}
-
-.eh-sched-dash {
-  color: var(--eh-text-secondary);
-  opacity: 0.45;
-  font-size: 13px;
-}
-
-/* --------------------------------------------------------------------------
-   04. DESKTOP SCHEDULE MATRIX & DETAIL SPLIT (>= 768px)
-   -------------------------------------------------------------------------- */
-.eh-sched-desktop {
+.eh-cal-desktop {
   display: block;
 }
 
-.eh-sched-mobile {
+.eh-cal-mobile {
   display: none;
 }
 
-/* RTL Grid: Primary Matrix RIGHT (1fr), Detail Panel LEFT (340-400px) */
-.eh-sched-split {
+.eh-cal-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(330px, 33%, 400px);
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto repeat(4, minmax(0, auto));
+  column-gap: 18px;
+  row-gap: 0;
+  align-items: stretch;
 }
 
-.eh-sched-annual-layout {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.eh-cal-grid.has-unassigned-row {
+  grid-template-rows: auto repeat(4, minmax(0, auto)) auto;
 }
 
-.eh-sched-table-card {
+.eh-cal-grid.is-anim-next {
+  animation: ehCalSlideNext 240ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.eh-cal-grid.is-anim-prev {
+  animation: ehCalSlidePrev 240ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@keyframes ehCalSlideNext {
+  from {
+    opacity: 0.45;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ehCalSlidePrev {
+  from {
+    opacity: 0.45;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Single Continuous Precision Panel per Month (No Cards Inside Cards) */
+.eh-cal-month {
+  position: relative;
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  border-radius: 15px;
+  border: 1px solid var(--eh-border-subtle);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--eh-surface-elevated) 72%, var(--eh-surface-card)) 0%,
+    var(--eh-surface-card) 100%
+  );
+  box-shadow: var(--eh-shadow-card);
+  padding: 16px 18px;
   overflow: hidden;
-  padding: 0;
-  min-width: 0;
+  transition:
+    border-color var(--eh-dur-hover, 220ms) ease,
+    box-shadow var(--eh-dur-hover, 220ms) ease;
 }
 
-.eh-sched-table-wrap {
-  width: 100%;
-  overflow-x: auto;
+.eh-cal-month.has-unassigned-row {
+  grid-row: span 6;
 }
 
-.eh-sched-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: right;
-  font-family: 'Heebo', sans-serif;
+html.dark .eh-cal-month {
+  border-color: var(--eh-border);
+  background: linear-gradient(
+    180deg,
+    rgba(22, 31, 46, 0.82) 0%,
+    rgba(15, 22, 34, 0.9) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    var(--eh-shadow-card),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.eh-sched-table thead th {
-  padding: 12px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--eh-text-secondary);
-  background: var(--eh-bg-secondary);
+/* Minimal Technical Corner Accent Ticks */
+.eh-cal-month::before,
+.eh-cal-month::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity 220ms ease, border-color 220ms ease;
+}
+
+.eh-cal-month::before {
+  top: 7px;
+  right: 7px;
+  border-top: 1px solid var(--eh-border-subtle);
+  border-right: 1px solid var(--eh-border-subtle);
+  border-top-right-radius: 4px;
+}
+
+.eh-cal-month::after {
+  bottom: 7px;
+  left: 7px;
+  border-bottom: 1px solid var(--eh-border-subtle);
+  border-left: 1px solid var(--eh-border-subtle);
+  border-bottom-left-radius: 4px;
+}
+
+/* Current Month Restrained Illumination */
+.eh-cal-month.is-current-month {
+  border-color: color-mix(in srgb, var(--eh-accent) 46%, var(--eh-border-subtle));
+  box-shadow:
+    var(--eh-shadow-card),
+    0 0 0 1px color-mix(in srgb, var(--eh-accent) 16%, transparent),
+    0 10px 28px -16px color-mix(in srgb, var(--eh-accent) 34%, transparent);
+}
+
+html.dark .eh-cal-month.is-current-month {
+  border-color: color-mix(in srgb, var(--eh-accent) 52%, var(--eh-border));
+  box-shadow:
+    var(--eh-shadow-card),
+    inset 0 1px 0 color-mix(in srgb, var(--eh-accent) 32%, transparent),
+    0 12px 32px -18px color-mix(in srgb, var(--eh-accent) 48%, transparent);
+}
+
+.eh-cal-month.is-current-month::before,
+.eh-cal-month.is-current-month::after {
+  border-color: var(--eh-accent);
+  opacity: 0.72;
+}
+
+/* Month Header */
+.eh-cal-month-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 12px;
+  margin-bottom: 2px;
   border-bottom: 1px solid var(--eh-border);
-  white-space: nowrap;
-  vertical-align: middle;
 }
 
-.eh-sched-th-month {
-  min-width: 140px;
+.eh-cal-month.is-current-month .eh-cal-month-head::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 24%;
+  right: 24%;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--eh-accent),
+    transparent
+  );
 }
 
-.eh-sched-th-month.is-current-month {
-  color: var(--eh-accent);
-  background: color-mix(in srgb, var(--eh-accent) 10%, var(--eh-bg-secondary));
-  box-shadow: inset 0 -2px 0 var(--eh-accent);
-}
-
-.eh-sched-th-month.is-current-month .eh-sched-now-chip {
-  margin-right: 6px;
-}
-
-.eh-sched-th-month.is-annual {
-  min-width: 92px;
-  padding: 10px 8px;
+.eh-cal-month-title {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--eh-text-primary);
   text-align: center;
 }
 
-.eh-sched-th-now {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--eh-accent);
-  margin-right: 4px;
-  vertical-align: middle;
+.eh-cal-month.is-current-month .eh-cal-month-title {
+  color: var(--eh-accent);
 }
 
-.eh-sched-table tbody tr {
-  border-bottom: 1px solid var(--eh-border);
-  cursor: pointer;
-  transition: background-color var(--eh-dur-fast, 140ms) ease;
+html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
+  color: var(--eh-text-primary);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--eh-accent) 40%, transparent);
 }
 
-.eh-sched-table tbody tr:last-child {
-  border-bottom: 0;
-}
-
-.eh-sched-table tbody tr:hover {
-  background: color-mix(in srgb, var(--eh-accent) 5%, transparent);
-}
-
-.eh-sched-table tbody tr.is-selected {
-  background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
-}
-
-.eh-sched-table tbody tr.is-selected th.eh-sched-td-group {
-  box-shadow: inset -3px 0 0 var(--eh-accent);
-}
-
-.eh-sched-table tbody th,
-.eh-sched-table tbody td {
-  padding: 11px 14px;
-  vertical-align: middle;
-  font-weight: 400;
-}
-
-.eh-sched-td-group {
-  width: 190px;
-  min-width: 165px;
-}
-
-.eh-sched-td-group.is-annual {
-  width: 168px;
-  min-width: 152px;
-  padding: 9px 12px;
-}
-
-.eh-sched-td-cell.is-current-month,
-.eh-sched-td-annual.is-current-month {
-  background: color-mix(in srgb, var(--eh-accent) 5%, transparent);
-}
-
-.eh-sched-td-annual {
-  padding: 8px 6px !important;
-  vertical-align: top !important;
-}
-
-.eh-sched-td-annual .eh-sched-event-item {
+/* --------------------------------------------------------------------------
+   05. FOUR MAINTENANCE WEEK SECTIONS & COMPACT ACTIVITY ROWS
+   -------------------------------------------------------------------------- */
+.eh-cal-week {
+  display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--eh-border);
 }
 
-.eh-sched-td-vendor {
-  font-size: 13px;
+.eh-cal-week:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.eh-cal-week.is-unassigned {
+  padding-top: 9px;
+}
+
+.eh-cal-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 6px;
+}
+
+.eh-cal-week-label {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--eh-text-secondary);
 }
 
-.eh-sched-group-cell {
+.eh-cal-week-label.is-muted {
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.eh-cal-week-num {
+  font-family: 'JetBrains Mono', 'Heebo', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.eh-cal-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eh-cal-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+  min-height: 30px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: right;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+
+.eh-cal-row:hover {
+  background: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--eh-accent) 18%, transparent);
+}
+
+.eh-cal-row.is-active {
+  background: color-mix(in srgb, var(--eh-accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--eh-accent) 42%, transparent);
+}
+
+.eh-cal-row-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.eh-cal-row-name {
+  font-family: 'Heebo', sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--eh-text-primary);
+}
+
+.eh-cal-row-note {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--eh-text-secondary);
+}
+
+.eh-cal-empty-dash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  color: var(--eh-text-secondary);
+  opacity: 0.38;
+  font-size: 14px;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   06. GLOWING 7.5px SEMANTIC MAINTENANCE DOTS
+   -------------------------------------------------------------------------- */
+.eh-cal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.eh-cal-dot {
+  display: inline-block;
+  width: 7.5px;
+  height: 7.5px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.eh-cal-dot.is-monthly {
+  background: var(--eh-cal-dot-monthly);
+  box-shadow: 0 0 7px var(--eh-cal-glow-monthly);
+}
+
+.eh-cal-dot.is-quarterly {
+  background: var(--eh-cal-dot-quarterly);
+  box-shadow: 0 0 7px var(--eh-cal-glow-quarterly);
+}
+
+.eh-cal-dot.is-annual {
+  background: var(--eh-cal-dot-annual);
+  box-shadow: 0 0 7px var(--eh-cal-glow-annual);
+}
+
+.eh-cal-dot.is-external {
+  background: var(--eh-cal-dot-external);
+  box-shadow: 0 0 7px var(--eh-cal-glow-external);
+}
+
+.eh-cal-dot.is-neutral {
+  background: var(--eh-cal-dot-neutral);
+  box-shadow: 0 0 5px var(--eh-cal-glow-neutral);
+}
+
+/* --------------------------------------------------------------------------
+   07. COMPACT CENTERED COLOR LEGEND (Informational Only, No Card)
+   -------------------------------------------------------------------------- */
+.eh-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 24px;
+  padding-top: 2px;
+}
+
+.eh-cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--eh-text-secondary);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   08. CONTEXTUAL DETAIL POPOVER (Desktop) & BOTTOM SHEET (Mobile)
+   -------------------------------------------------------------------------- */
+.eh-cal-detail-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.eh-cal-detail-layer.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.eh-cal-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+.eh-cal-detail-layer.is-mobile-sheet .eh-cal-detail-backdrop {
+  background: rgba(6, 10, 18, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: ehCalFadeIn 180ms ease;
+}
+
+.eh-cal-detail-panel {
+  position: fixed;
+  z-index: 81;
+  background: var(--eh-surface-card);
+  border: 1px solid var(--eh-border-subtle);
+  box-shadow: var(--eh-shadow-elevated);
+  color: var(--eh-text-primary);
+  font-family: 'Heebo', sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html.dark .eh-cal-detail-panel {
+  background: rgba(17, 25, 37, 0.96);
+  border-color: color-mix(in srgb, var(--eh-accent) 26%, var(--eh-border));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.eh-cal-detail-panel.is-popover {
+  width: min(360px, calc(100vw - 28px));
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  border-radius: 15px;
+  padding: 16px 18px;
+  animation: ehCalPopIn 170ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.eh-cal-detail-panel.is-sheet {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82dvh;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+  border-bottom: 0;
+  padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  animation: ehCalSheetUp 240ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@keyframes ehCalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ehCalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ehCalSheetUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eh-cal-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--eh-border-subtle);
+  margin: 0 auto 4px;
+  flex-shrink: 0;
+}
+
+.eh-cal-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eh-cal-detail-title-group {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.eh-sched-group-icon {
+.eh-cal-detail-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--eh-bg-secondary);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   border: 1px solid var(--eh-border);
+  background: var(--eh-bg-secondary);
   color: var(--eh-accent);
   flex-shrink: 0;
 }
 
-.eh-sched-group-icon.is-lg {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-}
-
-.eh-sched-group-name {
-  font-family: 'Heebo', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--eh-text-primary);
-  line-height: 1.3;
-}
-
-/* --------------------------------------------------------------------------
-   05. EQUIPMENT DETAIL INSPECTOR (Sticky in Split / Wide in Annual)
-   -------------------------------------------------------------------------- */
-.eh-sched-detail-col {
-  position: sticky;
-  top: 76px;
-  min-width: 0;
-}
-
-.eh-sched-detail {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.eh-sched-detail-head {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--eh-border);
-}
-
-.eh-sched-detail-title-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.eh-sched-detail-kicker {
-  display: block;
-  font-family: 'Heebo', sans-serif;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--eh-text-secondary);
-  margin-bottom: 2px;
-}
-
-.eh-sched-detail-title {
+.eh-cal-detail-title {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--eh-text-primary);
 }
 
-.eh-sched-resp-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.eh-sched-resp-label {
+.eh-cal-detail-when {
+  font-size: 12.5px;
   color: var(--eh-text-secondary);
+  margin-top: 2px;
 }
 
-.eh-sched-resp-val {
-  font-weight: 600;
+.eh-cal-detail-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--eh-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.eh-cal-detail-close:hover {
+  background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
   color: var(--eh-text-primary);
 }
 
-.eh-sched-resp-line.is-external .eh-sched-resp-val {
-  color: var(--eh-freq-external-text);
-}
-
-.eh-sched-meta-inline {
+.eh-cal-detail-types {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--eh-text-secondary);
-}
-
-.eh-sched-meta-inline strong {
-  color: var(--eh-text-primary);
-  font-weight: 600;
-}
-
-.eh-sched-detail-specs {
-  display: flex;
-  flex-direction: column;
-  padding-block: 14px;
-  gap: 14px;
+  gap: 6px 14px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--eh-border);
 }
 
-.eh-sched-spec-block + .eh-sched-spec-block {
-  padding-top: 12px;
+.eh-cal-detail-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--eh-text-primary);
+}
+
+.eh-cal-detail-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eh-cal-detail-spec + .eh-cal-detail-spec {
+  padding-top: 10px;
   border-top: 1px solid var(--eh-border);
 }
 
-.eh-sched-spec-head {
+.eh-cal-detail-spec-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 8px;
-  margin-bottom: 6px;
+  gap: 7px;
+  margin-bottom: 4px;
 }
 
-.eh-sched-spec-label {
-  font-family: 'Heebo', sans-serif;
-  font-size: 13.5px;
+.eh-cal-detail-spec-label {
+  font-size: 13px;
   font-weight: 700;
   color: var(--eh-text-primary);
 }
 
-.eh-sched-spec-tones {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.eh-sched-spec-text {
+.eh-cal-detail-spec-text {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.6;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--eh-text-secondary);
 }
 
-.eh-sched-detail-actions {
+.eh-cal-detail-provider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--eh-border);
+  font-size: 13px;
+}
+
+.eh-cal-detail-provider-label {
+  color: var(--eh-text-secondary);
+}
+
+.eh-cal-detail-provider-val {
+  font-weight: 600;
+  color: var(--eh-text-primary);
+}
+
+.eh-cal-detail-provider-val.is-external {
+  color: var(--eh-cal-external-text);
+}
+
+.eh-cal-detail-footer {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 14px;
+  padding-top: 2px;
 }
 
-.eh-sched-branch-btn {
+.eh-cal-detail-nav-btn {
   width: 100%;
   justify-content: space-between;
 }
 
-/* Wide Inspector Below Annual 12-Month Matrix */
-.eh-sched-detail-wide-grid {
-  display: grid;
-  grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.8fr) minmax(220px, 0.9fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.eh-sched-detail-wide-grid .eh-sched-detail-head,
-.eh-sched-detail-wide-grid .eh-sched-detail-specs,
-.eh-sched-detail-wide-grid .eh-sched-detail-actions {
-  border-bottom: 0;
-  padding: 0;
-}
-
-.eh-sched-detail-wide-grid .eh-sched-detail-specs {
-  padding-inline: 20px;
-  border-inline: 1px solid var(--eh-border);
-}
-
-@media (max-width: 1120px) {
-  .eh-sched-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .eh-sched-detail-col {
-    position: static;
-  }
-
-  .eh-sched-detail-wide-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .eh-sched-detail-wide-grid .eh-sched-detail-specs {
-    padding-inline: 0;
-    padding-block: 14px;
-    border-inline: 0;
-    border-block: 1px solid var(--eh-border);
-  }
-}
-
 /* --------------------------------------------------------------------------
-   06. DEDICATED MOBILE-FIRST SCHEDULE EXPERIENCE (< 768px)
+   09. MOBILE SINGLE-MONTH EXPERIENCE (< 768px)
    -------------------------------------------------------------------------- */
 @media (max-width: 767px) {
-  .eh-sched-desktop {
+  #view-schedule.eh-cal-page {
+    gap: 12px;
+    padding-top: 2px;
+    padding-bottom: 24px;
+  }
+
+  .eh-cal-qbar-wrap,
+  .eh-cal-desktop {
     display: none;
   }
 
-  .eh-sched-mobile {
-    display: block;
-  }
-
-  .eh-sched-controls-row {
-    align-items: stretch;
-  }
-
-  .eh-sched-period-nav {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .eh-sched-stepper {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .eh-sched-month-select-wrap {
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: center;
-  }
-
-  .eh-sched-month-select {
-    width: 100%;
-    min-height: 44px;
-    font-size: 14.5px;
-  }
-
-  .eh-sched-today-btn {
-    width: 100%;
-    min-height: 44px;
-    justify-content: center;
-  }
-
-  .eh-sched-seg-btn {
-    min-height: 44px;
-    padding: 6px 10px;
-    font-size: 13px;
-  }
-
-  .eh-sched-week-filter {
-    width: 100%;
-  }
-
-  .eh-sched-bar-label {
-    display: none;
-  }
-
-  .eh-sched-week-seg,
-  .eh-sched-scope-seg,
-  .eh-sched-quarter-tabs {
-    width: 100%;
-    display: grid;
-    grid-auto-flow: row;
-  }
-
-  .eh-sched-week-seg {
-    grid-template-columns: auto repeat(4, minmax(0, 1fr));
-  }
-
-  .eh-sched-week-seg .eh-sched-seg-btn {
-    padding-inline: 6px;
-    font-size: 12px;
-  }
-
-  .eh-sched-scope-seg {
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  }
-
-  .eh-sched-scope-seg .eh-sched-seg-btn {
-    padding-inline: 8px;
-    font-size: 12.5px;
-  }
-
-  .eh-sched-quarter-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .eh-sched-filter-meta {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .eh-sched-legend {
-    gap: 6px 12px;
-  }
-
-  /* Open HUD Flat Vertical List with Hairline Dividers (No Nested Cards) */
-  .eh-sched-m-list {
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .eh-sched-m-item {
-    border-bottom: 1px solid var(--eh-border);
-  }
-
-  .eh-sched-m-item:last-child {
-    border-bottom: 0;
-  }
-
-  .eh-sched-m-item.is-expanded {
-    background: color-mix(in srgb, var(--eh-accent) 4%, transparent);
-  }
-
-  .eh-sched-m-trigger {
-    width: 100%;
-    min-height: 60px;
-    padding: 14px 16px;
+  .eh-cal-mobile {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    text-align: right;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
   }
 
-  .eh-sched-m-head {
+  .eh-cal-page-title {
+    font-size: 19px;
+    padding-inline: 44px;
+  }
+
+  .eh-cal-print-trigger {
+    width: 40px;
+    height: 40px;
+  }
+
+  .eh-cal-mobile-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    width: 100%;
+    gap: 8px;
   }
 
-  .eh-sched-m-title-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .eh-sched-m-vendor {
-    font-family: 'Heebo', sans-serif;
-    font-size: 12.5px;
-    color: var(--eh-text-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .eh-sched-m-chevron {
-    font-size: 22px;
-    color: var(--eh-text-secondary);
+  .eh-cal-mobile-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--eh-border);
+    background: var(--eh-surface-card);
+    color: var(--eh-text-primary);
+    cursor: pointer;
     flex-shrink: 0;
-    transition: transform var(--eh-dur-ui, 260ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
 
-  .eh-sched-m-item.is-expanded .eh-sched-m-chevron {
-    transform: rotate(180deg);
+  .eh-cal-mobile-arrow:active {
+    transform: scale(0.96);
+  }
+
+  .eh-cal-mobile-month {
+    margin: 0;
+    font-family: 'Heebo', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--eh-text-primary);
+    text-align: center;
+    flex: 1 1 auto;
+  }
+
+  .eh-cal-mobile-month.is-current-month {
     color: var(--eh-accent);
   }
 
-  .eh-sched-m-summary {
-    padding-right: 42px;
-    width: 100%;
+  .eh-cal-mobile-stage.is-anim-next {
+    animation: ehCalSlideNext 220ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
-  .eh-sched-m-empty-note {
-    font-size: 12.5px;
-    color: var(--eh-text-secondary);
-    opacity: 0.78;
+  .eh-cal-mobile-stage.is-anim-prev {
+    animation: ehCalSlidePrev 220ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
-  /* Mobile Quarterly Summary Rows inside List Item */
-  .eh-sched-m-q-rows {
+  .eh-cal-mobile .eh-cal-month {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    grid-row: auto;
+    padding: 12px 16px;
   }
 
-  .eh-sched-m-q-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 4px 8px;
-    border-radius: 7px;
-    background: color-mix(in srgb, var(--eh-bg-secondary) 65%, transparent);
+  .eh-cal-mobile .eh-cal-week {
+    padding-block: 10px;
   }
 
-  .eh-sched-m-q-row.is-current-month {
-    background: color-mix(in srgb, var(--eh-accent) 11%, transparent);
+  .eh-cal-mobile .eh-cal-row {
+    min-height: 44px;
+    padding: 8px 8px;
   }
 
-  .eh-sched-m-q-month {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--eh-text-primary);
-    flex-shrink: 0;
+  .eh-cal-mobile .eh-cal-row-name {
+    font-size: 15px;
   }
 
-  .eh-sched-m-now-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: var(--eh-accent);
+  .eh-cal-detail-close {
+    width: 44px;
+    height: 44px;
   }
 
-  .eh-sched-m-q-val {
-    display: flex;
-    justify-content: flex-end;
-    min-width: 0;
+  .eh-cal-legend {
+    gap: 8px 18px;
+    padding-top: 4px;
   }
 
-  /* Mobile Annual 4x3 Month Grid (Zero Horizontal Scroll) */
-  .eh-sched-m-year-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .eh-sched-m-year-cell {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 4px 2px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    border: 1px solid var(--eh-border);
-    color: var(--eh-text-secondary);
-    background: transparent;
-  }
-
-  .eh-sched-m-year-cell.is-empty {
-    opacity: 0.42;
-  }
-
-  .eh-sched-m-year-cell.is-monthly {
-    color: var(--eh-freq-monthly-text);
-    background: var(--eh-freq-monthly-bg);
-    border-color: var(--eh-freq-monthly-border);
-  }
-
-  .eh-sched-m-year-cell.is-quarterly {
-    color: var(--eh-freq-quarterly-text);
-    background: var(--eh-freq-quarterly-bg);
-    border-color: var(--eh-freq-quarterly-border);
-  }
-
-  .eh-sched-m-year-cell.is-annual {
-    color: var(--eh-freq-annual-text);
-    background: var(--eh-freq-annual-bg);
-    border-color: var(--eh-freq-annual-border);
-  }
-
-  .eh-sched-m-year-cell.is-external {
-    color: var(--eh-freq-external-text);
-    background: var(--eh-freq-external-bg);
-    border-color: var(--eh-freq-external-border);
-  }
-
-  .eh-sched-m-year-cell.is-current-month {
-    box-shadow: 0 0 0 1.5px var(--eh-accent);
-  }
-
-  /* Smooth Accordion Expansion */
-  .eh-sched-m-accordion {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--eh-dur-ui, 260ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
-  }
-
-  .eh-sched-m-accordion.is-open {
-    grid-template-rows: 1fr;
-  }
-
-  .eh-sched-m-accordion-inner {
-    overflow: hidden;
-  }
-
-  .eh-sched-m-detail {
-    padding: 0 16px 16px;
-    border-top: 1px solid var(--eh-border);
-  }
-
-  .eh-sched-m-detail .eh-sched-detail-head {
-    padding-top: 12px;
-  }
-
-  .eh-sched-m-detail .eh-sched-detail-title-row {
-    display: none;
+  .eh-cal-legend-item {
+    font-size: 13px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   07. EMBEDDED HOMEPAGE COMPATIBILITY (.rx-embedded-tab on #home Desktop)
+   10. EMBEDDED HOMEPAGE COMPATIBILITY (.rx-embedded-tab on #home Desktop)
    -------------------------------------------------------------------------- */
-.rx-embedded-tab .eh-page-header {
-  padding-bottom: 10px;
+.rx-embedded-tab.eh-cal-page {
+  gap: 12px;
+  padding-top: 2px;
 }
 
-.rx-embedded-tab .eh-page-title {
+.rx-embedded-tab .eh-cal-page-title {
   font-size: 18px;
 }
 
 /* --------------------------------------------------------------------------
-   08. ISOLATED A4 LANDSCAPE INSTITUTIONAL PRINT SHEET (#schedule-print-sheet)
+   11. ISOLATED A4 LANDSCAPE INSTITUTIONAL PRINT SHEET (#schedule-print-sheet)
    -------------------------------------------------------------------------- */
 #schedule-print-sheet {
   display: none;
 }
 
 @media print {
+  /* Hide interactive overlay during printing */
+  #schedule-detail-layer,
+  .eh-cal-print-wrap {
+    display: none !important;
+  }
+
   /* When printing the schedule, isolate #schedule-print-sheet from #desktop-print-sheet */
   html.eh-printing-schedule #main-workspace-content > *:not(#schedule-print-sheet) {
     display: none !important;
@@ -1279,12 +1201,15 @@ html.dark {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eh-sched-seg-btn,
-  .eh-sched-today-btn,
-  .eh-sched-month-select,
-  .eh-sched-table tbody tr,
-  .eh-sched-m-chevron,
-  .eh-sched-m-accordion {
+  .eh-cal-qbar-thumb,
+  .eh-cal-qbtn,
+  .eh-cal-row,
+  .eh-cal-print-menu,
+  .eh-cal-grid,
+  .eh-cal-mobile-stage,
+  .eh-cal-detail-panel,
+  .eh-cal-detail-backdrop {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

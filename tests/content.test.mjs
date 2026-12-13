@@ -231,3 +231,127 @@ test('scheduleModel normalizes all 12 groups x 12 months and separates frequency
   assert.equal(decScheduled.length, 10, 'December has 10 scheduled equipment groups');
 });
 
+test('quarterly calendar maps every non-empty activity across all 4 quarters and 12 months with zero loss or duplication', async () => {
+  const content = loadContent();
+  const {
+    QUARTER_ORDER,
+    buildNormalizedSchedule,
+    buildQuarterCalendar,
+  } = await import('../src/schedule/scheduleModel.js');
+
+  const model = buildNormalizedSchedule(content);
+  let totalSourceEvents = 0;
+  let totalCalendarEvents = 0;
+
+  for (const qKey of QUARTER_ORDER) {
+    const qCal = buildQuarterCalendar(model, qKey);
+    assert.ok(qCal, `quarter ${qKey} calendar must exist`);
+    assert.equal(qCal.months.length, 3, `quarter ${qKey} must have 3 months`);
+
+    for (const mCal of qCal.months) {
+      const seenKeys = new Set();
+      const allEntries = [
+        ...mCal.weeks[1],
+        ...mCal.weeks[2],
+        ...mCal.weeks[3],
+        ...mCal.weeks[4],
+        ...mCal.unassigned,
+      ];
+
+      for (const entry of allEntries) {
+        assert.ok(!seenKeys.has(entry.entryKey), `duplicate entry key ${entry.entryKey}`);
+        seenKeys.add(entry.entryKey);
+        totalCalendarEvents += entry.events.length;
+      }
+
+      // Compare against raw source cells for this month
+      for (const group of model.groups) {
+        const cell = group.cells[mCal.monthIndex];
+        if (!cell.isEmpty) {
+          totalSourceEvents += cell.events.length;
+          for (const ev of cell.events) {
+            const bucket = ev.week ? mCal.weeks[ev.week] : mCal.unassigned;
+            const found = bucket.find((e) => e.groupName === group.name);
+            assert.ok(
+              found,
+              `missing activity for ${group.name} in month ${mCal.monthName} week ${ev.week ?? 'unassigned'}`
+            );
+            if (ev.frequency) {
+              assert.ok(found.dots.includes(ev.frequency), `missing frequency dot ${ev.frequency} for ${group.name}`);
+            }
+            if (ev.hasExternal) {
+              assert.ok(found.dots.includes('external'), `missing external dot for ${group.name}`);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  assert.equal(totalCalendarEvents, totalSourceEvents, 'calendar must preserve 100% of scheduled events with zero loss or duplication');
+  assert.ok(totalCalendarEvents > 60, 'must cover full annual schedule dataset');
+
+  // Verify specific combined & edge-case assignments
+  const q1 = buildQuarterCalendar(model, 'q1');
+  assert.equal(q1.hasUnassignedInQuarter, true, 'Q1 February has unassigned-week Elevators safety check');
+  assert.equal(q1.months[1].unassigned[0].groupName, 'מעליות');
+  assert.deepEqual(q1.months[1].unassigned[0].dots, ['external']);
+
+  const q2 = buildQuarterCalendar(model, 'q2');
+  const junLifts = q2.months[2].weeks[2].find((e) => e.groupName === 'מנופים');
+  assert.deepEqual(junLifts.dots, ['monthly', 'external']);
+
+  const q3 = buildQuarterCalendar(model, 'q3');
+  const sepMiele = q3.months[2].weeks[2].find((e) => e.groupName === 'MIELE');
+  assert.deepEqual(sepMiele.dots, ['annual', 'external']);
+
+  const q4 = buildQuarterCalendar(model, 'q4');
+  assert.equal(q4.months[2].weeks[2].some((e) => e.groupName === 'MIELE'), true);
+  assert.equal(q4.months[2].weeks[3].some((e) => e.groupName === 'MIELE'), true);
+  const decAuto = q4.months[2].weeks[4].find((e) => e.groupName === 'אוטוקלבים');
+  assert.deepEqual(decAuto.dots, ['monthly', 'external']);
+});
+
+test('persistent application shell and single dynamic content area are wired cleanly without duplication', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const headerJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'PersistentShellHeader.jsx'), 'utf8');
+  const homeJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'HomeScreen.jsx'), 'utf8');
+  const entryJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'home-entry.jsx'), 'utf8');
+
+  // Shared persistent header sits once above the single dynamic content region
+  const shellIdx = html.indexOf('id="persistent-shell-header-root"');
+  const dynamicIdx = html.indexOf('id="dynamic-content-region"');
+  assert.ok(shellIdx > 0, 'index.html must mount #persistent-shell-header-root');
+  assert.ok(dynamicIdx > shellIdx, '#dynamic-content-region must appear directly after #persistent-shell-header-root');
+
+  // Redundant full-width secondary context toolbar and duplicate search button are removed
+  assert.ok(!html.includes('id="breadcrumb-bar"'), 'index.html must not contain legacy #breadcrumb-bar');
+  assert.ok(!html.includes('id="smart-search-trigger"'), 'index.html must not contain duplicate #smart-search-trigger');
+
+  // Discreet notifications bell is preserved inside the top navigation bar
+  const headerStart = html.indexOf('id="desktop-top-header"');
+  const headerEnd = html.indexOf('</header>', headerStart);
+  const bellIdx = html.indexOf('id="bell-btn"');
+  assert.ok(bellIdx > headerStart && bellIdx < headerEnd, '#bell-btn must live inside #desktop-top-header');
+
+  // Compact nested-route breadcrumbs live inside #view-branch
+  const branchStart = html.indexOf('id="view-branch"');
+  const branchContextIdx = html.indexOf('id="branch-context-nav"');
+  assert.ok(branchContextIdx > branchStart, '#branch-context-nav must live inside #view-branch');
+
+  // Homepage no longer appends embedded schedule underneath the HUD
+  assert.ok(!html.includes("classList.add('flex', 'rx-embedded-tab')"), 'navigateTo must not append rx-embedded-tab under #view-home');
+
+  // Logo & global search live solely in PersistentShellHeader, never duplicated in HomeScreen
+  assert.ok(headerJsx.includes('<ElectroHubLogo'), 'PersistentShellHeader must render ElectroHubLogo');
+  assert.ok(headerJsx.includes('id="rx-search"'), 'PersistentShellHeader must render #rx-search');
+  assert.ok(!homeJsx.includes('<ElectroHubLogo'), 'HomeScreen must not duplicate ElectroHubLogo');
+  assert.ok(!homeJsx.includes('id="rx-search"'), 'HomeScreen must not duplicate #rx-search');
+
+  // Entry mounts PersistentShellHeader once and unmounts HomeScreen off the home route
+  assert.ok(entryJsx.includes('PersistentShellHeader'), 'home-entry.jsx must mount PersistentShellHeader');
+  assert.ok(entryJsx.includes('isHomeActive ? <HomeScreen /> : null'), 'home-entry.jsx must unmount HomeScreen when leaving home');
+});
+
+
+

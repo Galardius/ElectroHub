@@ -39,6 +39,16 @@
   color: var(--rx-ink);
 }
 
+.rx-shell-header-root {
+  gap: 0;
+  padding-top: 8px;
+  padding-bottom: 16px;
+}
+
+.rx-home-cockpit-root {
+  padding-top: 4px;
+}
+
 html.dark .rx-root {
   --rx-surface: rgba(17, 25, 37, 0.78);
   --rx-surface-hover: rgba(22, 31, 46, 0.90);
@@ -1528,6 +1538,15 @@ html.eh-reduced-motion .rx-core-arc {
     padding-inline: 16px;
     padding-top: 8px;
     padding-bottom: 24px;
+  }
+
+  .rx-shell-header-root {
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  .rx-home-cockpit-root {
+    padding-top: 4px;
   }
 
   /* Prevent duplicate ElectroHub branding: logo sits centered in sticky mobile navbar */

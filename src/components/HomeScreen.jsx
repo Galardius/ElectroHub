@@ -3,7 +3,6 @@ import {
   CardBlueprintBg,
   CategoryIcon,
   CentralHudRings,
-  ElectroHubLogo,
   HudCategorySchematic,
   HudEnergyCore,
 } from './HudVisuals';
@@ -86,8 +85,6 @@ export default function HomeScreen() {
   );
   const [hoveredCardId, setHoveredCardId] = useState(null);
   const [previewCategoryId, setPreviewCategoryId] = useState(null);
-  const [query, setQuery] = useState('');
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isBooting, setIsBooting] = useState(shouldRunStartupSequence);
   const [isPaused, setIsPaused] = useState(false);
   const [armGeometry, setArmGeometry] = useState({
@@ -100,7 +97,6 @@ export default function HomeScreen() {
   const rootRef = useRef(null);
   const cockpitRef = useRef(null);
   const dialRef = useRef(null);
-  const searchInputRef = useRef(null);
   const podRefs = useRef(new Map());
   const isInViewRef = useRef(true);
   const lastTouchInteractionRef = useRef(false);
@@ -360,10 +356,6 @@ export default function HomeScreen() {
     };
   }, [measureArms]);
 
-  const openSearch = (value = '') => {
-    if (typeof window.openSmartSearch === 'function') window.openSmartSearch(value);
-  };
-
   // Update card spotlight coordinates via CSS variables (zero React re-renders).
   const handleCardPointerMove = useCallback((e) => {
     if (e.pointerType === 'touch') return;
@@ -471,73 +463,9 @@ export default function HomeScreen() {
   return (
     <div
       ref={rootRef}
-      className={`rx-root${isBooting ? ' is-booting' : ''}${isPaused ? ' rx-anims-paused' : ''}`}
+      className={`rx-root rx-home-cockpit-root${isBooting ? ' is-booting' : ''}${isPaused ? ' rx-anims-paused' : ''}`}
     >
-      {/* SECTION 03 & 04: COMPACT HERO BRANDING + CENTERED GLOBAL SEARCH */}
-      <header className="rx-header">
-        <div className="rx-heading">
-          {/* Desktop/Tablet Animated Metallic ElectroHub 3.0 Logo (hidden on <768px to prevent duplicate branding with mobile navbar) */}
-          <div className="rx-hero-logo-slot">
-            <ElectroHubLogo />
-          </div>
-
-          <h1 className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</h1>
-          <p className="rx-subtitle">המחלקה לשירותים טכניים | המרכז הרפואי האוניברסיטאי ברזילי</p>
-        </div>
-
-        <div
-          className={`rx-search${isSearchFocused ? ' is-focused' : ''}`}
-          onClick={(e) => {
-            if (e.target !== searchInputRef.current && searchInputRef.current) {
-              searchInputRef.current.focus();
-            }
-          }}
-        >
-          <svg
-            className="rx-search-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.85"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.2" y2="16.2" />
-          </svg>
-          <input
-            ref={searchInputRef}
-            id="rx-search"
-            className="rx-search-input"
-            type="search"
-            autoComplete="off"
-            value={query}
-            placeholder="חיפוש ציוד, תקלות, אנשי קשר ומסמכים..."
-            aria-label="חיפוש מהיר"
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setIsSearchFocused(false)}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value.trim()) {
-                setQuery('');
-                openSearch(value);
-              } else {
-                setQuery(value);
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') openSearch(query);
-            }}
-          />
-          <kbd className="rx-kbd" dir="ltr">
-            CTRL+K
-          </kbd>
-          <span className="rx-search-focus-line" aria-hidden="true" />
-        </div>
-      </header>
-
-      {/* SECTION 05, 06, 07, 08: CENTRAL INTERACTIVE HUD + ENERGY CONNECTIONS + SIX NAVIGATION CARDS */}
+      {/* CENTRAL INTERACTIVE HUD + ENERGY CONNECTIONS + SIX NAVIGATION CARDS */}
       <div ref={cockpitRef} className="rx-cockpit" role="region" aria-label="לוח בקרה ראשי">
         {/* Desktop Symmetrical Energy Conduits (>=1024px) */}
         <svg

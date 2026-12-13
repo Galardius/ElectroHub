@@ -1,21 +1,20 @@
 /**
- * ElectroHub 3.0 — Maintenance Schedule Interactive Controller (Iteration 2.2)
- * Renders unified desktop (Monthly / Quarterly / Annual) and mobile-first views,
- * integrated 4-week filtering, semantic frequency badges, sticky detail inspector,
- * inline mobile accordions, and isolated A4 landscape printing.
+ * ElectroHub 3.0 — Quarterly Maintenance Calendar Controller (Iteration 2.2.1)
+ * Clean 3-month / 4-week engineering calendar on desktop, swipeable 1-month
+ * calendar on mobile, contextual detail popover (desktop) & bottom sheet (mobile),
+ * glowing semantic frequency indicators, and discreet A4 landscape print menu.
  */
 
 import {
   FREQUENCY_META,
   QUARTER_ORDER,
-  WEEK_OPTIONS,
+  buildMonthCalendarWeeks,
   buildNormalizedSchedule,
+  buildQuarterCalendar,
   classifySpecLabel,
-  filterCellByWeek,
   getJerusalemDateParts,
   getMonthsForQuarter,
   getQuarterForMonth,
-  getVisibleGroups,
 } from './scheduleModel.js';
 import {
   bindScheduleBrowserPrint,
@@ -24,6 +23,21 @@ import {
 
 const PHONE_SVG =
   '<svg class="eh-phone-chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+
+const LEGEND_ITEMS = [
+  { tone: 'monthly', label: 'חודשי' },
+  { tone: 'quarterly', label: 'תלת־חודשי' },
+  { tone: 'annual', label: 'שנתי' },
+  { tone: 'external', label: 'חיצוני' },
+];
+
+const DOT_LABELS = {
+  monthly: 'חודשי',
+  quarterly: 'תלת־חודשי',
+  annual: 'שנתי',
+  external: 'שירות חיצוני',
+  neutral: 'טיפול ייעודי',
+};
 
 function esc(str) {
   return String(str ?? '')
@@ -59,893 +73,617 @@ const state = {
   initialized: false,
   model: null,
   today: null,
-  viewMode: 'quarter', // 'month' | 'quarter' | 'year'
   selectedQuarter: 'q1',
   selectedMonth: 0,
-  selectedWeek: 'all', // 'all' | '1' | '2' | '3' | '4'
-  scheduledOnly: false,
-  selectedGroup: '',
-  mobileExpandedGroup: '',
-  userTouchedPeriod: false,
-  userTouchedViewMode: false,
-  userTouchedFilter: false,
-  lastViewportIsMobile: null,
+  transitionDir: '', // '' | 'next' | 'prev'
+  activeEntry: null,
+  activeAnchorEl: null,
+  printMenuOpen: false,
   printBound: false,
+  globalBound: false,
+  entryLookup: new Map(),
 };
 
-function ensureInitialState() {
+function ensureInitialPeriod() {
   const today = getJerusalemDateParts();
   state.today = today;
-  const mobile = isMobileViewport();
-
   if (!state.initialized) {
     state.selectedQuarter = today.quarterKey;
     state.selectedMonth = today.monthIndex;
-    state.viewMode = mobile ? 'month' : 'quarter';
-    state.scheduledOnly = mobile;
-    state.selectedWeek = 'all';
-    state.lastViewportIsMobile = mobile;
     state.initialized = true;
-    return;
-  }
-
-  // When crossing desktop <-> mobile breakpoint without explicit user override,
-  // adapt default viewMode and scheduledOnly cleanly while preserving any manual period selection.
-  if (state.lastViewportIsMobile !== mobile) {
-    state.lastViewportIsMobile = mobile;
-    if (!state.userTouchedViewMode) {
-      state.viewMode = mobile ? 'month' : 'quarter';
-    }
-    if (!state.userTouchedFilter) {
-      state.scheduledOnly = mobile;
-    }
   }
 }
 
-function getActiveMonthIndices() {
-  if (state.viewMode === 'month') {
-    return [state.selectedMonth];
-  }
-  if (state.viewMode === 'year') {
-    return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  }
-  return getMonthsForQuarter(state.selectedQuarter);
+function renderDotsHtml(dots) {
+  return `<span class="eh-cal-dots" aria-hidden="true">${dots
+    .map((tone) => `<span class="eh-cal-dot is-${esc(tone)}"></span>`)
+    .join('')}</span>`;
 }
 
-function isAtCurrentPeriod() {
-  if (!state.today) return true;
-  if (state.viewMode === 'month') {
-    return state.selectedMonth === state.today.monthIndex;
-  }
-  if (state.viewMode === 'quarter') {
-    return state.selectedQuarter === state.today.quarterKey;
-  }
-  return true;
-}
-
-function renderFrequencyTag(tone, text, compact = false) {
-  const shapeClass = tone === 'external' ? 'eh-freq-mark-diamond' : 'eh-freq-mark-dot';
-  return `<span class="eh-freq-badge eh-freq-${esc(tone)}${compact ? ' is-compact' : ''}"><span class="${shapeClass}" aria-hidden="true"></span><span>${esc(text)}</span></span>`;
-}
-
-function renderCellEvents(events, { compact = false, showWeek = true } = {}) {
-  if (!events || !events.length) {
-    return '<span class="eh-sched-dash" aria-label="אין טיפול מתוכנן">—</span>';
-  }
-
-  return `<div class="eh-sched-event-stack${compact ? ' is-compact' : ''}">
-    ${events
-      .map((ev) => {
-        const badges = [];
-        if (ev.frequency) {
-          const label = compact
-            ? FREQUENCY_META[ev.frequency].printAbbr
-            : FREQUENCY_META[ev.frequency].label;
-          badges.push(renderFrequencyTag(ev.frequency, label, compact));
-        }
-        if (ev.hasExternal && ev.externalLabel) {
-          const extLabel = compact
-            ? ev.externalLabel
-                .replace('בדיקת בטיחות · ', '')
-                .replace('שירות חיצוני · ', '')
-            : ev.externalLabel;
-          badges.push(renderFrequencyTag('external', extLabel, compact));
-        }
-        if (ev.specialLabel) {
-          badges.push(
-            `<span class="eh-freq-badge eh-freq-neutral${compact ? ' is-compact' : ''}"><span>${esc(ev.specialLabel)}</span></span>`
-          );
-        }
-
-        const weekHtml = showWeek && ev.week
-          ? `<span class="eh-sched-week-tag">${compact ? `ש${ev.week}` : `שבוע ${ev.week}`}</span>`
-          : '';
-
-        return `<div class="eh-sched-event-item">${weekHtml}<div class="eh-sched-badge-row">${badges.join('')}</div></div>`;
-      })
-      .join('')}
-  </div>`;
-}
-
-function renderHeaderAndControls(visibleCount) {
-  const { model, today } = state;
-  const viewTabsEl = document.getElementById('schedule-view-tabs');
-  const periodBarEl = document.getElementById('schedule-period-nav');
-  const weekBarEl = document.getElementById('schedule-week-filter');
-  const filterMetaEl = document.getElementById('schedule-filter-meta');
-  const legendEl = document.getElementById('schedule-legend');
-
-  if (viewTabsEl) {
-    const modes = [
-      { id: 'month', label: 'חודשי' },
-      { id: 'quarter', label: 'רבעוני' },
-      { id: 'year', label: 'שנתי' },
-    ];
-    viewTabsEl.innerHTML = modes
-      .map((m) => {
-        const active = state.viewMode === m.id;
-        return `<button type="button" role="tab" data-sched-mode="${m.id}" aria-selected="${active}" class="eh-sched-seg-btn ${active ? 'eh-pill-active' : 'eh-pill-idle'}">${esc(m.label)}</button>`;
-      })
-      .join('');
-  }
-
-  if (periodBarEl) {
-    const atCurrent = isAtCurrentPeriod();
-
-    if (state.viewMode === 'month') {
-      const monthObj = model.months[state.selectedMonth] || model.months[0];
-      const isCurrentMonth = state.selectedMonth === today.monthIndex;
-      const monthOptions = model.months
-        .map(
-          (m) =>
-            `<option value="${m.index}"${m.index === state.selectedMonth ? ' selected' : ''}>${esc(m.name)} ${today.year}${m.index === today.monthIndex ? ' (נוכחי)' : ''}</option>`
-        )
-        .join('');
-
-      periodBarEl.innerHTML = `
-        <div class="eh-sched-stepper" role="group" aria-label="ניווט בין חודשים">
-          <button type="button" class="eh-btn-icon eh-sched-step-btn" data-sched-step="-1" aria-label="חודש קודם" title="חודש קודם">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
-          </button>
-          <div class="eh-sched-month-select-wrap">
-            <label for="schedule-month-select" class="sr-only">בחירת חודש</label>
-            <select id="schedule-month-select" class="eh-sched-month-select" aria-label="בחירת חודש">
-              ${monthOptions}
-            </select>
-            ${isCurrentMonth ? '<span class="eh-sched-now-dot" title="החודש הנוכחי">נוכחי</span>' : ''}
-          </div>
-          <button type="button" class="eh-btn-icon eh-sched-step-btn" data-sched-step="1" aria-label="חודש הבא" title="חודש הבא">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
-          </button>
-        </div>
-        ${
-          !atCurrent
-            ? `<button type="button" class="eh-sched-today-btn" data-sched-return="today">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">today</span>
-                <span>לחודש הנוכחי</span>
-              </button>`
-            : `<span class="eh-sched-period-caption">${esc(monthObj.name)} · ${esc(model.quarters[monthObj.quarterKey].hebrewTitle)}</span>`
-        }
-      `;
-    } else if (state.viewMode === 'quarter') {
-      const qButtons = QUARTER_ORDER.map((qKey) => {
-        const q = model.quarters[qKey];
-        const active = state.selectedQuarter === qKey;
-        const isCurrentQ = qKey === today.quarterKey;
-        return `<button type="button" role="tab" data-sched-quarter="${qKey}" aria-selected="${active}" class="eh-sched-seg-btn ${active ? 'eh-pill-active' : 'eh-pill-idle'}">
-          <span>${esc(q.label)}</span>
-          ${isCurrentQ ? '<span class="eh-sched-q-current" aria-label="רבעון נוכחי"></span>' : ''}
-        </button>`;
-      }).join('');
-
-      periodBarEl.innerHTML = `
-        <div class="eh-segmented eh-sched-quarter-tabs" role="tablist" aria-label="בחירת רבעון">
-          ${qButtons}
-        </div>
-        ${
-          !atCurrent
-            ? `<button type="button" class="eh-sched-today-btn" data-sched-return="today">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">today</span>
-                <span>לתקופה הנוכחית</span>
-              </button>`
-            : ''
-        }
-      `;
-    } else {
-      const curMonthName = model.months[today.monthIndex]?.name || '';
-      periodBarEl.innerHTML = `
-        <div class="eh-sched-year-summary">
-          <span class="eh-sched-year-title">שנת <bdi dir="ltr" class="eh-ltr-token">${today.year}</bdi></span>
-          <span class="eh-sched-meta-sep" aria-hidden="true">·</span>
-          <span class="eh-sched-year-note">12 חודשים · החודש הנוכחי: <strong>${esc(curMonthName)}</strong></span>
-        </div>
-      `;
-    }
-  }
-
-  if (weekBarEl) {
-    weekBarEl.innerHTML = `
-      <span class="eh-sched-bar-label">סינון מחזור שבועי:</span>
-      <div class="eh-segmented eh-sched-week-seg" role="radiogroup" aria-label="סינון לפי שבוע במחזור">
-        ${WEEK_OPTIONS.map((opt) => {
-          const active = state.selectedWeek === opt.id;
-          return `<button type="button" role="radio" aria-checked="${active}" data-sched-week="${opt.id}" class="eh-sched-seg-btn ${active ? 'eh-pill-active' : 'eh-pill-idle'}">${esc(opt.label)}</button>`;
-        }).join('')}
-      </div>
-    `;
-  }
-
-  if (filterMetaEl) {
-    const showScheduledToggle = state.viewMode === 'month';
-    const scheduledCountInMonth = state.viewMode === 'month'
-      ? model.groups.filter((g) => !g.cells[state.selectedMonth].isEmpty).length
-      : model.groups.length;
-
-    const toggleHtml = showScheduledToggle
-      ? `<div class="eh-segmented eh-sched-scope-seg" role="radiogroup" aria-label="סינון קבוצות ציוד">
-          <button type="button" role="radio" aria-checked="${state.scheduledOnly}" data-sched-scope="scheduled" class="eh-sched-seg-btn ${state.scheduledOnly ? 'eh-pill-active' : 'eh-pill-idle'}">
-            <span>ציוד המתוכנן לטיפול</span>
-            <span class="eh-sched-count-num" dir="ltr">${scheduledCountInMonth}</span>
-          </button>
-          <button type="button" role="radio" aria-checked="${!state.scheduledOnly}" data-sched-scope="all" class="eh-sched-seg-btn ${!state.scheduledOnly ? 'eh-pill-active' : 'eh-pill-idle'}">
-            <span>כל הציוד</span>
-            <span class="eh-sched-count-num" dir="ltr">${model.groups.length}</span>
-          </button>
-        </div>`
-      : '';
-
-    const countText =
-      state.selectedWeek !== 'all'
-        ? `מוצגות ${visibleCount} קבוצות ב${WEEK_OPTIONS.find((w) => w.id === state.selectedWeek)?.label || ''}`
-        : `${visibleCount} מתוך ${model.groups.length} קבוצות ציוד`;
-
-    filterMetaEl.innerHTML = `
-      ${toggleHtml}
-      <span class="eh-sched-visible-count">${esc(countText)}</span>
-    `;
-  }
-
-  if (legendEl) {
-    legendEl.innerHTML = `
-      <span class="eh-sched-legend-item"><span class="eh-freq-mark-dot eh-legend-monthly" aria-hidden="true"></span><span>חודשי</span></span>
-      <span class="eh-sched-legend-item"><span class="eh-freq-mark-dot eh-legend-quarterly" aria-hidden="true"></span><span>תלת־חודשי</span></span>
-      <span class="eh-sched-legend-item"><span class="eh-freq-mark-dot eh-legend-annual" aria-hidden="true"></span><span>שנתי</span></span>
-      <span class="eh-sched-legend-item"><span class="eh-freq-mark-diamond eh-legend-external" aria-hidden="true"></span><span>שירות חיצוני</span></span>
-    `;
-  }
-}
-
-function buildAnnualScheduleSummaryText(group, model) {
-  if (!group.activeMonths.length) return 'ללא מועדים קבועים בטבלה';
-  if (group.activeMonths.length === 12) return 'פעיל בכל 12 חודשי השנה';
-  return group.activeMonths.map((mIdx) => model.months[mIdx]?.name || '').join(', ');
-}
-
-function renderSpecBlock(label, text) {
-  if (!label && !text) return '';
-  const tones = classifySpecLabel(label);
-  const toneTags = tones
-    .map((tone) => renderFrequencyTag(tone, FREQUENCY_META[tone].label, true))
-    .join('');
+function renderActivityRow(entry) {
+  state.entryLookup.set(entry.entryKey, entry);
+  const isActive = state.activeEntry && state.activeEntry.entryKey === entry.entryKey;
+  const noteText = entry.notes.length ? entry.notes.join(' · ') : '';
+  const weekText = entry.week ? `שבוע ${entry.week}` : 'לפי תיאום';
+  const typeSummary = entry.typeLabels.join(', ') || entry.dots.map((d) => DOT_LABELS[d] || '').join(', ');
+  const ariaLabel = `${entry.groupName} — ${entry.monthName}, ${weekText}, ${typeSummary}`;
 
   return `
-    <div class="eh-sched-spec-block">
-      <div class="eh-sched-spec-head">
-        <span class="eh-sched-spec-label">${esc(label || '')}</span>
-        ${toneTags ? `<div class="eh-sched-spec-tones">${toneTags}</div>` : ''}
+    <button
+      type="button"
+      class="eh-cal-row${isActive ? ' is-active' : ''}"
+      data-cal-entry="${esc(entry.entryKey)}"
+      aria-haspopup="dialog"
+      aria-expanded="${isActive}"
+      aria-label="${esc(ariaLabel)}"
+    >
+      ${renderDotsHtml(entry.dots)}
+      <span class="eh-cal-row-text">
+        <span class="eh-cal-row-name">${esc(entry.groupName)}</span>
+        ${noteText ? `<span class="eh-cal-row-note">${esc(noteText)}</span>` : ''}
+      </span>
+    </button>
+  `;
+}
+
+function renderWeekSection(weekNum, entries) {
+  const bodyHtml = entries.length
+    ? `<div class="eh-cal-row-list">${entries.map(renderActivityRow).join('')}</div>`
+    : '<div class="eh-cal-empty-dash" aria-label="אין טיפולים מתוכננים">—</div>';
+
+  return `
+    <div class="eh-cal-week" data-week="${weekNum}">
+      <div class="eh-cal-week-head">
+        <span class="eh-cal-week-label">שבוע <span class="eh-cal-week-num">${weekNum}</span></span>
       </div>
-      <p class="eh-sched-spec-text">${esc(text || '')}</p>
+      ${bodyHtml}
     </div>
   `;
 }
 
-function renderDetailContent(group, { wide = false } = {}) {
-  const { model } = state;
-  if (!group) {
-    return `
-      <div class="eh-sched-detail-empty">
-        <span class="eh-sched-detail-kicker">${esc(model.detailHeading)}</span>
-        <p class="eh-sched-detail-hint">${esc(model.detailHint)}</p>
-      </div>
-    `;
-  }
+function renderUnassignedSection(entries) {
+  const bodyHtml = entries.length
+    ? `<div class="eh-cal-row-list">${entries.map(renderActivityRow).join('')}</div>`
+    : '<div class="eh-cal-empty-dash" aria-label="אין פעילויות ללא שבוע">—</div>';
 
-  const { detail, responsibility } = group;
-  const phonesHtml = renderPhoneChipsHtml(detail.phone, group.name);
-  const activeMonthsText = buildAnnualScheduleSummaryText(group, model);
-  const weeksSummary = group.allWeeks.length
-    ? group.allWeeks.map((w) => `שבוע ${w}`).join(', ')
-    : 'לפי תיאום מוסמך';
-  const respToneClass =
-    responsibility.type === 'internal'
-      ? 'is-internal'
-      : responsibility.type === 'mixed'
-        ? 'is-mixed'
-        : 'is-external';
-
-  const headerSection = `
-    <div class="eh-sched-detail-head">
-      <div class="eh-sched-detail-title-row">
-        <span class="eh-sched-group-icon is-lg" aria-hidden="true">
-          <span class="material-symbols-outlined text-[20px]">${esc(group.icon)}</span>
-        </span>
-        <div class="min-w-0 flex-1">
-          <span class="eh-sched-detail-kicker">${esc(model.detailHeading)}</span>
-          <h2 class="eh-sched-detail-title">${esc(group.name)}</h2>
-        </div>
+  return `
+    <div class="eh-cal-week is-unassigned">
+      <div class="eh-cal-week-head">
+        <span class="eh-cal-week-label is-muted">לפי תיאום</span>
       </div>
-      <div class="eh-sched-resp-line ${respToneClass}">
-        <span class="eh-sched-resp-label">גורם אחראי / ספק:</span>
-        <span class="eh-sched-resp-val">${esc(responsibility.label)}</span>
-      </div>
-      <div class="eh-sched-meta-inline">
-        <span>מחזור: <strong>${esc(weeksSummary)}</strong></span>
-        <span aria-hidden="true">·</span>
-        <span>חודשים: <strong>${esc(activeMonthsText)}</strong></span>
-      </div>
+      ${bodyHtml}
     </div>
   `;
+}
 
-  const specsSection = `
-    <div class="eh-sched-detail-specs">
-      ${renderSpecBlock(detail.primaryLabel, detail.primaryText)}
-      ${detail.secondaryText ? renderSpecBlock(detail.secondaryLabel, detail.secondaryText) : ''}
-    </div>
-  `;
+function renderMonthColumn(mCal, { includeUnassignedRow = false, showHeader = true } = {}) {
+  const isCurrentMonth = state.today && mCal.monthIndex === state.today.monthIndex;
 
-  const actionsSection = `
-    <div class="eh-sched-detail-actions">
-      ${phonesHtml}
+  return `
+    <section
+      class="eh-cal-month${isCurrentMonth ? ' is-current-month' : ''}${includeUnassignedRow ? ' has-unassigned-row' : ''}"
+      aria-label="${esc(mCal.monthName)}"
+    >
       ${
-        detail.targetPath
-          ? `<button type="button" data-sched-nav="${esc(detail.targetPath)}" class="eh-btn-secondary eh-sched-branch-btn">
-              <span>${esc(model.openEquipmentLabel)}</span>
-              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
-            </button>`
+        showHeader
+          ? `<header class="eh-cal-month-head">
+              <h2 class="eh-cal-month-title">${esc(mCal.monthName)}</h2>
+            </header>`
           : ''
       }
-    </div>
+      ${renderWeekSection(1, mCal.weeks[1])}
+      ${renderWeekSection(2, mCal.weeks[2])}
+      ${renderWeekSection(3, mCal.weeks[3])}
+      ${renderWeekSection(4, mCal.weeks[4])}
+      ${includeUnassignedRow ? renderUnassignedSection(mCal.unassigned) : ''}
+    </section>
   `;
+}
 
-  if (wide) {
+function renderQuarterNav() {
+  const navEl = document.getElementById('schedule-quarter-nav');
+  if (!navEl || !state.model) return;
+
+  const activeIdx = Math.max(0, QUARTER_ORDER.indexOf(state.selectedQuarter));
+  navEl.style.setProperty('--q-index', String(activeIdx));
+
+  const buttonsHtml = QUARTER_ORDER.map((qKey) => {
+    const q = state.model.quarters[qKey];
+    const active = qKey === state.selectedQuarter;
     return `
-      <div class="eh-sched-detail-wide-grid">
-        ${headerSection}
-        ${specsSection}
-        ${actionsSection}
-      </div>
+      <button
+        type="button"
+        role="tab"
+        data-cal-quarter="${qKey}"
+        aria-selected="${active}"
+        class="eh-cal-qbtn${active ? ' is-active' : ''}"
+      >
+        <span>${esc(q.label)}</span>
+      </button>
     `;
-  }
+  }).join('');
 
-  return `${headerSection}${specsSection}${actionsSection}`;
-}
-
-function renderEmptyFilterState() {
-  const weekLabel =
-    WEEK_OPTIONS.find((w) => w.id === state.selectedWeek)?.label || 'הסינון הנוכחי';
-  const showResetScope = state.viewMode === 'month' && state.scheduledOnly && state.selectedWeek === 'all';
-  return `
-    <div class="eh-empty-state eh-sched-empty">
-      <span class="material-symbols-outlined text-[28px] text-[var(--eh-text-secondary)]" aria-hidden="true">event_busy</span>
-      <div class="flex flex-col gap-1">
-        <p class="font-title text-[15px] font-semibold text-[var(--eh-text-primary)]">
-          ${showResetScope ? 'אין טיפולים מתוכננים בחודש זה' : `אין טיפולים מתוכננים עבור ${esc(weekLabel)} בתקופה שנבחרה`}
-        </p>
-        <p class="font-body text-[13.5px] text-[var(--eh-text-secondary)]">
-          ניתן לאפס את הסינון או לבחור תקופה אחרת לצפייה בכל קבוצות הציוד.
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-        ${
-          state.selectedWeek !== 'all'
-            ? '<button type="button" class="eh-btn-secondary" data-sched-week="all">הצג את כל השבועות</button>'
-            : ''
-        }
-        ${
-          showResetScope
-            ? '<button type="button" class="eh-btn-secondary" data-sched-scope="all">הצג את כל הציוד</button>'
-            : ''
-        }
-      </div>
-    </div>
-  `;
-}
-
-function renderDesktopView(visibleEntries) {
-  const container = document.getElementById('schedule-desktop-root');
-  if (!container) return;
-
-  const { model, today } = state;
-
-  if (!visibleEntries.length) {
-    container.innerHTML = renderEmptyFilterState();
-    return;
-  }
-
-  // Ensure a valid selected group for the detail panel
-  if (!state.selectedGroup || !visibleEntries.some((e) => e.group.name === state.selectedGroup)) {
-    state.selectedGroup = visibleEntries[0].group.name;
-  }
-  const activeGroup = model.groupsByName[state.selectedGroup] || visibleEntries[0].group;
-
-  if (state.viewMode === 'year') {
-    const headMonths = model.months
-      .map((m) => {
-        const isCurrent = m.index === today.monthIndex;
-        return `<th scope="col" class="eh-sched-th-month is-annual${isCurrent ? ' is-current-month' : ''}">
-          <span>${esc(m.shortName)}</span>
-          ${isCurrent ? '<span class="eh-sched-th-now" aria-label="חודש נוכחי"></span>' : ''}
-        </th>`;
-      })
-      .join('');
-
-    const rowsHtml = visibleEntries
-      .map(({ group, periodCells }) => {
-        const isSelected = group.name === activeGroup.name;
-        const cellsHtml = periodCells
-          .map(({ monthIndex, filtered }) => {
-            const isCurrent = monthIndex === today.monthIndex;
-            const tooltip = filtered.isEmpty
-              ? `${group.name} · ${model.months[monthIndex].name}: ללא טיפול`
-              : `${group.name} · ${model.months[monthIndex].name}: ${filtered.events.map((e) => e.raw).join(' · ')}`;
-            return `<td class="eh-sched-td-annual${isCurrent ? ' is-current-month' : ''}" title="${esc(tooltip)}">
-              ${renderCellEvents(filtered.events, { compact: true, showWeek: true })}
-            </td>`;
-          })
-          .join('');
-
-        return `
-          <tr tabindex="0" data-sched-group="${esc(group.name)}" aria-selected="${isSelected}" class="eh-sched-row${isSelected ? ' is-selected' : ''}">
-            <th scope="row" class="eh-sched-td-group is-annual">
-              <div class="eh-sched-group-cell">
-                <span class="eh-sched-group-icon" aria-hidden="true">
-                  <span class="material-symbols-outlined text-[17px]">${esc(group.icon)}</span>
-                </span>
-                <span class="eh-sched-group-name">${esc(group.name)}</span>
-              </div>
-            </th>
-            ${cellsHtml}
-          </tr>
-        `;
-      })
-      .join('');
-
-    container.innerHTML = `
-      <div class="eh-sched-annual-layout">
-        <div class="eh-card eh-sched-table-card">
-          <div class="eh-sched-table-wrap">
-            <table class="eh-sched-table is-annual">
-              <thead>
-                <tr>
-                  <th scope="col" class="eh-sched-th-group">${esc(model.groupColumnLabel)}</th>
-                  ${headMonths}
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-        </div>
-        <aside id="schedule-detail-panel" aria-live="polite" class="eh-card eh-sched-detail eh-sched-detail-wide">
-          ${renderDetailContent(activeGroup, { wide: true })}
-        </aside>
-      </div>
-    `;
-    return;
-  }
-
-  let tableHtml = '';
-
-  if (state.viewMode === 'month') {
-    const mIndex = state.selectedMonth;
-    const monthName = model.months[mIndex]?.name || '';
-    const isCurrentMonth = mIndex === today.monthIndex;
-
-    const rowsHtml = visibleEntries
-      .map(({ group, periodCells }) => {
-        const isSelected = group.name === activeGroup.name;
-        const filtered = periodCells[0].filtered;
-        const weeksLabel = filtered.events.length
-          ? [...new Set(filtered.events.map((e) => (e.week ? `שבוע ${e.week}` : 'לפי תיאום')))].join(' · ')
-          : '—';
-
-        return `
-          <tr tabindex="0" data-sched-group="${esc(group.name)}" aria-selected="${isSelected}" class="eh-sched-row${isSelected ? ' is-selected' : ''}">
-            <th scope="row" class="eh-sched-td-group">
-              <div class="eh-sched-group-cell">
-                <span class="eh-sched-group-icon" aria-hidden="true">
-                  <span class="material-symbols-outlined text-[18px]">${esc(group.icon)}</span>
-                </span>
-                <span class="eh-sched-group-name">${esc(group.name)}</span>
-              </div>
-            </th>
-            <td class="eh-sched-td-week">${filtered.isEmpty ? '<span class="eh-sched-dash">—</span>' : `<span class="eh-sched-week-pill">${esc(weeksLabel)}</span>`}</td>
-            <td class="eh-sched-td-events">${renderCellEvents(filtered.events, { compact: false, showWeek: false })}</td>
-            <td class="eh-sched-td-vendor">${esc(group.responsibility.label)}</td>
-          </tr>
-        `;
-      })
-      .join('');
-
-    tableHtml = `
-      <table class="eh-sched-table is-monthly">
-        <thead>
-          <tr>
-            <th scope="col" class="eh-sched-th-group">${esc(model.groupColumnLabel)}</th>
-            <th scope="col" class="eh-sched-th-week">שבוע</th>
-            <th scope="col" class="eh-sched-th-month${isCurrentMonth ? ' is-current-month' : ''}">
-              <span>טיפול מתוכנן · ${esc(monthName)}</span>
-              ${isCurrentMonth ? '<span class="eh-sched-now-chip">נוכחי</span>' : ''}
-            </th>
-            <th scope="col" class="eh-sched-th-vendor">גורם אחראי / ספק</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
+  // Keep thumb persistent in DOM so CSS transform smoothly slides between quarters
+  let thumb = navEl.querySelector('.eh-cal-qbar-thumb');
+  let track = navEl.querySelector('.eh-cal-qbar-track');
+  if (!thumb || !track) {
+    navEl.innerHTML = `
+      <span class="eh-cal-qbar-thumb" aria-hidden="true"></span>
+      <div class="eh-cal-qbar-track" role="tablist" aria-label="בחירת רבעון">${buttonsHtml}</div>
     `;
   } else {
-    // Quarterly matrix (default desktop view)
-    const q = model.quarters[state.selectedQuarter] || model.quarters.q1;
-    const headCols = q.monthIndices
-      .map((mIdx) => {
-        const isCurrent = mIdx === today.monthIndex;
-        return `<th scope="col" class="eh-sched-th-month${isCurrent ? ' is-current-month' : ''}">
-          <span>${esc(model.months[mIdx].name)}</span>
-          ${isCurrent ? '<span class="eh-sched-now-chip">נוכחי</span>' : ''}
-        </th>`;
-      })
-      .join('');
-
-    const rowsHtml = visibleEntries
-      .map(({ group, periodCells }) => {
-        const isSelected = group.name === activeGroup.name;
-        const cellsHtml = periodCells
-          .map(({ monthIndex, filtered }) => {
-            const isCurrent = monthIndex === today.monthIndex;
-            return `<td class="eh-sched-td-cell${isCurrent ? ' is-current-month' : ''}">
-              ${renderCellEvents(filtered.events, { compact: false, showWeek: true })}
-            </td>`;
-          })
-          .join('');
-
-        return `
-          <tr tabindex="0" data-sched-group="${esc(group.name)}" aria-selected="${isSelected}" class="eh-sched-row${isSelected ? ' is-selected' : ''}">
-            <th scope="row" class="eh-sched-td-group">
-              <div class="eh-sched-group-cell">
-                <span class="eh-sched-group-icon" aria-hidden="true">
-                  <span class="material-symbols-outlined text-[18px]">${esc(group.icon)}</span>
-                </span>
-                <span class="eh-sched-group-name">${esc(group.name)}</span>
-              </div>
-            </th>
-            ${cellsHtml}
-          </tr>
-        `;
-      })
-      .join('');
-
-    tableHtml = `
-      <table class="eh-sched-table is-quarterly">
-        <thead>
-          <tr>
-            <th scope="col" class="eh-sched-th-group">${esc(model.groupColumnLabel)}</th>
-            ${headCols}
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
+    track.innerHTML = buttonsHtml;
   }
-
-  // RTL order: Primary Schedule Matrix on the RIGHT (column 1), Sticky Detail Panel on the LEFT (column 2)
-  container.innerHTML = `
-    <div class="eh-sched-split">
-      <div class="eh-card eh-sched-table-card">
-        <div class="eh-sched-table-wrap">${tableHtml}</div>
-      </div>
-      <div class="eh-sched-detail-col">
-        <aside id="schedule-detail-panel" aria-live="polite" class="eh-card eh-sched-detail">
-          ${renderDetailContent(activeGroup, { wide: false })}
-        </aside>
-      </div>
-    </div>
-  `;
 }
 
-function renderMobileSummaryBody(entry) {
-  const { model, today } = state;
-  const { group, periodCells } = entry;
+function renderDesktopCalendar() {
+  const container = document.getElementById('schedule-desktop-calendar');
+  if (!container || !state.model) return;
 
-  if (state.viewMode === 'month') {
-    const filtered = periodCells[0].filtered;
-    if (filtered.isEmpty) {
-      return '<span class="eh-sched-m-empty-note">אין טיפול מתוכנן בחודש זה</span>';
-    }
-    return renderCellEvents(filtered.events, { compact: false, showWeek: true });
-  }
+  const qCal = buildQuarterCalendar(state.model, state.selectedQuarter);
+  if (!qCal) return;
 
-  if (state.viewMode === 'quarter') {
-    return `
-      <div class="eh-sched-m-q-rows">
-        ${periodCells
-          .map(({ monthIndex, filtered }) => {
-            const isCurrent = monthIndex === today.monthIndex;
-            return `
-              <div class="eh-sched-m-q-row${isCurrent ? ' is-current-month' : ''}">
-                <span class="eh-sched-m-q-month">
-                  ${esc(model.months[monthIndex].name)}
-                  ${isCurrent ? '<span class="eh-sched-m-now-dot" aria-label="חודש נוכחי"></span>' : ''}
-                </span>
-                <div class="eh-sched-m-q-val">
-                  ${renderCellEvents(filtered.events, { compact: true, showWeek: true })}
-                </div>
-              </div>
-            `;
+  const animClass =
+    state.transitionDir === 'next'
+      ? ' is-anim-next'
+      : state.transitionDir === 'prev'
+        ? ' is-anim-prev'
+        : '';
+
+  container.innerHTML = `
+    <div class="eh-cal-grid${qCal.hasUnassignedInQuarter ? ' has-unassigned-row' : ''}${animClass}">
+      ${qCal.months
+        .map((mCal) =>
+          renderMonthColumn(mCal, {
+            includeUnassignedRow: qCal.hasUnassignedInQuarter,
+            showHeader: true,
           })
-          .join('')}
-      </div>
-    `;
-  }
-
-  // Annual mobile overview: 4x3 compact month mini-grid (zero horizontal overflow)
-  return `
-    <div class="eh-sched-m-year-grid" aria-label="פריסה שנתית ל${esc(group.name)}">
-      ${periodCells
-        .map(({ monthIndex, filtered }) => {
-          const isCurrent = monthIndex === today.monthIndex;
-          let toneClass = 'is-empty';
-          if (!filtered.isEmpty) {
-            const first = filtered.events[0];
-            if (first.frequency) {
-              toneClass = `is-${first.frequency}`;
-            } else if (first.hasExternal) {
-              toneClass = 'is-external';
-            } else {
-              toneClass = 'is-neutral';
-            }
-          }
-          const hasExt = filtered.events.some((e) => e.hasExternal);
-          return `<span class="eh-sched-m-year-cell ${toneClass}${isCurrent ? ' is-current-month' : ''}">
-            <span>${esc(model.months[monthIndex].shortName)}</span>
-            ${hasExt ? '<span class="eh-freq-mark-diamond is-tiny" aria-hidden="true"></span>' : ''}
-          </span>`;
-        })
+        )
         .join('')}
     </div>
   `;
 }
 
-function renderMobileView(visibleEntries) {
-  const container = document.getElementById('schedule-mobile-root');
-  if (!container) return;
+function renderMobileCalendar() {
+  const container = document.getElementById('schedule-mobile-calendar');
+  if (!container || !state.model) return;
 
-  if (!visibleEntries.length) {
-    container.innerHTML = renderEmptyFilterState();
-    return;
-  }
+  const mCal = buildMonthCalendarWeeks(state.model, state.selectedMonth);
+  if (!mCal) return;
 
-  const itemsHtml = visibleEntries
-    .map((entry, idx) => {
-      const { group } = entry;
-      const expanded = state.mobileExpandedGroup === group.name;
-      const panelId = `sched-m-panel-${idx}`;
+  const isCurrentMonth = state.today && mCal.monthIndex === state.today.monthIndex;
+  const animClass =
+    state.transitionDir === 'next'
+      ? ' is-anim-next'
+      : state.transitionDir === 'prev'
+        ? ' is-anim-prev'
+        : '';
 
-      return `
-        <article class="eh-sched-m-item${expanded ? ' is-expanded' : ''}">
-          <button
-            type="button"
-            class="eh-sched-m-trigger"
-            data-sched-mobile-toggle="${esc(group.name)}"
-            aria-expanded="${expanded}"
-            aria-controls="${panelId}"
-          >
-            <div class="eh-sched-m-head">
-              <div class="eh-sched-group-cell">
-                <span class="eh-sched-group-icon" aria-hidden="true">
-                  <span class="material-symbols-outlined text-[19px]">${esc(group.icon)}</span>
-                </span>
-                <div class="eh-sched-m-title-wrap">
-                  <span class="eh-sched-group-name">${esc(group.name)}</span>
-                  <span class="eh-sched-m-vendor">${esc(group.responsibility.label)}</span>
-                </div>
-              </div>
-              <span class="material-symbols-outlined eh-sched-m-chevron" aria-hidden="true">expand_more</span>
-            </div>
-            <div class="eh-sched-m-summary">
-              ${renderMobileSummaryBody(entry)}
-            </div>
-          </button>
+  container.innerHTML = `
+    <div class="eh-cal-mobile-head">
+      <button type="button" class="eh-cal-mobile-arrow" data-cal-month-step="-1" aria-label="חודש קודם">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
+      </button>
+      <h2 class="eh-cal-mobile-month${isCurrentMonth ? ' is-current-month' : ''}">${esc(mCal.monthName)}</h2>
+      <button type="button" class="eh-cal-mobile-arrow" data-cal-month-step="1" aria-label="חודש הבא">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
+      </button>
+    </div>
+    <div class="eh-cal-mobile-stage${animClass}" data-cal-swipe-zone="true">
+      ${renderMonthColumn(mCal, {
+        includeUnassignedRow: mCal.unassigned.length > 0,
+        showHeader: false,
+      })}
+    </div>
+  `;
+}
 
-          <div id="${panelId}" class="eh-sched-m-accordion${expanded ? ' is-open' : ''}">
-            <div class="eh-sched-m-accordion-inner">
-              <div class="eh-sched-m-detail">
-                ${renderDetailContent(group, { wide: false })}
-              </div>
-            </div>
-          </div>
-        </article>
-      `;
+function renderLegend() {
+  const legendEl = document.getElementById('schedule-calendar-legend');
+  if (!legendEl) return;
+  legendEl.innerHTML = LEGEND_ITEMS.map(
+    (item) => `
+      <span class="eh-cal-legend-item">
+        <span class="eh-cal-dot is-${esc(item.tone)}" aria-hidden="true"></span>
+        <span>${esc(item.label)}</span>
+      </span>
+    `
+  ).join('');
+}
+
+function renderSpecRow(label, text) {
+  if (!label && !text) return '';
+  const tones = classifySpecLabel(label);
+  const dotCluster = tones.length ? renderDotsHtml(tones) : '';
+  return `
+    <div class="eh-cal-detail-spec">
+      <div class="eh-cal-detail-spec-head">
+        ${dotCluster}
+        <span class="eh-cal-detail-spec-label">${esc(label || '')}</span>
+      </div>
+      <p class="eh-cal-detail-spec-text">${esc(text || '')}</p>
+    </div>
+  `;
+}
+
+function buildDetailBodyHtml(entry) {
+  const { group } = entry;
+  const { detail, responsibility } = group;
+  const weekDisplay = entry.week ? `שבוע ${entry.week}` : 'לפי תיאום מוסמך';
+  const phonesHtml = renderPhoneChipsHtml(detail.phone, group.name);
+
+  const typeChips = entry.dots
+    .map((tone) => {
+      const label =
+        tone === 'external'
+          ? entry.events.find((e) => e.externalLabel)?.externalLabel || FREQUENCY_META.external.label
+          : DOT_LABELS[tone] || '';
+      return `<span class="eh-cal-detail-type"><span class="eh-cal-dot is-${esc(tone)}" aria-hidden="true"></span><span>${esc(label)}</span></span>`;
     })
     .join('');
 
-  container.innerHTML = `<div class="eh-card eh-sched-m-list">${itemsHtml}</div>`;
+  const specialNotes = entry.events
+    .map((e) => e.specialLabel)
+    .filter(Boolean)
+    .map(
+      (txt) =>
+        `<span class="eh-cal-detail-type"><span class="eh-cal-dot is-neutral" aria-hidden="true"></span><span>${esc(txt)}</span></span>`
+    )
+    .join('');
+
+  return `
+    <div class="eh-cal-detail-header">
+      <div class="eh-cal-detail-title-group">
+        <span class="eh-cal-detail-icon" aria-hidden="true">
+          <span class="material-symbols-outlined text-[19px]">${esc(group.icon)}</span>
+        </span>
+        <div class="min-w-0">
+          <h3 id="schedule-detail-title" class="eh-cal-detail-title">${esc(group.name)}</h3>
+          <div class="eh-cal-detail-when">${esc(entry.monthName)} · ${esc(weekDisplay)}</div>
+        </div>
+      </div>
+      <button type="button" class="eh-cal-detail-close" data-cal-close-detail="true" aria-label="סגור פרטים">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <div class="eh-cal-detail-types" aria-label="סוגי תחזוקה">
+      ${typeChips}${specialNotes}
+    </div>
+
+    <div class="eh-cal-detail-specs">
+      ${renderSpecRow(detail.primaryLabel, detail.primaryText)}
+      ${detail.secondaryText ? renderSpecRow(detail.secondaryLabel, detail.secondaryText) : ''}
+    </div>
+
+    <div class="eh-cal-detail-provider">
+      <span class="eh-cal-detail-provider-label">גורם אחראי / ספק:</span>
+      <span class="eh-cal-detail-provider-val${responsibility.type === 'external' ? ' is-external' : ''}">${esc(responsibility.label)}</span>
+    </div>
+
+    ${
+      phonesHtml || detail.targetPath
+        ? `<div class="eh-cal-detail-footer">
+            ${phonesHtml}
+            ${
+              detail.targetPath
+                ? `<button type="button" data-cal-nav="${esc(detail.targetPath)}" class="eh-btn-secondary eh-cal-detail-nav-btn">
+                    <span>${esc(state.model.openEquipmentLabel)}</span>
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
+                  </button>`
+                : ''
+            }
+          </div>`
+        : ''
+    }
+  `;
+}
+
+function positionDesktopPopover(panelEl, anchorEl) {
+  if (!panelEl || !anchorEl) return;
+  const anchorRect = anchorEl.getBoundingClientRect();
+  const panelRect = panelEl.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const margin = 14;
+  const gap = 10;
+
+  // Prefer opening to the left of the anchor in RTL; fall back to right, then centered below
+  let left = anchorRect.left - panelRect.width - gap;
+  if (left < margin) {
+    left = anchorRect.right + gap;
+  }
+  if (left + panelRect.width > vw - margin) {
+    left = Math.max(margin, Math.min(vw - panelRect.width - margin, anchorRect.left));
+  }
+
+  let top = anchorRect.top - 12;
+  if (top + panelRect.height > vh - margin) {
+    top = Math.max(margin, vh - panelRect.height - margin);
+  }
+  if (top < margin) {
+    top = margin;
+  }
+
+  panelEl.style.left = `${Math.round(left)}px`;
+  panelEl.style.top = `${Math.round(top)}px`;
+}
+
+function renderDetailOverlay() {
+  const layer = document.getElementById('schedule-detail-layer');
+  if (!layer) return;
+
+  if (!state.activeEntry) {
+    layer.classList.remove('is-open', 'is-mobile-sheet', 'is-desktop-popover');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = '';
+    return;
+  }
+
+  const mobile = isMobileViewport();
+  layer.classList.add('is-open');
+  layer.classList.toggle('is-mobile-sheet', mobile);
+  layer.classList.toggle('is-desktop-popover', !mobile);
+  layer.setAttribute('aria-hidden', 'false');
+
+  layer.innerHTML = `
+    <div class="eh-cal-detail-backdrop" data-cal-close-detail="true"></div>
+    <div
+      class="eh-cal-detail-panel${mobile ? ' is-sheet' : ' is-popover'}"
+      role="dialog"
+      aria-modal="${mobile}"
+      aria-labelledby="schedule-detail-title"
+    >
+      ${mobile ? '<div class="eh-cal-sheet-handle" aria-hidden="true"></div>' : ''}
+      ${buildDetailBodyHtml(state.activeEntry)}
+    </div>
+  `;
+
+  const panelEl = layer.querySelector('.eh-cal-detail-panel');
+  if (!mobile && panelEl && state.activeAnchorEl) {
+    positionDesktopPopover(panelEl, state.activeAnchorEl);
+  }
+}
+
+function closeDetailOverlay({ restoreFocus = false } = {}) {
+  const prevAnchor = state.activeAnchorEl;
+  if (!state.activeEntry) return;
+  state.activeEntry = null;
+  state.activeAnchorEl = null;
+
+  document.querySelectorAll('#view-schedule .eh-cal-row.is-active').forEach((btn) => {
+    btn.classList.remove('is-active');
+    btn.setAttribute('aria-expanded', 'false');
+  });
+
+  renderDetailOverlay();
+  if (restoreFocus && prevAnchor && document.body.contains(prevAnchor)) {
+    prevAnchor.focus();
+  }
+}
+
+function openDetailOverlay(entryKey, anchorEl) {
+  const entry = state.entryLookup.get(entryKey);
+  if (!entry) return;
+
+  // Toggle off if clicking the already open entry
+  if (state.activeEntry && state.activeEntry.entryKey === entryKey) {
+    closeDetailOverlay();
+    return;
+  }
+
+  closePrintMenu();
+  state.activeEntry = entry;
+  state.activeAnchorEl = anchorEl;
+
+  document.querySelectorAll('#view-schedule .eh-cal-row.is-active').forEach((btn) => {
+    btn.classList.remove('is-active');
+    btn.setAttribute('aria-expanded', 'false');
+  });
+  if (anchorEl) {
+    anchorEl.classList.add('is-active');
+    anchorEl.setAttribute('aria-expanded', 'true');
+  }
+
+  renderDetailOverlay();
+}
+
+function togglePrintMenu(forceOpen) {
+  const menu = document.getElementById('schedule-print-menu');
+  const trigger = document.getElementById('schedule-print-trigger');
+  if (!menu || !trigger) return;
+
+  const next = typeof forceOpen === 'boolean' ? forceOpen : !state.printMenuOpen;
+  state.printMenuOpen = next;
+  menu.classList.toggle('is-open', next);
+  menu.setAttribute('aria-hidden', String(!next));
+  trigger.setAttribute('aria-expanded', String(next));
+}
+
+function closePrintMenu() {
+  if (state.printMenuOpen) togglePrintMenu(false);
 }
 
 function renderAll() {
   if (!state.model) return;
-  const monthIndices = getActiveMonthIndices();
-  const effectiveScheduledOnly = state.viewMode === 'month' ? state.scheduledOnly : false;
-  const visibleEntries = getVisibleGroups(state.model, {
-    monthIndices,
-    selectedWeek: state.selectedWeek,
-    scheduledOnly: effectiveScheduledOnly,
-  });
-
-  renderHeaderAndControls(visibleEntries.length);
-  renderDesktopView(visibleEntries);
-  renderMobileView(visibleEntries);
+  state.entryLookup.clear();
+  renderQuarterNav();
+  renderDesktopCalendar();
+  renderMobileCalendar();
+  renderLegend();
+  state.transitionDir = '';
 }
 
-function updateDesktopSelectionOnly(groupName) {
-  if (!state.model || !state.model.groupsByName[groupName]) return;
-  state.selectedGroup = groupName;
-
-  document.querySelectorAll('#schedule-desktop-root tr[data-sched-group]').forEach((tr) => {
-    const active = tr.getAttribute('data-sched-group') === groupName;
-    tr.classList.toggle('is-selected', active);
-    tr.setAttribute('aria-selected', String(active));
-  });
-
-  const panel = document.getElementById('schedule-detail-panel');
-  if (panel) {
-    panel.innerHTML = renderDetailContent(state.model.groupsByName[groupName], {
-      wide: state.viewMode === 'year',
-    });
+function selectQuarter(nextQuarterKey) {
+  if (!state.model?.quarters?.[nextQuarterKey] || nextQuarterKey === state.selectedQuarter) {
+    return;
   }
+  const prevIdx = QUARTER_ORDER.indexOf(state.selectedQuarter);
+  const nextIdx = QUARTER_ORDER.indexOf(nextQuarterKey);
+  state.transitionDir = nextIdx > prevIdx ? 'next' : 'prev';
+  state.selectedQuarter = nextQuarterKey;
+
+  const qMonths = getMonthsForQuarter(nextQuarterKey);
+  if (!qMonths.includes(state.selectedMonth)) {
+    state.selectedMonth = qMonths.includes(state.today.monthIndex)
+      ? state.today.monthIndex
+      : qMonths[0];
+  }
+
+  closeDetailOverlay();
+  renderAll();
+}
+
+function stepMobileMonth(delta) {
+  const nextMonth = (state.selectedMonth + delta + 12) % 12;
+  state.transitionDir = delta > 0 ? 'next' : 'prev';
+  state.selectedMonth = nextMonth;
+  state.selectedQuarter = getQuarterForMonth(nextMonth);
+  closeDetailOverlay();
+  renderAll();
 }
 
 function bindEvents() {
   const root = document.getElementById('view-schedule');
-  if (!root || root.dataset.scheduleBound === 'true') return;
-  root.dataset.scheduleBound = 'true';
+  if (!root || root.dataset.calBound === 'true') return;
+  root.dataset.calBound = 'true';
 
   root.addEventListener('click', (event) => {
-    const modeBtn = event.target.closest('[data-sched-mode]');
-    if (modeBtn) {
-      const nextMode = modeBtn.getAttribute('data-sched-mode');
-      if (nextMode && nextMode !== state.viewMode) {
-        state.viewMode = nextMode;
-        state.userTouchedViewMode = true;
-        if (nextMode === 'quarter') {
-          state.selectedQuarter = getQuarterForMonth(state.selectedMonth);
-        } else if (nextMode === 'month') {
-          const qMonths = getMonthsForQuarter(state.selectedQuarter);
-          if (!qMonths.includes(state.selectedMonth)) {
-            state.selectedMonth = qMonths.includes(state.today.monthIndex)
-              ? state.today.monthIndex
-              : qMonths[0];
+    const qBtn = event.target.closest('[data-cal-quarter]');
+    if (qBtn) {
+      selectQuarter(qBtn.getAttribute('data-cal-quarter'));
+      return;
+    }
+
+    const stepBtn = event.target.closest('[data-cal-month-step]');
+    if (stepBtn) {
+      stepMobileMonth(Number(stepBtn.getAttribute('data-cal-month-step')) || 0);
+      return;
+    }
+
+    const entryBtn = event.target.closest('[data-cal-entry]');
+    if (entryBtn) {
+      openDetailOverlay(entryBtn.getAttribute('data-cal-entry'), entryBtn);
+      return;
+    }
+
+    const printTrigger = event.target.closest('#schedule-print-trigger');
+    if (printTrigger) {
+      event.stopPropagation();
+      closeDetailOverlay();
+      togglePrintMenu();
+      return;
+    }
+
+    const printModeBtn = event.target.closest('[data-cal-print-mode]');
+    if (printModeBtn) {
+      const mode = printModeBtn.getAttribute('data-cal-print-mode') || 'quarter';
+      closePrintMenu();
+      printScheduleDocument(state.model, {
+        viewMode: mode,
+        selectedQuarter: state.selectedQuarter,
+        selectedMonth: state.selectedMonth,
+        selectedWeek: 'all',
+      });
+      return;
+    }
+  });
+
+  // Mobile horizontal swipe gestures (RTL: swipe right -> next month, swipe left -> prev month)
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchActive = false;
+
+  root.addEventListener(
+    'touchstart',
+    (event) => {
+      if (!isMobileViewport() || event.touches.length !== 1) return;
+      if (!event.target.closest('[data-cal-swipe-zone="true"]')) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+      touchActive = true;
+    },
+    { passive: true }
+  );
+
+  root.addEventListener(
+    'touchend',
+    (event) => {
+      if (!touchActive || !event.changedTouches.length) return;
+      touchActive = false;
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 48 || Math.abs(dy) > Math.abs(dx) * 0.8) return;
+      // RTL reading order: next month sits to the left, so swiping right (dx > 0) reveals next month
+      stepMobileMonth(dx > 0 ? 1 : -1);
+    },
+    { passive: true }
+  );
+
+  if (!state.globalBound) {
+    state.globalBound = true;
+
+    const detailLayer = document.getElementById('schedule-detail-layer');
+    if (detailLayer) {
+      detailLayer.addEventListener('click', (event) => {
+        if (event.target.closest('[data-cal-close-detail="true"]')) {
+          closeDetailOverlay({ restoreFocus: true });
+          return;
+        }
+        const navBtn = event.target.closest('[data-cal-nav]');
+        if (navBtn) {
+          const path = navBtn.getAttribute('data-cal-nav');
+          closeDetailOverlay();
+          if (path && typeof window.navigateTo === 'function') {
+            window.navigateTo(path);
           }
         }
-        renderAll();
-      }
-      return;
+      });
     }
 
-    const quarterBtn = event.target.closest('[data-sched-quarter]');
-    if (quarterBtn) {
-      const qKey = quarterBtn.getAttribute('data-sched-quarter');
-      if (qKey && state.model.quarters[qKey]) {
-        state.selectedQuarter = qKey;
-        state.userTouchedPeriod = true;
-        const qMonths = getMonthsForQuarter(qKey);
-        if (!qMonths.includes(state.selectedMonth)) {
-          state.selectedMonth = qMonths.includes(state.today.monthIndex)
-            ? state.today.monthIndex
-            : qMonths[0];
+    document.addEventListener('click', (event) => {
+      if (state.printMenuOpen && !event.target.closest('.eh-cal-print-wrap')) {
+        closePrintMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (state.activeEntry) {
+          closeDetailOverlay({ restoreFocus: true });
         }
-        renderAll();
+        if (state.printMenuOpen) {
+          closePrintMenu();
+        }
       }
-      return;
-    }
+    });
 
-    const stepBtn = event.target.closest('[data-sched-step]');
-    if (stepBtn) {
-      const delta = Number(stepBtn.getAttribute('data-sched-step')) || 0;
-      const nextMonth = (state.selectedMonth + delta + 12) % 12;
-      state.selectedMonth = nextMonth;
-      state.selectedQuarter = getQuarterForMonth(nextMonth);
-      state.userTouchedPeriod = true;
-      renderAll();
-      return;
-    }
+    const closeTransientScheduleUi = () => {
+      closeDetailOverlay();
+      closePrintMenu();
+    };
+    window.addEventListener('hashchange', closeTransientScheduleUi);
+    window.addEventListener('eh-route-change', closeTransientScheduleUi);
 
-    const returnBtn = event.target.closest('[data-sched-return="today"]');
-    if (returnBtn) {
-      const today = getJerusalemDateParts();
-      state.today = today;
-      state.selectedMonth = today.monthIndex;
-      state.selectedQuarter = today.quarterKey;
-      state.userTouchedPeriod = false;
-      renderAll();
-      return;
-    }
-
-    const weekBtn = event.target.closest('[data-sched-week]');
-    if (weekBtn) {
-      const nextWeek = weekBtn.getAttribute('data-sched-week') || 'all';
-      if (nextWeek !== state.selectedWeek) {
-        state.selectedWeek = nextWeek;
-        renderAll();
-      }
-      return;
-    }
-
-    const scopeBtn = event.target.closest('[data-sched-scope]');
-    if (scopeBtn) {
-      const scope = scopeBtn.getAttribute('data-sched-scope');
-      state.scheduledOnly = scope === 'scheduled';
-      state.userTouchedFilter = true;
-      renderAll();
-      return;
-    }
-
-    const printBtn = event.target.closest('[data-sched-print]');
-    if (printBtn) {
-      printScheduleDocument(state.model, state);
-      return;
-    }
-
-    const navBtn = event.target.closest('[data-sched-nav]');
-    if (navBtn) {
-      const path = navBtn.getAttribute('data-sched-nav');
-      if (path && typeof window.navigateTo === 'function') {
-        window.navigateTo(path);
-      }
-      return;
-    }
-
-    const mobileToggle = event.target.closest('[data-sched-mobile-toggle]');
-    if (mobileToggle) {
-      const groupName = mobileToggle.getAttribute('data-sched-mobile-toggle') || '';
-      state.mobileExpandedGroup = state.mobileExpandedGroup === groupName ? '' : groupName;
-      state.selectedGroup = groupName;
-      renderAll();
-      return;
-    }
-
-    const desktopRow = event.target.closest('tr[data-sched-group]');
-    if (desktopRow) {
-      const groupName = desktopRow.getAttribute('data-sched-group') || '';
-      updateDesktopSelectionOnly(groupName);
-    }
-  });
-
-  root.addEventListener('change', (event) => {
-    if (event.target && event.target.id === 'schedule-month-select') {
-      const nextMonth = Number(event.target.value);
-      if (!Number.isNaN(nextMonth) && nextMonth >= 0 && nextMonth <= 11) {
-        state.selectedMonth = nextMonth;
-        state.selectedQuarter = getQuarterForMonth(nextMonth);
-        state.userTouchedPeriod = true;
-        renderAll();
-      }
-    }
-  });
-
-  root.addEventListener('keydown', (event) => {
-    const desktopRow = event.target.closest('tr[data-sched-group]');
-    if (desktopRow && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
-      const groupName = desktopRow.getAttribute('data-sched-group') || '';
-      updateDesktopSelectionOnly(groupName);
-    }
-  });
-
-  const mql = window.matchMedia('(max-width: 767px)');
-  mql.addEventListener('change', () => {
-    if (!state.model) return;
-    ensureInitialState();
-    renderAll();
-  });
+    window.addEventListener(
+      'resize',
+      () => {
+        if (!state.activeEntry) return;
+        const layer = document.getElementById('schedule-detail-layer');
+        const panelEl = layer?.querySelector('.eh-cal-detail-panel');
+        const mobile = isMobileViewport();
+        if (layer) {
+          const wasMobile = layer.classList.contains('is-mobile-sheet');
+          if (wasMobile !== mobile) {
+            renderDetailOverlay();
+          } else if (!mobile && panelEl && state.activeAnchorEl) {
+            positionDesktopPopover(panelEl, state.activeAnchorEl);
+          }
+        }
+      },
+      { passive: true }
+    );
+  }
 }
 
 export function initScheduleController() {
@@ -957,22 +695,29 @@ export function initScheduleController() {
   }
   if (!state.model) return;
 
-  ensureInitialState();
+  ensureInitialPeriod();
 
   const titleEl = document.getElementById('schedule-title');
-  const subtitleEl = document.getElementById('schedule-subtitle');
-  if (titleEl) titleEl.textContent = state.model.title;
-  if (subtitleEl) subtitleEl.textContent = state.model.subtitle;
+  if (titleEl) {
+    titleEl.textContent = state.model.title || 'תוכנית טיפולים ותחזוקה שנתית';
+  }
 
   bindEvents();
 
   if (!state.printBound) {
     state.printBound = true;
-    bindScheduleBrowserPrint(() => ({ model: state.model, state }));
+    bindScheduleBrowserPrint(() => ({
+      model: state.model,
+      state: {
+        viewMode: isMobileViewport() ? 'month' : 'quarter',
+        selectedQuarter: state.selectedQuarter,
+        selectedMonth: state.selectedMonth,
+        selectedWeek: 'all',
+      },
+    }));
   }
 
   renderAll();
 }
 
-// Expose stable global hook for index.html initialization compatibility
 window.initScheduleView = initScheduleController;

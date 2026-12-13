@@ -1,13 +1,55 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './animations/pageMotion.js';
+import PersistentShellHeader from './components/PersistentShellHeader.jsx';
 import HomeScreen from './components/HomeScreen.jsx';
 
-const mountNode = document.getElementById('home-react-root');
-if (mountNode) {
-  createRoot(mountNode).render(
+function isHomePath(path) {
+  const clean = String(path || '').replace(/^#/, '').trim();
+  return !clean || clean === 'home';
+}
+
+function HomeCockpitHost() {
+  const [isHomeActive, setIsHomeActive] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const activeRoute = document.documentElement.classList.contains('eh-home-route')
+      ? 'home'
+      : window.location.hash;
+    return isHomePath(activeRoute);
+  });
+
+  useEffect(() => {
+    const onRouteChange = (e) => {
+      setIsHomeActive(isHomePath(e?.detail?.path));
+    };
+    const onHashChange = () => {
+      setIsHomeActive(isHomePath(window.location.hash));
+    };
+    window.addEventListener('eh-route-change', onRouteChange);
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('eh-route-change', onRouteChange);
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, []);
+
+  return isHomeActive ? <HomeScreen /> : null;
+}
+
+const headerMountNode = document.getElementById('persistent-shell-header-root');
+if (headerMountNode) {
+  createRoot(headerMountNode).render(
     <StrictMode>
-      <HomeScreen />
+      <PersistentShellHeader />
+    </StrictMode>
+  );
+}
+
+const homeMountNode = document.getElementById('home-react-root');
+if (homeMountNode) {
+  createRoot(homeMountNode).render(
+    <StrictMode>
+      <HomeCockpitHost />
     </StrictMode>
   );
 }

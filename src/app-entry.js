@@ -7,28 +7,17 @@ import { initScheduleController } from './schedule/scheduleController.js';
 initSmartSearch();
 initScheduleController();
 
-let homeIslandLoaded = false;
+let shellIslandLoaded = false;
 
 window.__loadHomeIsland = () => {
-  if (homeIslandLoaded) return;
-  homeIslandLoaded = true;
+  if (shellIslandLoaded) return;
+  shellIslandLoaded = true;
   import('./home-entry.jsx');
 };
 
-const mobileMql = window.matchMedia('(max-width: 767px)');
-
-function syncResponsiveHome() {
-  if (typeof window.navigateTo === 'function') {
-    const hashPath = window.location.hash.replace('#', '') || 'home';
-    window.navigateTo(hashPath, false, true);
-  }
-}
-
-mobileMql.addEventListener('change', syncResponsiveHome);
-
-if ((window.location.hash.replace('#', '') || 'home') === 'home' || !mobileMql.matches) {
-  window.__loadHomeIsland();
-}
+// Always mount the persistent application shell (logo, title, subtitle, search)
+// and route-aware HomeScreen host immediately on every route and viewport.
+window.__loadHomeIsland();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

@@ -451,3 +451,132 @@ export function getVisibleGroups(model, { monthIndices, selectedWeek = 'all', sc
       return true;
     });
 }
+
+function deriveCompactActivityNote(ev) {
+  const notes = [];
+  if (ev.specialLabel) {
+    notes.push(ev.specialLabel);
+  }
+  if (ev.hasExternal && ev.externalLabel) {
+    const shortExt = ev.externalLabel
+      .replace('בדיקת בטיחות · ', '')
+      .replace('שירות חיצוני · ', '')
+      .trim();
+    if (shortExt && !notes.includes(shortExt)) {
+      notes.push(shortExt);
+    }
+  }
+  return notes.join(' · ');
+}
+
+function buildEntryDots(ev) {
+  const dots = [];
+  if (ev.frequency) {
+    dots.push(ev.frequency);
+  }
+  if (ev.hasExternal) {
+    dots.push('external');
+  }
+  if (!dots.length) {
+    dots.push('neutral');
+  }
+  return dots;
+}
+
+function buildAccessibleTypeLabels(ev) {
+  const labels = [];
+  if (ev.frequency) {
+    labels.push(FREQUENCY_META[ev.frequency].label);
+  }
+  if (ev.hasExternal && ev.externalLabel) {
+    labels.push(ev.externalLabel);
+  } else if (ev.hasExternal) {
+    labels.push(FREQUENCY_META.external.label);
+  }
+  if (ev.specialLabel) {
+    labels.push(ev.specialLabel);
+  }
+  return labels;
+}
+
+/**
+ * Group all scheduled maintenance activities for a single month (0..11) into
+ * exactly four maintenance weeks (1..4) plus an optional unassigned-week bucket
+ * for entries that have no explicit week in content.js (e.g. Elevators safety check).
+ */
+export function buildMonthCalendarWeeks(model, monthIndex) {
+  const month = model?.months?.[monthIndex];
+  if (!model || !month) return null;
+
+  const weeks = { 1: [], 2: [], 3: [], 4: [] };
+  const unassigned = [];
+
+  model.groups.forEach((group) => {
+    const cell = group.cells[monthIndex];
+    if (!cell || cell.isEmpty) return;
+
+    cell.events.forEach((ev) => {
+      const bucket = ev.week && weeks[ev.week] ? weeks[ev.week] : unassigned;
+      const existing = bucket.find((item) => item.groupName === group.name);
+      const dots = buildEntryDots(ev);
+      const note = deriveCompactActivityNote(ev);
+      const typeLabels = buildAccessibleTypeLabels(ev);
+
+      if (existing) {
+        dots.forEach((d) => {
+          if (!existing.dots.includes(d)) existing.dots.push(d);
+        });
+        typeLabels.forEach((lbl) => {
+          if (!existing.typeLabels.includes(lbl)) existing.typeLabels.push(lbl);
+        });
+        if (note && !existing.notes.includes(note)) {
+          existing.notes.push(note);
+        }
+        existing.events.push(ev);
+        existing.raw = existing.events.map((e) => e.raw).join(' · ');
+      } else {
+        bucket.push({
+          entryKey: `${monthIndex}|${ev.week ?? 'unassigned'}|${group.name}`,
+          monthIndex,
+          monthName: month.name,
+          week: ev.week,
+          groupName: group.name,
+          icon: group.icon,
+          dots,
+          notes: note ? [note] : [],
+          typeLabels,
+          events: [ev],
+          raw: ev.raw,
+          group,
+        });
+      }
+    });
+  });
+
+  return {
+    monthIndex,
+    monthName: month.name,
+    shortName: month.shortName,
+    quarterKey: month.quarterKey,
+    weeks,
+    unassigned,
+  };
+}
+
+/**
+ * Build the complete 3-month quarterly calendar dataset for a quarter key (q1..q4).
+ */
+export function buildQuarterCalendar(model, quarterKey) {
+  const quarter = model?.quarters?.[quarterKey];
+  if (!model || !quarter) return null;
+
+  const months = quarter.monthIndices.map((mIdx) => buildMonthCalendarWeeks(model, mIdx));
+  const hasUnassignedInQuarter = months.some((m) => m.unassigned.length > 0);
+
+  return {
+    quarter,
+    months,
+    hasUnassignedInQuarter,
+  };
+}
+

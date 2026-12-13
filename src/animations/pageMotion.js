@@ -1,30 +1,33 @@
 import { gsap } from 'gsap';
 
 const DEFAULT_CONFIG = {
-  distance: 14,
+  distance: 8,
+  exitDistance: -6,
   direction: 'vertical',
-  duration: 0.28,
-  ease: 'power3.out',
-  blur: 0,
-  stagger: 0.025,
-  threshold: 0.1,
+  exitDuration: 0.1,
+  duration: 0.22,
+  ease: 'power2.out',
+  exitEase: 'power2.in',
+  stagger: 0.015,
 };
 
 let activeTween = null;
+let transitionSeq = 0;
+
+function isMotionReduced() {
+  return (
+    document.documentElement.classList.contains('eh-reduced-motion') ||
+    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  );
+}
 
 /**
- * Animates a view container's direct visible children using the React Bits
- * AnimatedContent GSAP signature (vertical slide, power3.out, staggered children).
+ * Animates an active dynamic content section into view with a subtle vertical
+ * fade-in, keeping the persistent upper application shell completely stable.
  */
 export function animatePageView(sectionEl, overrides = {}) {
   if (!sectionEl) return;
-
-  if (
-    document.documentElement.classList.contains('eh-reduced-motion') ||
-    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  ) {
-    return;
-  }
+  if (isMotionReduced()) return;
 
   const cfg = { ...DEFAULT_CONFIG, ...overrides };
 
@@ -33,50 +36,78 @@ export function animatePageView(sectionEl, overrides = {}) {
     activeTween = null;
   }
 
-  // Pick direct visible children; if the section wraps a single root (like view-home), animate its children
-  let targets = Array.from(sectionEl.children).filter((child) => {
-    if (child.classList.contains('hidden')) return false;
-    return window.getComputedStyle(child).display !== 'none';
-  });
-
-  if (targets.length === 1 && targets[0].id === 'home-react-root' && targets[0].firstElementChild) {
-    const inner = Array.from(targets[0].firstElementChild.children).filter(
-      (c) => !c.classList.contains('hidden') && window.getComputedStyle(c).display !== 'none'
-    );
-    if (inner.length) targets = inner;
-  }
-
-  if (!targets.length) return;
-
   const axis = cfg.direction === 'horizontal' ? 'x' : 'y';
-
-  gsap.killTweensOf(targets);
+  gsap.killTweensOf(sectionEl);
 
   activeTween = gsap.fromTo(
-    targets,
+    sectionEl,
     {
       [axis]: cfg.distance,
       opacity: 0,
-      ...(cfg.blur > 0 ? { filter: `blur(${cfg.blur}px)` } : {}),
     },
     {
       [axis]: 0,
       opacity: 1,
-      ...(cfg.blur > 0 ? { filter: 'blur(0px)' } : {}),
       duration: cfg.duration,
       ease: cfg.ease,
-      stagger: cfg.stagger,
-      clearProps: 'transform,opacity,filter',
+      clearProps: 'transform,opacity',
       overwrite: 'auto',
+      onComplete: () => {
+        activeTween = null;
+      },
     }
   );
 }
 
-window.EH_ANIMATE_VIEW = animatePageView;
+/**
+ * Smoothly transitions only the dynamic content region between outgoing and
+ * incoming views: subtle fade-out of outgoing section, deterministic DOM swap,
+ * then smooth fade-in of incoming section. Race-condition safe on rapid clicks.
+ */
+export function transitionPageView(outgoingEl, incomingEl, onSwap, overrides = {}) {
+  const seq = ++transitionSeq;
 
-// Animate the initially visible view once the module finishes loading
+  if (activeTween) {
+    activeTween.kill();
+    activeTween = null;
+  }
+  if (outgoingEl) gsap.killTweensOf(outgoingEl);
+  if (incomingEl) gsap.killTweensOf(incomingEl);
+
+  if (isMotionReduced() || !outgoingEl || !incomingEl || outgoingEl === incomingEl) {
+    if (outgoingEl) gsap.set(outgoingEl, { clearProps: 'transform,opacity' });
+    if (typeof onSwap === 'function') onSwap();
+    if (!isMotionReduced() && incomingEl && outgoingEl !== incomingEl) {
+      animatePageView(incomingEl, overrides);
+    }
+    return;
+  }
+
+  const cfg = { ...DEFAULT_CONFIG, ...overrides };
+  const axis = cfg.direction === 'horizontal' ? 'x' : 'y';
+
+  activeTween = gsap.to(outgoingEl, {
+    opacity: 0,
+    [axis]: cfg.exitDistance,
+    duration: cfg.exitDuration,
+    ease: cfg.exitEase,
+    overwrite: 'auto',
+    onComplete: () => {
+      gsap.set(outgoingEl, { clearProps: 'transform,opacity' });
+      if (seq !== transitionSeq) return;
+      activeTween = null;
+      if (typeof onSwap === 'function') onSwap();
+      animatePageView(incomingEl, cfg);
+    },
+  });
+}
+
+window.EH_ANIMATE_VIEW = animatePageView;
+window.EH_TRANSITION_VIEW = transitionPageView;
+
+// Animate the initially visible view inside the dynamic content region once loaded
 requestAnimationFrame(() => {
-  const initialView = document.querySelector('#workspace-views > section:not(.hidden)');
+  const initialView = document.querySelector('#dynamic-content-region > section:not(.hidden)');
   if (initialView) {
     animatePageView(initialView);
   }
