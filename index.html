@@ -42,6 +42,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Play:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
+    html {
+      color-scheme: light;
+      overflow-x: clip;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
+    }
+    html.dark {
+      color-scheme: dark;
+      scrollbar-color: rgba(148, 163, 184, 0.24) transparent;
+    }
+    html::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    html::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    html::-webkit-scrollbar-thumb {
+      background-color: rgba(15, 23, 42, 0.2);
+      border-radius: 9999px;
+    }
+    html.dark::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.22);
+    }
     html, body {
       background-color: var(--eh-bg-primary, #F2F5FA);
       min-height: 100dvh;
@@ -63,7 +87,7 @@
       --eh-dark-card: #111925;
       --eh-dark-card-high: #161F2E;
       --eh-dark-text: #F1F5F9;
-      --eh-dark-text-muted: #94A3B8;
+      --eh-dark-text-muted: #A3B3C6;
       --eh-dark-border: #253448;
 
       /* Complementary Cool-White / Light-Graphite Light Surfaces */
@@ -72,7 +96,7 @@
       --eh-light-card: #FFFFFF;
       --eh-light-card-high: #F7FAFD;
       --eh-light-text: #0F172A;
-      --eh-light-text-muted: #475569;
+      --eh-light-text-muted: #42526B;
       --eh-light-border: #CBD6E4;
 
       /* Hairline Translucent Borders & Concentric Radii (12px–16px system) */
@@ -155,10 +179,10 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.036) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.036) 1px, transparent 1px),
-        linear-gradient(to right, rgba(15, 23, 42, 0.016) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.016) 1px, transparent 1px);
+        linear-gradient(to right, rgba(15, 23, 42, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.022) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15, 23, 42, 0.009) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.009) 1px, transparent 1px);
       background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
       mask-image: radial-gradient(ellipse 82% 72% at 50% 34%, #000 20%, transparent 92%);
       -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 34%, #000 20%, transparent 92%);
@@ -914,25 +938,40 @@
       display: none;
     }
 
+    /* Unified Homepage Content Container Alignment (Max 1600px + Shared Gutters) */
     .rx-embedded-tab {
-      border-top: 1px solid var(--eh-hairline-light);
-      padding-top: 1.25rem;
-      margin-top: 0.25rem;
-      max-width: 100%;
+      position: relative;
+      padding-top: 1.5rem;
+      margin-top: 0.5rem;
+      max-width: var(--eh-max-width, 1600px);
       margin-inline: auto;
       width: 100%;
       box-sizing: border-box;
     }
-    #workspace-views > .rx-embedded-tab {
-      padding-inline: clamp(12px, 1.5vw, 24px);
+    .rx-embedded-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px));
+      height: 1px;
+      background: var(--eh-hairline-light);
+      pointer-events: none;
     }
-    html.dark .rx-embedded-tab {
-      border-top-color: var(--eh-hairline-dark);
+    html.dark .rx-embedded-tab::before {
+      background: var(--eh-hairline-dark);
+    }
+    #workspace-views > .rx-embedded-tab {
+      padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px)) !important;
+    }
+    @media (max-width: 767px) {
+      #workspace-views > .rx-embedded-tab {
+        padding-inline: 16px !important;
+      }
     }
 
     @media (min-width: 768px) {
-      #view-schedule {
-        max-width: 100%;
+      #view-schedule.rx-embedded-tab {
+        max-width: var(--eh-max-width, 1600px);
         margin-inline: auto;
         width: 100%;
         box-sizing: border-box;
@@ -965,7 +1004,7 @@
       --hud-border: rgba(15, 23, 42, 0.10);
       --hud-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.12);
       --hud-text-active: #0F172A;
-      --hud-text-inactive: #526278;
+      --hud-text-inactive: #3E4E66;
       --hud-text-hover: #0F172A;
       --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 8%, transparent);
       --hud-accent-bright: var(--eh-accent);
@@ -1007,7 +1046,7 @@
       --hud-border: rgba(37, 52, 72, 0.75);
       --hud-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.65);
       --hud-text-active: #F1F5F9;
-      --hud-text-inactive: #94A3B8;
+      --hud-text-inactive: #B0C0D4;
       --hud-text-hover: #F1F5F9;
       --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 10%, transparent);
       --hud-accent-bright: color-mix(in srgb, var(--eh-accent) 78%, #ffffff);
@@ -1068,9 +1107,9 @@
       position: relative;
       z-index: 2;
       font-family: 'Heebo', sans-serif;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
-      line-height: 1;
+      line-height: 1.2;
       white-space: nowrap;
       color: var(--hud-text-inactive);
       transition: color var(--eh-dur-hover) ease, text-shadow var(--eh-dur-hover) ease;
@@ -1080,18 +1119,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      flex: 1 1 0;
+      gap: 8px;
+      flex: 1 0 auto;
       min-width: 0;
       height: 100%;
       padding-inline: 10px;
     }
 
     .hud-text-tab .hud-tab-icon {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
-      opacity: 0.72;
+      opacity: 0.84;
       transition: opacity var(--eh-dur-hover) ease, color var(--eh-dur-hover) ease, transform var(--eh-dur-hover) var(--eh-ease-premium);
     }
 
@@ -1269,30 +1308,33 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Sub-page Breadcrumb Alignment Container */
-    #breadcrumb-bar {
-      width: 100%;
-      max-width: var(--eh-max-width);
-      margin-inline: auto;
-      padding-inline: var(--eh-page-gutter);
-      box-sizing: border-box;
-    }
-
-    @media (max-width: 1080px) {
+    @media (min-width: 1280px) {
       .hud-text-tab {
-        font-size: 13px;
-        gap: 5px;
-        padding-inline: 6px;
+        font-size: 15.5px;
+        gap: 9px;
+        padding-inline: 12px;
       }
       .hud-text-tab .hud-tab-icon {
-        width: 14px;
-        height: 14px;
+        width: 19px;
+        height: 19px;
       }
     }
 
-    @media (max-width: 959px) {
+    @media (max-width: 1180px) {
       .hud-text-tab {
-        flex: 1 0 auto;
+        font-size: 14.5px;
+        gap: 6px;
+        padding-inline: 8px;
+      }
+      .hud-text-tab .hud-tab-icon {
+        width: 17px;
+        height: 17px;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .hud-text-tab {
+        font-size: 13.5px;
         padding-inline: 6px;
       }
       .hud-text-tab .hud-tab-icon {
@@ -1321,7 +1363,7 @@
       gap: 0.75rem;
     }
     .rx-embedded-tab > .chamfer-panel:first-child {
-      padding: 0.25rem 0.25rem 0.5rem !important;
+      padding: 0.25rem 0 0.5rem !important;
       background: transparent !important;
       border-color: transparent !important;
       box-shadow: none !important;
@@ -1485,51 +1527,12 @@
       }
     }
 
-    /* Unified Responsive Mode (No duplicated fixed bottom nav bar) */
-    #adapted-bottom-nav {
-      display: none !important;
-    }
     #main-workspace-content {
       min-height: 100dvh;
     }
-    @media (max-width: 767px) {
-      html.eh-home-route #breadcrumb-bar {
-        display: none !important;
-      }
-    }
-    .eh-adapted-nav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      min-height: 50px;
-      border-radius: 12px;
-      font-family: 'Heebo', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--eh-light-text-muted);
-      transition: color 150ms ease, background-color 150ms ease, transform 120ms ease;
-    }
-    html.dark .eh-adapted-nav-btn {
-      color: var(--eh-dark-text-muted);
-    }
-    .eh-adapted-nav-btn.is-active {
-      color: var(--eh-accent);
-      background-color: color-mix(in srgb, var(--eh-accent) 12%, transparent);
-      font-weight: 700;
-    }
-    .eh-adapted-nav-btn:active {
-      transform: scale(0.95);
-    }
-    @media print {
-      #adapted-bottom-nav {
-        display: none !important;
-      }
-    }
   </style>
 </head>
-<body class="architectural-grid bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change ease-state-change overflow-x-hidden">
+<body class="architectural-grid bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change ease-state-change overflow-x-clip">
 
   <!-- Subtle Ambient Cinematic Spotlights -->
   <div class="eh-ambient-backdrop no-print" aria-hidden="true">
@@ -1717,25 +1720,37 @@
           </div>
           </div>
         </nav>
+      </header>
 
-        <!-- Sub-page Breadcrumbs & Utilities (Hidden in Reactor / Home Mode) -->
-        <div id="breadcrumb-bar" class="no-print w-full flex items-center justify-between gap-3 pt-2">
-          <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0 p-0" aria-label="פירורי לחם"></nav>
+      <!-- 3. MAIN WORKSPACE -->
+      <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4 pb-6">
 
-          <div class="flex items-center gap-1.5 shrink-0 mr-auto">
-            <button id="smart-search-trigger" type="button" onclick="window.openSmartSearch && window.openSmartSearch()" aria-label="חיפוש חכם (Ctrl+K)" title="חיפוש חכם (Ctrl+K)" class="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+        <!-- Inline Secondary Context Bar (Non-sticky, Normal Page Flow — Hidden on Home) -->
+        <div id="breadcrumb-bar" class="eh-context-bar no-print">
+          <div class="eh-context-start">
+            <button id="internal-back-btn" type="button" onclick="navigateBack()" class="eh-back-btn hidden" aria-label="חזרה אחורה" title="חזרה אחורה">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+              <span class="eh-back-btn-label">חזרה</span>
+            </button>
+            <nav id="breadcrumb-trail" class="breadcrumb-bar flex-1 min-w-0" aria-label="פירורי לחם"></nav>
+          </div>
+
+          <div class="eh-context-end">
+            <button id="smart-search-trigger" type="button" onclick="window.openSmartSearch && window.openSmartSearch()" aria-label="חיפוש חכם (Ctrl+K)" title="חיפוש חכם (Ctrl+K)" class="eh-context-icon-btn">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
             </button>
 
-            <span class="w-px h-4 bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>
+            <span class="eh-context-sep" aria-hidden="true"></span>
 
             <div class="relative">
-              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.07] text-light-on-surface dark:text-dark-on-surface hover:text-racing transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
-                <span id="bell-count" dir="ltr" class="hidden absolute -top-1 -left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
+              <button id="bell-btn" type="button" aria-label="התראות ביקורות וליקויים" aria-expanded="false" class="eh-context-icon-btn">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+                <span id="bell-count" dir="ltr" class="hidden absolute top-0.5 left-0.5 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
               </button>
 
-              <div id="bell-dropdown" class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-[118px] sm:top-auto sm:mt-2 sm:w-80 rounded-[16px] eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl z-50 flex flex-col gap-3 font-body">
+              <div id="bell-dropdown" class="hidden eh-bell-popover eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl flex flex-col gap-3 font-body">
                 <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
                   <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
                   <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
@@ -1752,10 +1767,6 @@
             </div>
           </div>
         </div>
-      </header>
-
-      <!-- 3. MAIN WORKSPACE -->
-      <main id="workspace-views" class="w-full flex-1 flex flex-col gap-4 pb-6">
 
         <!-- HOME VIEW (React + OGL ElectricLogo Island) -->
         <section id="view-home" class="hidden flex-col shrink-0">
@@ -1796,248 +1807,218 @@
           </div>
         </section>
 
-        <!-- SCHEDULE VIEW (Annual 12x12 Matrix + Interactive Split Detail Panel + Week Sub-Branches) -->
-        <section id="view-schedule" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="chamfer-panel soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-col gap-1">
-              <h1 id="schedule-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-              <p id="schedule-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-            </div>
-            <div id="quarter-tabs" role="tablist" aria-label="בחירת רבעון" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"></div>
-          </div>
-
-          <div class="eh-divider eh-divider--animated"></div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-[minmax(320px,34%)_minmax(0,1fr)] gap-5 items-start">
-            <div class="lg:order-2 min-w-0 eh-shell">
-              <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-3 sm:p-4 overflow-x-auto">
-                <table class="w-full min-w-[540px] text-right border-collapse">
-                  <thead>
-                    <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
-                      <th id="schedule-col-group" class="py-2.5 px-3"></th>
-                      <th id="schedule-col-m1" class="py-2.5 px-3"></th>
-                      <th id="schedule-col-m2" class="py-2.5 px-3"></th>
-                      <th id="schedule-col-m3" class="py-2.5 px-3"></th>
-                    </tr>
-                  </thead>
-                  <tbody id="schedule-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-md"></tbody>
-                </table>
+        <!-- SCHEDULE VIEW (Iteration 2.2 — Unified Maintenance Planning Workspace) -->
+        <section id="view-schedule" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-header-row">
+              <div class="eh-page-heading">
+                <h1 id="schedule-title" class="eh-page-title"></h1>
+                <p id="schedule-subtitle" class="eh-page-subtitle"></p>
+              </div>
+              <div class="eh-page-actions no-print">
+                <div id="schedule-view-tabs" role="tablist" aria-label="תצוגת תקופה" class="eh-segmented"></div>
+                <button type="button" data-sched-print="true" class="eh-btn-secondary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                  <span>הדפס A4</span>
+                </button>
               </div>
             </div>
+          </header>
 
-            <div class="lg:order-1 min-w-0 lg:sticky lg:top-4 eh-shell">
-              <aside id="schedule-detail-panel" aria-live="polite" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-4"></aside>
+          <div class="eh-sched-controls no-print">
+            <div class="eh-sched-controls-row">
+              <div id="schedule-period-nav" class="eh-sched-period-nav"></div>
+              <div id="schedule-legend" class="eh-sched-legend" aria-label="מקרא תדירויות תחזוקה"></div>
+            </div>
+            <div class="eh-sched-controls-row eh-sched-controls-secondary">
+              <div id="schedule-week-filter" class="eh-sched-week-filter"></div>
+              <div id="schedule-filter-meta" class="eh-sched-filter-meta"></div>
             </div>
           </div>
 
-          <div class="flex flex-col gap-3 pt-1">
-            <h2 id="schedule-weeks-heading" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface"></h2>
-            <div class="eh-shell">
-              <div id="schedule-weeks-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-            </div>
-          </div>
+          <div id="schedule-desktop-root" class="eh-sched-desktop"></div>
+          <div id="schedule-mobile-root" class="eh-sched-mobile"></div>
         </section>
 
         <!-- EQUIPMENT VIEW (690 Units Summary + Tabbed Searchable Explorer: 114 Inv / 14 Serials / 24 Beds) -->
-        <section id="view-equipment" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="chamfer-panel soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-col gap-1">
-              <h1 id="equipment-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-              <p id="equipment-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        <section id="view-equipment" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-header-row">
+              <div class="eh-page-heading">
+                <h1 id="equipment-title" class="eh-page-title"></h1>
+                <p id="equipment-subtitle" class="eh-page-subtitle"></p>
+              </div>
+              <div id="equipment-cat-tabs" role="tablist" aria-label="סינון קטגוריות ציוד" class="eh-segmented"></div>
             </div>
-            <div id="equipment-cat-tabs" role="tablist" aria-label="סינון קטגוריות ציוד" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"></div>
-          </div>
+          </header>
 
-          <div class="eh-divider eh-divider--animated"></div>
-
-          <div class="eh-shell">
-            <div id="equipment-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
+          <div id="equipment-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
           <!-- Unified Searchable Equipment Explorer (114 Inventory / 14 Serials / 24 Beds) -->
-          <div class="eh-shell">
-            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 sm:p-5 flex flex-col gap-4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div id="equipment-explorer-tabs" role="tablist" aria-label="תצוגת מאגר ציוד" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"></div>
-                <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
-                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                  <input id="equipment-explorer-search" type="search" autocomplete="off" aria-label="חיפוש במאגר ציוד ומכונות" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
-                </div>
+          <div class="eh-card p-4 sm:p-5 flex flex-col gap-4">
+            <div class="eh-toolbar">
+              <div id="equipment-explorer-tabs" role="tablist" aria-label="תצוגת מאגר ציוד" class="eh-segmented"></div>
+              <div class="eh-input-wrap w-full sm:w-80">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
+                <input id="equipment-explorer-search" type="search" autocomplete="off" aria-label="חיפוש במאגר ציוד ומכונות">
               </div>
+            </div>
 
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-[600px] text-right border-collapse">
-                  <thead id="equipment-explorer-thead"></thead>
-                  <tbody id="equipment-explorer-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-md"></tbody>
-                </table>
-              </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[600px] text-right border-collapse">
+                <thead id="equipment-explorer-thead"></thead>
+                <tbody id="equipment-explorer-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-md"></tbody>
+              </table>
+            </div>
 
-              <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
-                <span id="equipment-explorer-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
-                <button type="button" id="equipment-explorer-toggle" onclick="toggleEquipmentExplorerAll()" class="hidden h-9 px-3.5 rounded-[9px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors"></button>
-              </div>
+            <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <span id="equipment-explorer-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
+              <button type="button" id="equipment-explorer-toggle" onclick="toggleEquipmentExplorerAll()" class="hidden eh-btn-secondary"></button>
             </div>
           </div>
 
           <!-- Detailed Sub-Branches -->
-          <div class="flex flex-col gap-3 pt-1">
-            <h2 id="equipment-subbranches-heading" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface"></h2>
-            <div class="eh-shell">
-              <div id="equipment-subbranches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3"></div>
-            </div>
+          <div class="eh-section-block pt-1">
+            <h2 id="equipment-subbranches-heading" class="eh-section-title"></h2>
+            <div id="equipment-subbranches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3"></div>
           </div>
         </section>
 
         <!-- FAULTS VIEW (Search + Dept Filter Tabs + Live Count + 27 Detailed Fault Cards) -->
-        <section id="view-faults" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="chamfer-panel soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="flex flex-col gap-1">
-                <h1 id="faults-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-                <p id="faults-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        <section id="view-faults" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-header-row">
+              <div class="eh-page-heading">
+                <h1 id="faults-title" class="eh-page-title"></h1>
+                <p id="faults-subtitle" class="eh-page-subtitle"></p>
               </div>
-              <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
+              <div class="eh-input-wrap w-full sm:w-80">
                 <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                <input id="fault-search-input" type="search" autocomplete="off" aria-label="חיפוש בספר תקלות" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+                <input id="fault-search-input" type="search" autocomplete="off" aria-label="חיפוש בספר תקלות">
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div id="faults-dept-tabs" role="tablist" aria-label="סינון לפי מחלקה" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit"></div>
+            <div class="eh-toolbar">
+              <div id="faults-dept-tabs" role="tablist" aria-label="סינון לפי מחלקה" class="eh-segmented"></div>
               <span id="faults-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
             </div>
-          </div>
+          </header>
 
-          <div class="eh-divider eh-divider--animated"></div>
-
-          <div class="eh-shell">
-            <div id="faults-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </div>
+          <div id="faults-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- CONTACTS VIEW (Scrollable Glass Pane + Sticky Category Tabs + Option-A Rows) -->
-        <section id="view-contacts" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="flex flex-col gap-1">
-            <h1 id="contacts-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-            <p id="contacts-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-          </div>
-
-          <div class="eh-divider eh-divider--animated"></div>
-
-          <div class="eh-shell">
-            <div class="relative h-[560px] flex flex-col overflow-hidden rounded-[14px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] bg-light-surface-container dark:bg-dark-surface-container">
-              <!-- Fixed Top Category Bar (Breadcrumb-Style Links + Subtle Vertical Dividers) -->
-              <header class="shrink-0 z-20 bg-light-surface-container/90 dark:bg-dark-surface-container/90 backdrop-blur-md px-4 py-3">
-                <div id="contacts-cat-tabs" role="tablist" aria-label="סינון לפי תחום ספק" class="flex flex-wrap items-center gap-1.5"></div>
-              </header>
-              <div class="eh-divider"></div>
-
-              <!-- Scrollable List Area (Scrollbar Starts Strictly Below Divider, Right Edge) -->
-              <div id="contacts-scroll-area" dir="ltr" onscroll="handleContactsScroll(this)" class="flex-1 min-h-0 overflow-y-auto">
-                <div dir="rtl">
-                  <!-- Option-A Rows (Right-Aligned Name | Details, Left-Aligned Phone + Actions) -->
-                  <div id="contacts-cards-grid" class="grid grid-cols-1 gap-2.5 p-3 sm:p-4"></div>
-                </div>
-              </div>
-
-              <button id="contacts-scroll-top" type="button" onclick="scrollContactsToTop()" aria-label="חזרה לראש הרשימה" class="hidden absolute bottom-4 left-4 z-30 rounded-full px-3.5 py-1.5 text-label-md font-label eh-pill-active shadow-lg">
-                ↑ למעלה
-              </button>
+        <!-- CONTACTS VIEW (Natural Page Scroll + Sticky Category Bar + 44px Touch Action Rows) -->
+        <section id="view-contacts" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-heading">
+              <h1 id="contacts-title" class="eh-page-title"></h1>
+              <p id="contacts-subtitle" class="eh-page-subtitle"></p>
             </div>
+          </header>
+
+          <!-- Sticky Category Filter Bar (Natural Page Scroll — No Nested Inner Scrollbox) -->
+          <div class="eh-sticky-filter-bar">
+            <div id="contacts-cat-tabs" role="tablist" aria-label="סינון לפי תחום ספק" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
+
+          <div id="contacts-cards-grid" class="grid grid-cols-1 gap-3"></div>
+
+          <button id="contacts-scroll-top" type="button" onclick="scrollContactsToTop()" aria-label="חזרה לראש הרשימה" class="hidden eh-contacts-scroll-top eh-btn-secondary no-print">
+            ↑ למעלה
+          </button>
         </section>
 
         <!-- DOCUMENTS VIEW (Search + Category Filter + 33 Operational Docs Table) -->
-        <section id="view-documents" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="chamfer-panel soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="flex flex-col gap-1">
-                <h1 id="documents-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-                <p id="documents-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        <section id="view-documents" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-header-row">
+              <div class="eh-page-heading">
+                <h1 id="documents-title" class="eh-page-title"></h1>
+                <p id="documents-subtitle" class="eh-page-subtitle"></p>
               </div>
-              <div class="w-full sm:w-80 tactile-search flex items-center gap-2 px-3 h-10">
+              <div class="eh-input-wrap w-full sm:w-80">
                 <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
-                <input id="documents-search-input" type="search" autocomplete="off" aria-label="חיפוש במסמכים" class="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none">
+                <input id="documents-search-input" type="search" autocomplete="off" aria-label="חיפוש במסמכים">
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div id="documents-cat-tabs" role="tablist" aria-label="סינון קטגוריית מסמך" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant w-fit"></div>
+            <div class="eh-toolbar">
+              <div id="documents-cat-tabs" role="tablist" aria-label="סינון קטגוריית מסמך" class="eh-segmented"></div>
               <span id="documents-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
             </div>
-          </div>
+          </header>
 
-          <div class="eh-divider eh-divider--animated"></div>
-
-          <div class="eh-shell">
-            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 sm:p-5 flex flex-col gap-4">
-              <div class="overflow-x-auto">
-                <table class="w-full min-w-[600px] text-right border-collapse">
-                  <thead>
-                    <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
-                      <th class="py-2.5 px-3 w-12">#</th>
-                      <th class="py-2.5 px-3">שם המסמך</th>
-                      <th class="py-2.5 px-3">קטגוריה</th>
-                      <th class="py-2.5 px-3">סוג</th>
-                      <th class="py-2.5 px-3">גודל</th>
-                      <th class="py-2.5 px-3">עודכן</th>
-                    </tr>
-                  </thead>
-                  <tbody id="documents-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-md"></tbody>
-                </table>
-              </div>
-              <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
-                <span id="documents-footer-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
-                <button type="button" id="documents-toggle-btn" onclick="toggleDocumentsAll()" class="hidden h-9 px-3.5 rounded-[9px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors"></button>
-              </div>
+          <div class="eh-card p-4 sm:p-5 flex flex-col gap-4">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[600px] text-right border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
+                    <th class="py-2.5 px-3 w-12">#</th>
+                    <th class="py-2.5 px-3">שם המסמך</th>
+                    <th class="py-2.5 px-3">קטגוריה</th>
+                    <th class="py-2.5 px-3">סוג</th>
+                    <th class="py-2.5 px-3">גודל</th>
+                    <th class="py-2.5 px-3">עודכן</th>
+                  </tr>
+                </thead>
+                <tbody id="documents-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-md"></tbody>
+              </table>
+            </div>
+            <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <span id="documents-footer-count" class="px-2.5 py-1 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums"></span>
+              <button type="button" id="documents-toggle-btn" onclick="toggleDocumentsAll()" class="hidden eh-btn-secondary"></button>
             </div>
           </div>
         </section>
 
         <!-- INSPECTIONS VIEW (10 Official Forms + Custom Selectors + 3-State Matrix + Touch Signature + Print) -->
-        <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 w-full">
+        <section id="view-inspections" class="eh-page hidden flex-col flex-1">
           <div class="flex flex-col gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)] pb-3.5">
-              <div class="flex flex-col gap-0.5 min-w-0 border-r-2 border-racing pr-3">
-                <h1 id="insp-title" class="font-title text-[18px] font-bold leading-snug text-light-on-surface dark:text-dark-on-surface">ביצוע ביקורת תקופתית לציוד ומערכות אלקטרו-מכניקה</h1>
+            <header class="eh-page-header">
+              <div class="eh-page-header-row">
+                <div class="eh-page-heading">
+                  <h1 id="insp-title" class="eh-page-title">ביצוע ביקורת תקופתית לציוד ומערכות אלקטרו-מכניקה</h1>
+                </div>
+                <div class="eh-page-actions no-print">
+                  <button id="mark-all-ok-btn" type="button" class="eh-btn-secondary shrink-0"></button>
+                </div>
               </div>
-              <button id="mark-all-ok-btn" type="button" class="no-print h-9 px-4 rounded-[8px] border border-[color-mix(in_srgb,var(--eh-accent)_60%,transparent)] bg-transparent text-racing hover:bg-[color-mix(in_srgb,var(--eh-accent)_10%,transparent)] font-title text-label-md transition-colors shrink-0 disabled:opacity-40 disabled:pointer-events-none"></button>
-            </div>
+            </header>
 
             <!-- Selection Bar: Mobile (Form full-width top, Tech + Date 2-col below) | Desktop (3 cols in 1 row) -->
-            <div class="no-print grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-2.5">
-              <div class="col-span-2 md:col-span-1 flex flex-col gap-1">
+            <div class="no-print grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-3">
+              <div class="col-span-2 md:col-span-1 flex flex-col gap-1.5">
                 <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">טופס ביקורת</span>
-                <button id="insp-form-btn" type="button" class="w-full h-10 rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
+                <button id="insp-form-btn" type="button" class="w-full min-h-[44px] sm:min-h-[42px] rounded-[12px] bg-[var(--eh-surface-card)] border border-[var(--eh-border-subtle)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3.5 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
                   <span id="insp-form-btn-text" class="truncate">בחר טופס ביקורת</span>
                   <span class="text-[11px] opacity-70 shrink-0" aria-hidden="true">▼</span>
                 </button>
               </div>
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1.5">
                 <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">שם טכנאי</span>
-                <button id="insp-tech-btn" type="button" class="w-full h-10 rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
+                <button id="insp-tech-btn" type="button" class="w-full min-h-[44px] sm:min-h-[42px] rounded-[12px] bg-[var(--eh-surface-card)] border border-[var(--eh-border-subtle)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3.5 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
                   <span id="insp-tech-btn-text" class="truncate">שם טכנאי</span>
                   <span class="text-[11px] opacity-70 shrink-0" aria-hidden="true">▼</span>
                 </button>
               </div>
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1.5">
                 <label id="insp-date-label" for="insp-date" class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">תאריך</label>
-                <input id="insp-date" type="text" readonly dir="ltr" class="w-full h-10 rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] text-light-on-surface-variant dark:text-dark-on-surface px-3 font-tech text-[13px] tabular-nums text-right">
+                <input id="insp-date" type="text" readonly dir="ltr" class="w-full min-h-[44px] sm:min-h-[42px] rounded-[12px] bg-[var(--eh-surface-card)] border border-[var(--eh-border-subtle)] text-light-on-surface-variant dark:text-dark-on-surface px-3.5 font-tech text-[13px] tabular-nums text-right">
               </div>
             </div>
 
-            <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant bg-[var(--eh-card)] border border-[var(--eh-border)] rounded-[10px] px-3.5 py-2"></p>
+            <p id="insp-form-note" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant eh-card px-4 py-3"></p>
 
             <!-- Lock Banner when form or technician is not yet selected -->
-            <div id="insp-lock-banner" class="no-print rounded-[10px] bg-[var(--eh-card)] border border-[var(--eh-border)] px-4 py-6 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <div id="insp-lock-banner" class="no-print eh-empty-state font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               בחר טופס ביקורת ושם טכנאי מהרשימה כדי להתחיל
             </div>
 
             <!-- Form Body (locked/hidden until valid form + authorized tech are selected) -->
             <div id="insp-body-wrap" class="hidden flex-col gap-4">
-              <div id="insp-checklist" class="overflow-x-auto rounded-[10px] border border-[var(--eh-border)] bg-[var(--eh-card)]"></div>
+              <div id="insp-checklist" class="overflow-x-auto eh-card"></div>
 
-              <div class="flex flex-col gap-1.5 pt-2 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
+              <div class="flex flex-col gap-1.5 pt-2 border-t border-[var(--eh-border)]">
                 <label id="insp-notes-label" for="insp-notes" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
-                <textarea id="insp-notes" rows="3" class="w-full rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_22%,transparent)] text-light-on-surface dark:text-dark-on-surface px-3 py-2 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></textarea>
+                <textarea id="insp-notes" rows="3" class="w-full rounded-[12px] bg-[var(--eh-surface-card)] border border-[var(--eh-border-subtle)] text-light-on-surface dark:text-dark-on-surface px-3.5 py-2.5 font-body text-body-md focus:border-[var(--eh-accent)] focus:ring-0"></textarea>
               </div>
 
               <div class="flex flex-col gap-1.5">
@@ -2045,25 +2026,25 @@
                   <label id="insp-sig-label" for="sig-canvas" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></label>
                   <button id="sig-clear-btn" type="button" class="no-print font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
                 </div>
-                <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[8px] bg-[#F8FAFC] border border-[color-mix(in_srgb,var(--eh-accent)_35%,transparent)] touch-none cursor-crosshair"></canvas>
+                <canvas id="sig-canvas" width="600" height="140" class="w-full h-36 rounded-[10px] bg-[#F8FAFC] border border-[color-mix(in_srgb,var(--eh-accent)_35%,transparent)] touch-none cursor-crosshair"></canvas>
                 <img id="print-sig-preview" alt="חתימה דיגיטלית" class="hidden w-64 h-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px]">
                 <p id="insp-feedback" class="hidden font-label text-label-md text-racing pt-1"></p>
               </div>
 
-              <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
-                <button id="save-draft-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
-                <button id="sign-finish-btn" type="button" class="h-10 px-4 rounded-[8px] eh-pill-active hover:opacity-90 font-title text-label-md transition-opacity"></button>
-                <button id="print-binder-btn" type="button" class="h-10 px-4 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[color-mix(in_srgb,var(--eh-accent)_25%,transparent)] text-light-on-surface dark:text-dark-on-surface hover:border-racing font-title text-label-md transition-colors"></button>
+              <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[var(--eh-border)]">
+                <button id="save-draft-btn" type="button" class="eh-btn-secondary"></button>
+                <button id="sign-finish-btn" type="button" class="eh-btn-primary"></button>
+                <button id="print-binder-btn" type="button" class="eh-btn-secondary"></button>
               </div>
             </div>
           </div>
 
           <!-- Popover / Modal for Form & Technician Selection -->
           <div id="insp-picker-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="insp-picker-title">
-            <div class="w-full max-w-md rounded-[12px] bg-[var(--eh-card)] border border-[var(--eh-border)] shadow-xl overflow-hidden flex flex-col max-h-[80vh]">
+            <div class="w-full max-w-md eh-card shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
               <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--eh-border)]">
-                <h2 id="insp-picker-title" class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface"></h2>
-                <button id="insp-picker-close" type="button" aria-label="סגור" class="h-8 w-8 rounded-[8px] flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-[var(--eh-accent)] transition-colors">
+                <h2 id="insp-picker-title" class="eh-section-title"></h2>
+                <button id="insp-picker-close" type="button" aria-label="סגור" class="eh-btn-icon">
                   <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                 </button>
               </div>
@@ -2071,182 +2052,162 @@
             </div>
           </div>
 
-          <!-- Binder Archive (Signed Inspections saved in localStorage, shared with Mobile) -->
-          <div id="insp-archive-section" class="no-print flex flex-col gap-3 pt-4 border-t border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)]">
-            <div class="flex items-center justify-between gap-2 border-r-2 border-racing pr-3">
-              <h2 class="font-title text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface">ארכיון קלסר ביקורות חתומות</h2>
-              <span id="insp-archive-count" dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0</span>
+          <!-- Binder Archive (Signed Inspections saved in localStorage) -->
+          <div id="insp-archive-section" class="no-print eh-section-block pt-4 border-t border-[var(--eh-border)]">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="eh-section-title">ארכיון קלסר ביקורות חתומות</h2>
+              <span id="insp-archive-count" dir="ltr" class="px-2.5 py-0.5 rounded-full eh-badge-neutral font-tech text-tech-sm tabular-nums">0</span>
             </div>
-            <div id="insp-archive-list" class="flex flex-col gap-2"></div>
+            <div id="insp-archive-list" class="flex flex-col gap-2.5"></div>
           </div>
         </section>
-        <!-- DYNAMIC BRANCH / PAGE VIEW (Handles contacts, documents & all sub-branches cleanly) -->
-        <section id="view-branch" class="hidden flex-col gap-5 flex-1 px-1 pt-1">
-          <div class="flex flex-col gap-2">
-            <h1 id="branch-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-            <p id="branch-subtitle" class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-            <!-- Global Unified Divider -->
-            <div class="eh-divider eh-divider--animated mt-1"></div>
-          </div>
+
+        <!-- DYNAMIC BRANCH / PAGE VIEW (Reference Elevators Page & All Sub-Branches) -->
+        <section id="view-branch" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-header-row">
+              <div class="eh-page-heading">
+                <h1 id="branch-title" class="eh-page-title"></h1>
+                <p id="branch-subtitle" class="hidden eh-page-subtitle"></p>
+              </div>
+            </div>
+          </header>
 
           <!-- Sub-branches grid (if current node has children) -->
           <div id="branch-children-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
 
           <!-- Data items grid (from content.js itemsByPath) -->
-          <div class="eh-shell">
-            <div id="branch-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
+          <div id="branch-items-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- SETTINGS VIEW (Minimalist One UI / Linear Preferences: Accent Only + UI Controls) -->
-        <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-3 md:px-6 pt-1 w-full">
-          <div class="flex flex-col gap-2">
-            <h1 id="settings-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
-            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">בחירת ערכת נושא והעדפות התצוגה של הממשק.</p>
-            <div class="eh-divider eh-divider--animated mt-1"></div>
-          </div>
+        <!-- SETTINGS VIEW (Unified Internal Shell: Themes + Preferences) -->
+        <section id="view-settings" class="eh-page hidden flex-col flex-1">
+          <header class="eh-page-header">
+            <div class="eh-page-heading">
+              <h1 id="settings-title" class="eh-page-title"></h1>
+              <p class="eh-page-subtitle">בחירת ערכת נושא והעדפות התצוגה של הממשק.</p>
+            </div>
+          </header>
 
           <!-- 1. Reactor Color Themes (Barzilai brand palette) -->
-          <div class="eh-shell">
-            <div class="flex flex-col gap-4 p-1">
-              <div class="flex flex-col gap-0.5 px-1">
-                <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">ערכות נושא לריאקטור</h2>
-                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כל הערכות מבוססות על צבעי המותג של ברזילי ומכוונות לניגודיות AA במצב כהה ובהיר.</span>
-              </div>
-              <div id="theme-grid" role="group" aria-label="בחירת ערכת נושא" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button type="button" data-eh-theme="core" data-theme-card="core" aria-pressed="false" onclick="applyColorTheme('core')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ליבת ברזילי</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">BARZILAI CORE</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כחול המותג וציאן — ערכת הבית הרשמית</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="plasma" data-theme-card="plasma" aria-pressed="false" onclick="applyColorTheme('plasma')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">פלזמה</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">MAGENTA PLASMA</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה חמה מול ציאן קר — אנרגיה גבוהה</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="nebula" data-theme-card="nebula" aria-pressed="false" onclick="applyColorTheme('nebula')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ערפילית</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">NEBULA DRIFT</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">סגול ומג׳נטה — עומק קוסמי רך</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="orbit" data-theme-card="orbit" aria-pressed="false" onclick="applyColorTheme('orbit')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">DEEP ORBIT</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">נייבי וציאן — שקט ומבצעי</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="quantum" data-theme-card="quantum" aria-pressed="false" onclick="applyColorTheme('quantum')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">שדה קוונטי</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">QUANTUM FIELD</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ציאן מוביל עם הילה סגולה</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="fusion" data-theme-card="fusion" aria-pressed="false" onclick="applyColorTheme('fusion')" class="eh-theme-card chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center gap-4 min-h-[88px] hover:border-racing transition-colors">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">היתוך</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">FUSION CORE</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה וכחול — ליבת היתוך</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-              </div>
+          <div class="eh-section-block">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="eh-section-title">ערכות נושא לריאקטור</h2>
+              <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כל הערכות מבוססות על צבעי המותג של ברזילי ומכוונות לניגודיות AA במצב כהה ובהיר.</span>
+            </div>
+            <div id="theme-grid" role="group" aria-label="בחירת ערכת נושא" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              <button type="button" data-eh-theme="core" data-theme-card="core" aria-pressed="false" onclick="applyColorTheme('core')" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
+                <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                <span class="flex flex-col gap-1 min-w-0 flex-1">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ליבת ברזילי</span>
+                  <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">BARZILAI CORE</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כחול המותג וציאן — ערכת הבית הרשמית</span>
+                </span>
+                <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+              </button>
+              <button type="button" data-eh-theme="plasma" data-theme-card="plasma" aria-pressed="false" onclick="applyColorTheme('plasma')" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
+                <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                <span class="flex flex-col gap-1 min-w-0 flex-1">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">פלזמה</span>
+                  <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">MAGENTA PLASMA</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה חמה מול ציאן קר — אנרגיה גבוהה</span>
+                </span>
+                <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+              </button>
+              <button type="button" data-eh-theme="nebula" data-theme-card="nebula" aria-pressed="false" onclick="applyColorTheme('nebula')" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
+                <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                <span class="flex flex-col gap-1 min-w-0 flex-1">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ערפילית</span>
+                  <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">NEBULA DRIFT</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">סגול ומג׳נטה — עומק קוסמי רך</span>
+                </span>
+                <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+              </button>
+              <button type="button" data-eh-theme="orbit" data-theme-card="orbit" aria-pressed="false" onclick="applyColorTheme('orbit')" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
+                <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                <span class="flex flex-col gap-1 min-w-0 flex-1">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
+                  <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">DEEP ORBIT</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">נייבי וציאן — שקט ומבצעי</span>
+                </span>
+                <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+              </button>
+              <button type="button" data-eh-theme="quantum" data-theme-card="quantum" aria-pressed="false" onclick="applyColorTheme('quantum')" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
+                <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                <span class="flex flex-col gap-1 min-w-0 flex-1">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">שדה קוונטי</span>
+                  <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">QUANTUM FIELD</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ציאן מוביל עם הילה סגולה</span>
+                </span>
+                <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+              </button>
+              <button type="button" data-eh-theme="fusion" data-theme-card="fusion" aria-pressed="false" onclick="applyColorTheme('fusion')" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
+                <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
+                <span class="flex flex-col gap-1 min-w-0 flex-1">
+                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">היתוך</span>
+                  <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">FUSION CORE</span>
+                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה וכחול — ליבת היתוך</span>
+                </span>
+                <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
+              </button>
             </div>
           </div>
 
-          <!-- 2. Interface Preferences (One UI / Linear Segmented Rows) -->
-          <div class="eh-shell">
-            <div class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant flex flex-col">
-              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מצב תצוגה</span>
-                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כהה מינימליסטי (Obsidian) או בהיר נקי</span>
-                </div>
-                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-                  <button type="button" id="pref-theme-dark" onclick="setThemeMode('dark')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">כהה</button>
-                  <button type="button" id="pref-theme-light" onclick="setThemeMode('light')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">בהיר</button>
-                </div>
+          <!-- 2. Interface Preferences -->
+          <div class="eh-card flex flex-col">
+            <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מצב תצוגה</span>
+                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כהה מינימליסטי (Obsidian) או בהיר נקי</span>
               </div>
-              <div class="eh-divider"></div>
+              <div class="eh-segmented">
+                <button type="button" id="pref-theme-dark" onclick="setThemeMode('dark')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">כהה</button>
+                <button type="button" id="pref-theme-light" onclick="setThemeMode('light')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">בהיר</button>
+              </div>
+            </div>
+            <div class="eh-divider"></div>
 
-              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">צפיפות טבלאות וכרטיסים</span>
-                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב קומפקטי מציג יותר שורות במסכי הציוד והמסמכים</span>
-                </div>
-                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-                  <button type="button" id="pref-density-normal" onclick="setDensityMode('normal')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">רגיל</button>
-                  <button type="button" id="pref-density-compact" onclick="setDensityMode('compact')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">קומפקטי</button>
-                </div>
+            <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">צפיפות טבלאות וכרטיסים</span>
+                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מצב קומפקטי מציג יותר שורות במסכי הציוד והמסמכים</span>
               </div>
-              <div class="eh-divider"></div>
+              <div class="eh-segmented">
+                <button type="button" id="pref-density-normal" onclick="setDensityMode('normal')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">רגיל</button>
+                <button type="button" id="pref-density-compact" onclick="setDensityMode('compact')" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">קומפקטי</button>
+              </div>
+            </div>
+            <div class="eh-divider"></div>
 
-              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">אנימציות ומעברי דף</span>
-                  <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כיבוי מעברי GSAP לעבודה מהירה במכשירים חלשים</span>
-                </div>
-                <div class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
-                  <button type="button" id="pref-motion-full" onclick="setMotionMode(false)" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">פעיל</button>
-                  <button type="button" id="pref-motion-reduced" onclick="setMotionMode(true)" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">מופחת</button>
-                </div>
+            <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">אנימציות ומעברי דף</span>
+                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כיבוי מעברי GSAP לעבודה מהירה במכשירים חלשים</span>
               </div>
-              <div class="eh-divider"></div>
+              <div class="eh-segmented">
+                <button type="button" id="pref-motion-full" onclick="setMotionMode(false)" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">פעיל</button>
+                <button type="button" id="pref-motion-reduced" onclick="setMotionMode(true)" class="px-3 py-1 rounded-[8px] font-label text-label-md transition-colors">מופחת</button>
+              </div>
+            </div>
+            <div class="eh-divider"></div>
 
-              <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">נתונים מקומיים במכשיר</span>
-                  <span id="pref-storage-summary" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">0 טיוטות · 0 ליקויים פתוחים</span>
-                </div>
-                <button type="button" onclick="clearLocalInspectionData()" class="h-9 px-3.5 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-transparent hover:bg-black/5 dark:hover:bg-white/[0.06] font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors">נקה טיוטות וליקויים</button>
+            <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">נתונים מקומיים במכשיר</span>
+                <span id="pref-storage-summary" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">0 טיוטות · 0 ליקויים פתוחים</span>
               </div>
+              <button type="button" onclick="clearLocalInspectionData()" class="eh-btn-secondary">נקה טיוטות וליקויים</button>
             </div>
           </div>
         </section>
 
       </main>
     </div>
-    <!-- Dedicated Desktop A4 Print Sheet (Visible ONLY in @media print) -->
+    <!-- Dedicated Desktop A4 Print Sheet for Inspection Forms (Visible ONLY in @media print) -->
     <div id="desktop-print-sheet" dir="rtl"></div>
+    <!-- Isolated A4 Landscape Print Sheet for Maintenance Schedule (Iteration 2.2) -->
+    <div id="schedule-print-sheet" dir="rtl" aria-hidden="true"></div>
   </div>
-
-  <!-- Fixed Bottom Navigation Bar (Visible ONLY in Adapted Mode) -->
-  <nav id="adapted-bottom-nav" class="no-print" aria-label="ניווט מהיר במצב מותאם">
-    <button type="button" data-adapted-tab="inspections" onclick="navigateTo('inspections')" class="eh-adapted-nav-btn">
-      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment</span>
-      <span>ביקורות</span>
-    </button>
-    <button type="button" data-adapted-tab="faults" onclick="navigateTo('faults')" class="eh-adapted-nav-btn">
-      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">build</span>
-      <span>תקלות</span>
-    </button>
-    <button type="button" data-adapted-tab="schedule" onclick="navigateTo('schedule')" class="eh-adapted-nav-btn">
-      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
-      <span>טיפולים</span>
-    </button>
-    <button type="button" data-adapted-tab="equipment" onclick="navigateTo('equipment')" class="eh-adapted-nav-btn">
-      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">precision_manufacturing</span>
-      <span>חיפוש ציוד</span>
-    </button>
-  </nav>
 
   <!-- Slide-Out Side Navigation Drawer (Right Edge — Tree Navigation) -->
   <aside id="side-drawer" aria-label="ניווט צדדי" aria-hidden="true" class="eh-glass-drawer fixed inset-y-0 right-0 z-[70] w-72 max-w-[85vw] rounded-l-lg rounded-r-none border-l border-y-0 border-r-0 border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-3 translate-x-[115%] opacity-0 pointer-events-none transition-[transform,opacity] duration-pill-glide ease-pill-glide">
@@ -2358,7 +2319,7 @@
       document.getElementById('bell-defects-heading').textContent = notif.defectsTitle || '';
 
       renderDesktopQuickNav();
-      initScheduleView();
+      if (typeof window.initScheduleView === 'function') window.initScheduleView();
       initEquipmentView();
       initFaultsView();
       initContactsView();
@@ -2366,16 +2327,40 @@
       initInspectionsView();
     }
 
-    function renderPhoneChips(rawPhone) {
+    const PHONE_CHIP_SVG = `<svg class="eh-phone-chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+
+    function renderPhoneChips(rawPhone, label = '') {
       if (!rawPhone || !String(rawPhone).trim()) return '';
-      return String(rawPhone)
-        .split('/')
+      const chips = String(rawPhone)
+        .split(/[\/,]/)
         .map(p => p.trim())
         .filter(Boolean)
         .map(p => {
-          const tel = p.replace(/[^0-9+*]/g, '');
+          const tel = p.replace(/[^0-9+*#]/g, '');
           if (!tel) return '';
-          return `<a href="tel:${tel}" dir="ltr" class="group inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface hover:border-racing text-light-on-surface dark:text-dark-on-surface font-tech text-tech-sm tabular-nums transition-colors whitespace-nowrap"><span class="material-symbols-outlined text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-racing transition-colors" aria-hidden="true">call</span><span>${esc(p)}</span></a>`;
+          const ariaTarget = label ? `${label} — ${p}` : p;
+          return `<a href="tel:${esc(tel)}" class="eh-phone-chip" aria-label="חיוג אל ${esc(ariaTarget)}">${PHONE_CHIP_SVG}<bdi dir="ltr">${esc(p)}</bdi></a>`;
+        })
+        .filter(Boolean);
+      if (!chips.length) return '';
+      return `<div class="eh-phone-chips">${chips.join('')}</div>`;
+    }
+
+    function splitBranchTitle(rawTitle) {
+      const text = String(rawTitle || '').trim();
+      const match = text.match(/^(.+?)\s*\((\d+\s*יח[׳']?)\)\s*$/);
+      if (!match) return { title: text, qty: '' };
+      return { title: match[1].trim(), qty: match[2].trim() };
+    }
+
+    function formatTechnicalMeta(rawMeta) {
+      const escaped = esc(rawMeta || '');
+      if (!escaped) return '';
+      return escaped
+        .split(/(&[a-zA-Z0-9#]+;)/g)
+        .map(seg => {
+          if (!seg || (seg.startsWith('&') && seg.endsWith(';'))) return seg;
+          return seg.replace(/(?:#\d+|\b\d+\s?[–\-]\s?\d+\b|\b[A-Za-z][A-Za-z0-9\-/]{2,}\b)/g, token => `<bdi dir="ltr" class="eh-ltr-token">${token}</bdi>`);
         })
         .join('');
     }
@@ -2527,149 +2512,8 @@
     }
 
     // ==========================================================
-    //  VIEW: SCHEDULE (Annual 12x12 Matrix + Interactive Split Detail Panel)
+    //  VIEW: SCHEDULE — Managed by src/schedule/scheduleController.js (Iteration 2.2)
     // ==========================================================
-    let activeQuarter = (CONTENT.scheduleView && CONTENT.scheduleView.defaultQuarter) || 'q4';
-    let activeScheduleGroup = '';
-
-    function scheduleBadgeCls(text) {
-      if (text === '—') return 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
-      if (text.includes('ולידציה') || text.includes('בודק') || text.includes('יגב') || text.includes('שנתי')) {
-        return 'inline-block px-2.5 py-1 rounded-sm eh-badge-external font-label text-tech-sm';
-      }
-      if (text.includes('כימי')) {
-        return 'inline-block px-2.5 py-1 rounded-sm eh-badge-accent font-label text-tech-sm';
-      }
-      return 'inline-block px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-tech-sm';
-    }
-
-    function renderScheduleDetail(groupName) {
-      const sv = CONTENT.scheduleView;
-      const panel = document.getElementById('schedule-detail-panel');
-      if (!sv || !panel) return;
-      const q = sv.quarters && sv.quarters[activeQuarter];
-      const row = q && (q.rows || []).find(r => r[0] === groupName);
-      const detail = (sv.groupDetails && sv.groupDetails[groupName]) || null;
-
-      if (!groupName || !detail) {
-        panel.innerHTML = `
-          <div class="flex flex-col gap-2">
-            <span class="font-tech text-tech-sm text-racing">${esc(sv.detailHeading || 'מפרט טיפול')}</span>
-            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(sv.detailHint || '')}</p>
-          </div>
-        `;
-        return;
-      }
-
-      const months = (q && q.months) || [];
-      const phonesHtml = renderPhoneChips(detail.phone);
-
-      panel.innerHTML = `
-        <div class="flex flex-col gap-1 border-b border-light-outline-variant dark:border-dark-outline-variant pb-3">
-          <span class="font-label text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(sv.detailHeading || 'מפרט טיפול ופרטי ביצוע')}</span>
-          <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">${esc(groupName)}</h2>
-          ${detail.vendor ? `<span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">גורם אחראי / ספק: ${esc(detail.vendor)}</span>` : ''}
-        </div>
-        ${row ? `
-          <div class="flex flex-col gap-1.5">
-            ${[0, 1, 2].map(i => `
-              <div class="rounded-[10px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 flex items-center justify-between gap-2">
-                <span class="font-label text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">${esc(months[i] || '')}</span>
-                <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface text-left">${esc(row[i + 1] || '—')}</span>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-        <div class="flex flex-col gap-2">
-          <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold">${esc(detail.primaryLabel || '')}</strong> ${esc(detail.primaryText || '')}</p>
-          ${detail.secondaryText ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"><strong class="text-light-on-surface dark:text-dark-on-surface font-semibold">${esc(detail.secondaryLabel || '')}</strong> ${esc(detail.secondaryText)}</p>` : ''}
-        </div>
-        <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
-          <div class="flex flex-wrap items-center gap-1.5">${phonesHtml}</div>
-          ${detail.targetPath ? `
-            <button type="button" onclick="navigateTo('${esc(detail.targetPath)}')" class="w-full inline-flex items-center justify-center gap-1 h-9 px-3 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors">
-              <span>${esc(sv.openEquipmentLabel || 'לענף הציוד')}</span>
-              <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_left</span>
-            </button>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function selectScheduleGroup(groupName) {
-      activeScheduleGroup = groupName;
-      document.querySelectorAll('#schedule-tbody tr[data-group]').forEach(tr => {
-        const active = tr.getAttribute('data-group') === groupName;
-        tr.classList.toggle('bg-light-surface', active);
-        tr.classList.toggle('dark:bg-dark-surface', active);
-        tr.classList.toggle('border-r-2', active);
-        tr.classList.toggle('border-racing', active);
-        tr.setAttribute('aria-selected', String(active));
-      });
-      renderScheduleDetail(groupName);
-    }
-
-    function renderScheduleQuarter(qKey) {
-      const sv = CONTENT.scheduleView;
-      if (!sv || !sv.quarters || !sv.quarters[qKey]) return;
-      activeQuarter = qKey;
-      const q = sv.quarters[qKey];
-      document.getElementById('schedule-col-m1').textContent = q.months[0] || '';
-      document.getElementById('schedule-col-m2').textContent = q.months[1] || '';
-      document.getElementById('schedule-col-m3').textContent = q.months[2] || '';
-
-      const rows = q.rows || [];
-      if (!activeScheduleGroup && rows.length) activeScheduleGroup = rows[0][0];
-
-      const tbody = document.getElementById('schedule-tbody');
-      tbody.innerHTML = rows.map(row => {
-        const gName = row[0];
-        const active = gName === activeScheduleGroup;
-        return `
-          <tr tabindex="0" data-group="${esc(gName)}" aria-selected="${active}" onclick="selectScheduleGroup('${esc(gName)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectScheduleGroup('${esc(gName)}');}" class="cursor-pointer hover:bg-light-surface dark:hover:bg-dark-surface transition-colors ${active ? 'bg-light-surface dark:bg-dark-surface border-r-2 border-racing' : ''}">
-            <td class="py-2 px-1.5 sm:py-2.5 sm:px-3 font-title text-[12px] sm:text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(gName)}</td>
-            <td class="py-2 px-1 sm:py-2.5 sm:px-3 text-[11px] sm:text-label-md"><span class="${scheduleBadgeCls(row[1])}">${esc(row[1])}</span></td>
-            <td class="py-2 px-1 sm:py-2.5 sm:px-3 text-[11px] sm:text-label-md"><span class="${scheduleBadgeCls(row[2])}">${esc(row[2])}</span></td>
-            <td class="py-2 px-1 sm:py-2.5 sm:px-3 text-[11px] sm:text-label-md"><span class="${scheduleBadgeCls(row[3])}">${esc(row[3])}</span></td>
-          </tr>
-        `;
-      }).join('');
-
-      document.querySelectorAll('#quarter-tabs [data-q]').forEach(btn => {
-        const active = btn.getAttribute('data-q') === qKey;
-        btn.setAttribute('aria-selected', String(active));
-        btn.className = active
-          ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
-          : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
-      });
-
-      renderScheduleDetail(activeScheduleGroup);
-    }
-
-    function initScheduleView() {
-      const sv = CONTENT.scheduleView;
-      if (!sv) return;
-      document.getElementById('schedule-title').textContent = sv.title || '';
-      document.getElementById('schedule-subtitle').textContent = sv.subtitle || '';
-      document.getElementById('schedule-col-group').textContent = sv.groupColumnLabel || '';
-      document.getElementById('schedule-weeks-heading').textContent = sv.weeksHeading || '';
-
-      const tabs = document.getElementById('quarter-tabs');
-      tabs.innerHTML = Object.entries(sv.quarters || {}).map(([key, q]) => `
-        <button type="button" role="tab" data-q="${key}" aria-selected="${key === activeQuarter}" onclick="renderScheduleQuarter('${key}')">${esc(q.label)}</button>
-      `).join('');
-
-      const scheduleNode = (CONTENT.navTree || []).find(n => n.id === 'schedule');
-      const weeksGrid = document.getElementById('schedule-weeks-grid');
-      weeksGrid.innerHTML = ((scheduleNode && scheduleNode.children) || []).map(ch => `
-        <button type="button" onclick="navigateTo('schedule/${ch.id}')" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-4 flex items-center justify-between gap-2 text-right">
-          <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(ch.label)}</span>
-          <span class="material-symbols-outlined text-[18px] text-racing shrink-0" aria-hidden="true">chevron_left</span>
-        </button>
-      `).join('');
-
-      renderScheduleQuarter(activeQuarter);
-    }
 
     // ==========================================================
     //  VIEW: EQUIPMENT (690 Units Summary + Unified Searchable Explorer)
@@ -2846,7 +2690,7 @@
 
       const sumGrid = document.getElementById('equipment-summary-grid');
       sumGrid.innerHTML = (ev.summaryCards || []).map(card => `
-        <article data-cat="${card.category}" ${card.targetPath ? `role="button" tabindex="0" onclick="navigateTo('${esc(card.targetPath)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateTo('${esc(card.targetPath)}');}"` : ''} class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant ${card.targetPath ? 'hover:border-racing cursor-pointer' : ''} p-5 flex flex-col justify-between gap-4 transition-colors">
+        <article data-cat="${card.category}" ${card.targetPath ? `role="button" tabindex="0" onclick="navigateTo('${esc(card.targetPath)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateTo('${esc(card.targetPath)}');}"` : ''} class="eh-card ${card.targetPath ? 'eh-card-interactive cursor-pointer' : ''} p-5 flex flex-col justify-between gap-4">
           <div class="flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">${esc(card.title)}</h2>
@@ -2854,7 +2698,7 @@
             </div>
             <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(card.description)}</p>
           </div>
-          <div class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-3 flex items-center justify-between gap-2 text-label-md">
+          <div class="border-t border-[var(--eh-border)] pt-3 flex items-center justify-between gap-2 text-label-md">
             <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(card.footerLabel)}</span>
             <span ${/^[0-9+\-\/\sA-Za-z]+$/.test(String(card.footerValue || '')) ? 'dir="ltr"' : ''} class="font-tech tabular-nums ${card.footerTone === 'accent' ? 'text-racing' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(card.footerValue)}</span>
           </div>
@@ -2875,7 +2719,7 @@
       const equipNode = (CONTENT.navTree || []).find(n => n.id === 'equipment');
       const subGrid = document.getElementById('equipment-subbranches-grid');
       subGrid.innerHTML = ((equipNode && equipNode.children) || []).map(ch => `
-        <button type="button" onclick="navigateTo('equipment/${ch.id}')" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-3.5 flex items-center justify-between gap-2 text-right">
+        <button type="button" onclick="navigateTo('equipment/${ch.id}')" class="eh-card eh-card-interactive min-h-[52px] px-4 py-3 flex items-center justify-between gap-2 text-right">
           <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${esc(ch.label)}</span>
           <span class="material-symbols-outlined text-[18px] text-racing shrink-0" aria-hidden="true">chevron_left</span>
         </button>
@@ -2911,25 +2755,25 @@
       }
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-md soft-card border border-light-outline-variant dark:border-dark-outline-variant p-6 text-center text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(CONTENT.search.noResults)}</div>`;
+        grid.innerHTML = `<div class="col-span-full eh-empty-state text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(CONTENT.search.noResults)}</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map((f, idx) => `
-        <article id="fault-item-${idx}" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
+        <article id="fault-item-${idx}" class="eh-card p-5 flex flex-col justify-between gap-4">
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(f.deptLabel || '')}</span>
+              <span class="px-2.5 py-1 rounded-[8px] eh-badge-neutral font-label text-tech-sm">${esc(f.deptLabel || '')}</span>
               ${f.code
-                ? `<span class="px-2.5 py-1 rounded-sm eh-badge-accent font-tech text-tech-sm tabular-nums">${esc(f.code)}</span>`
-                : `<span dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">#${esc(f.id ?? idx + 1)}</span>`}
+                ? `<bdi dir="ltr" class="px-2.5 py-1 rounded-[8px] eh-badge-accent font-tech text-tech-sm tabular-nums">${esc(f.code)}</bdi>`
+                : `<bdi dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">#${esc(f.id ?? idx + 1)}</bdi>`}
             </div>
             <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface pt-1">${esc(f.title)}</h2>
-            ${f.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(f.meta)}</p>` : ''}
+            ${f.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${formatTechnicalMeta(f.meta)}</p>` : ''}
           </div>
-          <div class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-3">
+          <div class="border-t border-[var(--eh-border)] pt-3">
             ${f.fix
-              ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold text-light-on-surface dark:text-dark-on-surface">${esc(fv.fixPrefix || '')}</strong>${esc(f.fix)}</p>`
+              ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold text-light-on-surface dark:text-dark-on-surface">${esc(fv.fixPrefix || '')}</strong>${formatTechnicalMeta(f.fix)}</p>`
               : `<p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>`}
           </div>
         </article>
@@ -2973,19 +2817,21 @@
     let activeContactsCat = 'all';
     let contactCopyTimers = {};
 
-    function handleContactsScroll(el) {
+    function handleContactsWindowScroll() {
       const topBtn = document.getElementById('contacts-scroll-top');
-      if (!topBtn || !el) return;
-      topBtn.classList.toggle('hidden', el.scrollTop <= 55);
+      if (!topBtn) return;
+      const shouldShow = currentPath === 'contacts' && window.scrollY > 220;
+      topBtn.classList.toggle('hidden', !shouldShow);
     }
+
+    window.addEventListener('scroll', handleContactsWindowScroll, { passive: true });
 
     function scrollContactsToTop() {
-      const area = document.getElementById('contacts-scroll-area');
-      if (area) area.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const CONTACTS_COPY_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-    const CONTACTS_CHECK_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const CONTACTS_COPY_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const CONTACTS_CHECK_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
 
     async function copyContactPhone(idx, phone) {
       if (!phone) return;
@@ -3016,12 +2862,12 @@
       const filtered = list.filter(c => activeContactsCat === 'all' || c.category === activeContactsCat);
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="rounded-[12px] soft-card border border-light-outline-variant dark:border-dark-outline-variant p-6 text-center text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(CONTENT.search.noResults)}</div>`;
+        grid.innerHTML = `<div class="eh-empty-state text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(CONTENT.search.noResults)}</div>`;
         return;
       }
 
-      const phoneIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
-      const mailIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+      const phoneIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+      const mailIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
 
       grid.innerHTML = filtered.map((c, idx) => {
         const rawPhone = (c.phone || '').trim();
@@ -3036,33 +2882,33 @@
           ? phoneParts.map(p => {
               const t = p.replace(/[^0-9+*#]/g, '');
               return t
-                ? `<a href="tel:${esc(t)}" dir="ltr" class="hover:text-racing hover:underline underline-offset-4 transition-colors">${esc(p)}</a>`
-                : esc(p);
+                ? `<a href="tel:${esc(t)}" class="hover:text-racing hover:underline underline-offset-4 transition-colors"><bdi dir="ltr">${esc(p)}</bdi></a>`
+                : `<bdi dir="ltr">${esc(p)}</bdi>`;
             }).join(' <span class="opacity-40 select-none">/</span> ')
           : esc(cv.noPhoneLabel || 'ממתין לאימות');
 
         const callAction = hasPhone
-          ? `<a href="tel:${esc(telHref)}" title="חיוג אל ${esc(primaryPhone)}" aria-label="חיוג אל ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${phoneIcon}</a>`
-          : `<span title="${esc(cv.noPhoneLabel || 'ממתין לאימות')}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] opacity-35 text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed">${phoneIcon}</span>`;
+          ? `<a href="tel:${esc(telHref)}" title="חיוג אל ${esc(primaryPhone)}" aria-label="חיוג אל ${esc(c.title)}" class="eh-btn-icon">${phoneIcon}</a>`
+          : `<span title="${esc(cv.noPhoneLabel || 'ממתין לאימות')}" class="eh-btn-icon is-disabled">${phoneIcon}</span>`;
 
         const mailAction = hasEmail
-          ? `<a href="mailto:${esc(c.email)}" title="שלח מייל אל ${esc(c.email)}" aria-label="שלח מייל אל ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${mailIcon}</a>`
+          ? `<a href="mailto:${esc(c.email)}" title="שלח מייל אל ${esc(c.email)}" aria-label="שלח מייל אל ${esc(c.title)}" class="eh-btn-icon">${mailIcon}</a>`
           : '';
 
         const copyAction = hasPhone
-          ? `<button id="contact-copy-btn-${idx}" type="button" onclick="copyContactPhone(${idx}, '${esc(primaryPhone).replace(/'/g, "\\'")}')" title="העתק מספר" aria-label="העתק מספר טלפון של ${esc(c.title)}" class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing">${CONTACTS_COPY_ICON}</button>`
-          : `<span class="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] opacity-35 text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed">${CONTACTS_COPY_ICON}</span>`;
+          ? `<button id="contact-copy-btn-${idx}" type="button" onclick="copyContactPhone(${idx}, '${esc(primaryPhone).replace(/'/g, "\\'")}')" title="העתק מספר" aria-label="העתק מספר טלפון של ${esc(c.title)}" class="eh-btn-icon">${CONTACTS_COPY_ICON}</button>`
+          : `<span class="eh-btn-icon is-disabled">${CONTACTS_COPY_ICON}</span>`;
 
         return `
-          <article id="contact-item-${idx}" class="soft-card rounded-[12px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+          <article id="contact-item-${idx}" class="eh-card px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex-1 min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-right">
-              <span class="text-title-sm font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">${esc(c.title)}</span>
-              ${detailText ? `<span class="text-racing font-bold select-none" aria-hidden="true">|</span><span class="text-body-md font-normal text-light-on-surface/80 dark:text-dark-on-surface/80">${esc(detailText)}</span>` : ''}
+              <span class="text-title-sm font-semibold text-light-on-surface dark:text-dark-on-surface sm:whitespace-nowrap break-words">${esc(c.title)}</span>
+              ${detailText ? `<span class="text-racing font-bold select-none" aria-hidden="true">|</span><span class="text-body-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">${formatTechnicalMeta(detailText)}</span>` : ''}
             </div>
-            <div class="shrink-0 flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
-              <span dir="ltr" class="font-tech tabular-nums font-medium text-title-sm ${hasPhone ? 'text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-75'} text-left whitespace-nowrap">
+            <div class="shrink-0 flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--eh-border)]">
+              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-tech tabular-nums font-medium text-title-sm ${hasPhone ? 'text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-75'}">
                 ${phoneLinksHtml}
-              </span>
+              </div>
               <div dir="ltr" class="flex items-center gap-1.5 shrink-0">
                 ${callAction}
                 ${mailAction}
@@ -3080,8 +2926,8 @@
         const active = btn.getAttribute('data-ccat') === catId;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'breadcrumb-current text-title-sm font-label cursor-pointer whitespace-nowrap px-2.5 py-1'
-          : 'breadcrumb-link text-title-sm font-label cursor-pointer whitespace-nowrap px-2.5 py-1';
+          ? 'inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[9px] eh-pill-active font-label text-label-md whitespace-nowrap cursor-pointer transition-colors'
+          : 'inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[9px] eh-pill-idle font-label text-label-md whitespace-nowrap cursor-pointer transition-colors';
       });
       renderContactsCards();
     }
@@ -3094,10 +2940,9 @@
       document.getElementById('contacts-subtitle').textContent = cv.subtitle || '';
       const tabs = document.getElementById('contacts-cat-tabs');
       const cats = cv.categories || [];
-      tabs.innerHTML = cats.map((c, idx) => {
+      tabs.innerHTML = cats.map(c => {
         const count = c.id === 'all' ? list.length : list.filter(item => item.category === c.id).length;
-        const sep = idx > 0 ? `<span class="w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)] shrink-0" aria-hidden="true"></span>` : '';
-        return `${sep}<button type="button" role="tab" data-ccat="${c.id}" aria-selected="${c.id === activeContactsCat}" onclick="setContactsCat('${c.id}')"><span>${esc(c.label)}</span><span dir="ltr" class="font-tech tabular-nums text-tech-sm opacity-75">(${count})</span></button>`;
+        return `<button type="button" role="tab" data-ccat="${c.id}" aria-selected="${c.id === activeContactsCat}" onclick="setContactsCat('${c.id}')"><span>${esc(c.label)}</span><bdi dir="ltr" class="font-tech tabular-nums text-tech-sm opacity-75">(${count})</bdi></button>`;
       }).join('');
       setContactsCat('all');
     }
@@ -4021,18 +3866,21 @@
 
     function renderBreadcrumbs(path) {
       const trailEl = document.getElementById('breadcrumb-trail');
+      const backBtn = document.getElementById('internal-back-btn');
       if (!trailEl) return;
       if (path === 'home' || !PATH_MAP[path]) {
         trailEl.innerHTML = '';
         trailEl.classList.add('hidden');
+        if (backBtn) backBtn.classList.add('hidden');
         return;
       }
       trailEl.classList.remove('hidden');
+      if (backBtn) backBtn.classList.remove('hidden');
 
       const homeLabel = PATH_MAP['home'] ? PATH_MAP['home'].node.label : 'בית';
       const segments = [{ path: 'home', label: homeLabel }, ...PATH_MAP[path].trail];
 
-      const homeIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`;
+      const homeIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`;
       const sepSvg = `<span class="breadcrumb-sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span>`;
 
       trailEl.innerHTML = `<ol class="breadcrumb-list">${segments.map((seg, idx) => {
@@ -4054,14 +3902,9 @@
 
     const REACTOR_TABS = ['schedule', 'equipment', 'inspections', 'faults', 'contacts', 'documents'];
     window.__reactorActiveTab = 'schedule';
-    let preserveReactorScroll = false;
 
     function selectReactorTab(tabId) {
-      if (!REACTOR_TABS.includes(tabId)) return navigateTo(tabId);
-      const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
-      preserveReactorScroll = !isMobileViewport;
       navigateTo(tabId, false, false);
-      preserveReactorScroll = false;
     }
     window.selectReactorTab = selectReactorTab;
 
@@ -4099,17 +3942,30 @@
       let activeViewEl = null;
 
       const isAdapted = window.matchMedia('(max-width: 767px)').matches;
-      const isReactor = !isAdapted && (path === 'home' || REACTOR_TABS.includes(path));
-      document.documentElement.classList.toggle('rx-cockpit-mode', isReactor);
+      const isHomeDesktop = !isAdapted && path === 'home';
+      document.documentElement.classList.toggle('rx-cockpit-mode', isHomeDesktop);
 
-      if (isAdapted && path === 'home') {
-        activeViewEl = document.getElementById('view-home');
-        if (activeViewEl) {
-          activeViewEl.classList.remove('hidden');
-          activeViewEl.classList.add('flex');
+      if (path === 'home') {
+        const homeEl = document.getElementById('view-home');
+        if (homeEl) {
+          homeEl.classList.remove('hidden');
+          homeEl.classList.add('flex');
+        }
+        if (isHomeDesktop) {
+          const scheduleEl = document.getElementById('view-schedule');
+          if (scheduleEl) {
+            scheduleEl.classList.remove('hidden');
+            scheduleEl.classList.add('flex', 'rx-embedded-tab');
+          }
+          window.__reactorActiveTab = 'schedule';
+          activeViewEl = scheduleEl || homeEl;
+          window.dispatchEvent(new CustomEvent('eh-reactor-tab-change', { detail: { tab: 'schedule' } }));
+        } else {
+          activeViewEl = homeEl;
         }
         if (typeof window.__loadHomeIsland === 'function') window.__loadHomeIsland();
-      } else if (isAdapted && REACTOR_TABS.includes(path)) {
+      } else if (REACTOR_TABS.includes(path)) {
+        // Standalone internal workspace view on both desktop and mobile
         activeViewEl = document.getElementById(`view-${path}`);
         if (activeViewEl) {
           if (path === 'inspections') {
@@ -4119,27 +3975,6 @@
           activeViewEl.classList.remove('hidden');
           activeViewEl.classList.add('flex');
         }
-      } else if (isReactor) {
-        const homeEl = document.getElementById('view-home');
-        if (homeEl) {
-          homeEl.classList.remove('hidden');
-          homeEl.classList.add('flex');
-        }
-        const activeTab = path === 'home' ? (window.__reactorActiveTab || 'schedule') : path;
-        window.__reactorActiveTab = activeTab;
-
-        activeViewEl = document.getElementById(`view-${activeTab}`);
-        if (activeViewEl) {
-          if (activeTab === 'inspections') {
-            const dateEl = document.getElementById('insp-date');
-            if (dateEl) dateEl.value = formatStamp();
-          }
-          activeViewEl.classList.remove('hidden');
-          activeViewEl.classList.add('flex', 'rx-embedded-tab');
-        }
-
-        if (typeof window.__loadHomeIsland === 'function') window.__loadHomeIsland();
-        window.dispatchEvent(new CustomEvent('eh-reactor-tab-change', { detail: { tab: activeTab } }));
       } else if (path === 'settings') {
         document.getElementById('settings-title').textContent = PATH_MAP[path].node.label;
         activeViewEl = document.getElementById('view-settings');
@@ -4169,7 +4004,7 @@
           childrenGrid.innerHTML = children.map(ch => {
             const childPath = `${path}/${ch.id}`;
             return `
-              <button type="button" onclick="navigateTo('${childPath}')" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant hover:border-racing p-4 flex items-center justify-between gap-3 text-right">
+              <button type="button" onclick="navigateTo('${childPath}')" class="eh-card eh-card-interactive min-h-[52px] px-4 py-3.5 flex items-center justify-between gap-3 text-right">
                 <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(ch.label)}</span>
                 <span class="material-symbols-outlined text-[18px] text-racing shrink-0" aria-hidden="true">chevron_left</span>
               </button>
@@ -4181,41 +4016,40 @@
           childrenGrid.innerHTML = '';
         }
 
-        // Render items from content.js itemsByPath
+        // Render items from content.js itemsByPath (Reference Elevators & Sub-Branches)
         const itemsGrid = document.getElementById('branch-items-grid');
         const items = (CONTENT.itemsByPath && CONTENT.itemsByPath[path]) || [];
         if (!items.length && !children.length) {
           itemsGrid.innerHTML = `
-            <div class="col-span-full chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-8 flex flex-col items-center justify-center text-center gap-3">
+            <div class="col-span-full eh-empty-state">
               <span class="eh-mono-badge w-11 h-11"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span></span>
               <div class="flex flex-col gap-1">
                 <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface">אין רשומות מתועדות עדיין</h2>
                 <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כאשר יוזנו נתוני אמת לענף זה הם יופיעו כאן אוטומטית.</p>
               </div>
-              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button type="button" onclick="navigateBack()" class="h-9 px-4 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-racing transition-colors">חזרה אחורה</button>
-                ${path.includes('autoclave') ? `<button type="button" onclick="navigateTo('inspections')" class="h-9 px-4 rounded-[9px] eh-pill-active font-label text-label-md hover:opacity-90 transition-opacity">מעבר לטופס ביקורת</button>` : ''}
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                <button type="button" onclick="navigateBack()" class="eh-btn-secondary">חזרה אחורה</button>
+                ${path.includes('autoclave') ? `<button type="button" onclick="navigateTo('inspections')" class="eh-btn-primary">מעבר לטופס ביקורת</button>` : ''}
               </div>
             </div>
           `;
         } else {
           itemsGrid.innerHTML = items.map((item, idx) => {
-            const hasPhone = Boolean(item.phone && String(item.phone).trim());
-            const firstTel = hasPhone ? String(item.phone).split('/')[0].replace(/[^0-9+*]/g, '') : '';
-            const actionHtml = firstTel
-              ? `<a href="tel:${firstTel}" aria-label="חייג" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span></a>`
-              : (item.url
-                ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" aria-label="פתח" class="shrink-0 w-9 h-9 rounded-[9px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span></a>`
-                : '');
+            const parsed = splitBranchTitle(item.title);
+            const phoneChipsHtml = renderPhoneChips(item.phone, parsed.title);
+            const linkHtml = item.url
+              ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" class="eh-btn-secondary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span><span>פתח קישור</span></a>`
+              : '';
+            const hasFoot = Boolean(phoneChipsHtml || linkHtml);
 
             return `
-              <article id="item-${idx}" class="chamfer-card soft-card border border-light-outline-variant dark:border-dark-outline-variant p-5 flex items-center justify-between gap-3">
-                <div class="flex flex-col gap-1 min-w-0">
-                  <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(item.title || '')}</h2>
-                  ${item.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(item.meta)}</p>` : ''}
-                  ${hasPhone ? `<p dir="ltr" class="font-tech text-title-sm tabular-nums text-racing text-right pt-0.5">${esc(item.phone)}</p>` : ''}
+              <article id="item-${idx}" class="eh-card eh-branch-card">
+                <div class="eh-branch-card-head">
+                  <h2 class="eh-branch-card-title">${esc(parsed.title)}</h2>
+                  ${parsed.qty ? `<span class="eh-branch-card-qty eh-badge-accent">${esc(parsed.qty)}</span>` : ''}
                 </div>
-                ${actionHtml}
+                ${item.meta ? `<p class="eh-branch-card-meta">${formatTechnicalMeta(item.meta)}</p>` : ''}
+                ${hasFoot ? `<div class="eh-branch-card-foot">${phoneChipsHtml}${linkHtml}</div>` : ''}
               </article>
             `;
           }).join('');
@@ -4229,31 +4063,18 @@
       renderBreadcrumbs(path);
       renderDrawerTree();
       renderDesktopQuickNav();
-      syncAdaptedBottomNav(path);
+      handleContactsWindowScroll();
 
       if (!skipHash && window.location.hash !== '#' + path) {
         history.pushState(null, '', '#' + path);
       }
       if (closeDrawerAfter && drawerOpen) toggleDrawer(false);
       if (hudSettingsMenuOpen) toggleHudSettingsMenu(false);
-      if (!preserveReactorScroll) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
 
       if (activeViewEl && typeof window.EH_ANIMATE_VIEW === 'function') {
         window.EH_ANIMATE_VIEW(activeViewEl);
       }
-    }
-
-    function syncAdaptedBottomNav(path) {
-      const nav = document.getElementById('adapted-bottom-nav');
-      if (!nav) return;
-      nav.querySelectorAll('[data-adapted-tab]').forEach(btn => {
-        const tab = btn.getAttribute('data-adapted-tab');
-        const active = path === tab || path.startsWith(tab + '/');
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-current', active ? 'page' : 'false');
-      });
     }
 
     window.navigateTo = navigateTo;
@@ -4508,9 +4329,7 @@
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
     document.addEventListener('DOMContentLoaded', () => {
-      const isAdapted = window.matchMedia('(max-width: 767px)').matches;
-      if ((currentPath === 'home' || (!isAdapted && REACTOR_TABS.includes(currentPath))) &&
-          typeof window.__loadHomeIsland === 'function') {
+      if (currentPath === 'home' && typeof window.__loadHomeIsland === 'function') {
         window.__loadHomeIsland();
       }
     });

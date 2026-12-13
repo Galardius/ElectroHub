@@ -1,12 +1,12 @@
 import { gsap } from 'gsap';
 
 const DEFAULT_CONFIG = {
-  distance: 22,
+  distance: 14,
   direction: 'vertical',
-  duration: 0.36,
+  duration: 0.28,
   ease: 'power3.out',
   blur: 0,
-  stagger: 0.035,
+  stagger: 0.025,
   threshold: 0.1,
 };
 

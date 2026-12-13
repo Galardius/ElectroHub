@@ -1,7 +1,11 @@
 import './styles/tailwind.css';
+import './styles/internalShell.css';
+import './styles/scheduleView.css';
 import { initSmartSearch } from './search/smartSearch.js';
+import { initScheduleController } from './schedule/scheduleController.js';
 
 initSmartSearch();
+initScheduleController();
 
 let homeIslandLoaded = false;
 

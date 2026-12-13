@@ -1,0 +1,754 @@
+/* ==========================================================================
+   ElectroHub 3.0 — Unified Internal Application Shell (Iteration 2.1)
+   Extends Iteration 1/1.5 semantic design tokens into all internal technician
+   views: shared 1600px grid, inline context bar, unified headers, flat cards
+   (no double-nested shells), 44px mobile touch targets, and LTR bidi safety.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   01. UNIFIED INTERNAL PAGE CONTAINER (.eh-page)
+   -------------------------------------------------------------------------- */
+.eh-page {
+  width: 100%;
+  max-width: var(--eh-max-width, 1600px);
+  margin-inline: auto;
+  padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px));
+  padding-top: 4px;
+  padding-bottom: 36px;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .eh-page {
+    padding-inline: 16px;
+    padding-bottom: 28px;
+    gap: 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   02. INLINE SECONDARY CONTEXT BAR (NON-STICKY, IN PAGE FLOW)
+   -------------------------------------------------------------------------- */
+.eh-context-bar {
+  width: 100%;
+  max-width: var(--eh-max-width, 1600px);
+  margin-inline: auto;
+  padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px));
+  padding-top: 2px;
+  padding-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--eh-border);
+  box-sizing: border-box;
+}
+
+html.eh-home-route .eh-context-bar {
+  display: none !important;
+}
+
+.eh-context-start {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.eh-context-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.eh-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--eh-border);
+  background: var(--eh-surface-card);
+  color: var(--eh-text-secondary);
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    color var(--eh-dur-fast, 140ms) ease,
+    border-color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease,
+    transform var(--eh-dur-fast, 140ms) ease;
+}
+
+.eh-back-btn:hover {
+  color: var(--eh-text-primary);
+  border-color: color-mix(in srgb, var(--eh-accent) 42%, var(--eh-border));
+  background: var(--eh-surface-elevated);
+}
+
+.eh-back-btn:active {
+  transform: scale(0.97);
+}
+
+.eh-back-btn:focus-visible,
+.eh-context-icon-btn:focus-visible,
+.eh-btn-primary:focus-visible,
+.eh-btn-secondary:focus-visible,
+.eh-btn-icon:focus-visible,
+.eh-phone-chip:focus-visible,
+.eh-card-interactive:focus-visible {
+  outline: 2px solid var(--eh-accent);
+  outline-offset: 2px;
+}
+
+.eh-context-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--eh-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease,
+    border-color var(--eh-dur-hover, 220ms) ease,
+    transform var(--eh-dur-fast, 140ms) ease;
+}
+
+.eh-context-icon-btn:hover {
+  color: var(--eh-text-primary);
+  background: color-mix(in srgb, var(--eh-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--eh-accent) 22%, transparent);
+}
+
+.eh-context-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.eh-context-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--eh-border);
+  flex-shrink: 0;
+}
+
+/* Compact RTL Breadcrumbs inside inline context bar */
+.eh-context-bar .breadcrumb-bar {
+  padding: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.eh-context-bar .breadcrumb-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.eh-context-bar .breadcrumb-list {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 2px;
+}
+
+.eh-context-bar .breadcrumb-link {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--eh-text-secondary);
+}
+
+.eh-context-bar .breadcrumb-link:hover {
+  color: var(--eh-text-primary);
+  background: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+}
+
+.eh-context-bar .breadcrumb-current {
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--eh-accent);
+}
+
+.eh-bell-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(72vh, 460px);
+  overflow-y: auto;
+  border-radius: 14px;
+  z-index: 50;
+}
+
+@media (max-width: 767px) {
+  .eh-context-bar {
+    padding-inline: 16px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+
+  .eh-back-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
+  .eh-back-btn-label {
+    display: none;
+  }
+
+  .eh-context-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .eh-context-bar .breadcrumb-link,
+  .eh-context-bar .breadcrumb-current {
+    font-size: 12.5px;
+    padding: 8px 6px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   03. UNIFIED INTERNAL PAGE HEADER & TOOLBAR
+   -------------------------------------------------------------------------- */
+.eh-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--eh-border);
+}
+
+.eh-page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.eh-page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.eh-page-title {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: clamp(21px, 1.85vw, 26px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--eh-text-primary);
+  text-align: right;
+}
+
+.eh-page-subtitle {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--eh-text-secondary);
+  text-align: right;
+}
+
+.eh-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.eh-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.eh-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eh-section-title {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--eh-text-primary);
+  text-align: right;
+}
+
+@media (max-width: 767px) {
+  .eh-page-header {
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .eh-page-title {
+    font-size: 21px;
+  }
+
+  .eh-page-subtitle {
+    font-size: 13.5px;
+  }
+
+  .eh-page-actions {
+    width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   04. UNIFIED INPUTS, SEARCH FIELDS & SEGMENTED CONTROLS
+   -------------------------------------------------------------------------- */
+.eh-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding-inline: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--eh-border-subtle);
+  background: var(--eh-surface-card);
+  box-shadow: var(--eh-shadow-card);
+  transition:
+    border-color var(--eh-dur-hover, 220ms) ease,
+    box-shadow var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease;
+}
+
+.eh-input-wrap:focus-within {
+  border-color: color-mix(in srgb, var(--eh-accent) 68%, var(--eh-border-subtle));
+  background: var(--eh-surface-elevated);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--eh-accent) 16%, transparent);
+}
+
+.eh-input-wrap input[type='search'],
+.eh-input-wrap input[type='text'] {
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--eh-text-primary);
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  text-align: right;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.eh-input-wrap input::placeholder {
+  color: var(--eh-text-secondary);
+  opacity: 0.86;
+}
+
+.eh-input-wrap input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.eh-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--eh-border);
+  background: var(--eh-bg-secondary);
+  max-width: 100%;
+}
+
+/* Override harsh monochrome pill active with theme-aligned Ice Blue / Graphite highlight */
+.eh-pill-active {
+  background-color: color-mix(in srgb, var(--eh-accent) 16%, var(--eh-surface-card));
+  background-image: none;
+  color: var(--eh-accent);
+  border: 1px solid color-mix(in srgb, var(--eh-accent) 44%, transparent);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--eh-accent) 14%, transparent);
+}
+
+html.dark .eh-pill-active {
+  background-color: color-mix(in srgb, var(--eh-accent) 20%, var(--eh-surface-elevated));
+  background-image: none;
+  color: var(--eh-text-primary);
+  border: 1px solid color-mix(in srgb, var(--eh-accent) 52%, transparent);
+  box-shadow: 0 2px 10px -4px color-mix(in srgb, var(--eh-accent) 45%, transparent);
+}
+
+.eh-pill-idle {
+  border: 1px solid transparent;
+  color: var(--eh-text-secondary);
+}
+
+.eh-pill-idle:hover {
+  color: var(--eh-text-primary);
+  background-color: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   05. UNIFIED BUTTONS, PHONE CHIPS & FLAT CONTENT CARDS
+   -------------------------------------------------------------------------- */
+.eh-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--eh-accent) 60%, transparent);
+  background: var(--eh-accent);
+  color: var(--eh-on-accent);
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    filter var(--eh-dur-fast, 140ms) ease,
+    transform var(--eh-dur-fast, 140ms) ease,
+    box-shadow var(--eh-dur-hover, 220ms) ease;
+}
+
+.eh-btn-primary:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--eh-accent) 48%, transparent);
+}
+
+.eh-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.eh-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--eh-border-subtle);
+  background: var(--eh-surface-card);
+  color: var(--eh-text-primary);
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease,
+    color var(--eh-dur-fast, 140ms) ease,
+    transform var(--eh-dur-fast, 140ms) ease;
+}
+
+.eh-btn-secondary:hover {
+  border-color: color-mix(in srgb, var(--eh-accent) 48%, var(--eh-border-subtle));
+  background: var(--eh-surface-elevated);
+}
+
+.eh-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.eh-btn-secondary:disabled,
+.eh-btn-primary:disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.eh-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--eh-border);
+  background: var(--eh-bg-secondary);
+  color: var(--eh-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--eh-dur-fast, 140ms) ease,
+    border-color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease,
+    transform var(--eh-dur-fast, 140ms) ease;
+}
+
+.eh-btn-icon:hover {
+  color: var(--eh-accent);
+  border-color: color-mix(in srgb, var(--eh-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--eh-accent) 10%, var(--eh-surface-card));
+}
+
+.eh-btn-icon:active {
+  transform: scale(0.95);
+}
+
+.eh-btn-icon.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Unified Clickable LTR Phone Chip (40px desktop / 44px mobile touch target) */
+.eh-phone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.eh-phone-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--eh-border-subtle);
+  background: var(--eh-bg-secondary);
+  color: var(--eh-text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--eh-dur-fast, 140ms) ease,
+    border-color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease,
+    transform var(--eh-dur-fast, 140ms) ease;
+}
+
+.eh-phone-chip:hover {
+  color: var(--eh-accent);
+  border-color: color-mix(in srgb, var(--eh-accent) 56%, transparent);
+  background: color-mix(in srgb, var(--eh-accent) 10%, var(--eh-surface-card));
+}
+
+.eh-phone-chip:active {
+  transform: scale(0.98);
+}
+
+.eh-phone-chip-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--eh-accent);
+}
+
+/* Clean Flat Surface Card (replaces nested .eh-shell + .soft-card double boxing) */
+.eh-card {
+  border-radius: 14px;
+  border: 1px solid var(--eh-border-subtle);
+  background: var(--eh-surface-card);
+  box-shadow: var(--eh-shadow-card);
+  transition:
+    border-color var(--eh-dur-hover, 220ms) ease,
+    box-shadow var(--eh-dur-hover, 220ms) ease,
+    transform var(--eh-dur-hover, 220ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+html.dark .eh-card {
+  border-color: var(--eh-border);
+  box-shadow: var(--eh-shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.eh-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--eh-accent) 44%, var(--eh-border-subtle));
+  transform: translateY(-1px);
+  box-shadow: var(--eh-shadow-elevated);
+}
+
+/* Reference Branch Card (Elevators & all equipment/schedule sub-branches) */
+.eh-branch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  height: 100%;
+  min-width: 0;
+}
+
+.eh-branch-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eh-branch-card-title {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--eh-text-primary);
+  text-align: right;
+  min-width: 0;
+}
+
+.eh-branch-card-qty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.eh-branch-card-meta {
+  margin: 0;
+  font-family: 'Heebo', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.56;
+  color: var(--eh-text-secondary);
+  text-align: right;
+  word-break: break-word;
+}
+
+.eh-branch-card-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--eh-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Natural-Scroll Sticky Category Filter Bar for Contacts */
+.eh-sticky-filter-bar {
+  position: sticky;
+  top: 56px;
+  z-index: 20;
+  margin-inline: -4px;
+  padding: 10px 4px;
+  background: color-mix(in srgb, var(--eh-bg-primary) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--eh-border);
+}
+
+.eh-contacts-scroll-top {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 35;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 9999px;
+  box-shadow: var(--eh-shadow-elevated);
+}
+
+/* Technical LTR Bidi Isolation Utility */
+.eh-ltr-token {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty State */
+.eh-empty-state {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px dashed var(--eh-border-subtle);
+  background: color-mix(in srgb, var(--eh-surface-card) 55%, transparent);
+}
+
+@media (max-width: 767px) {
+  .eh-input-wrap {
+    height: 44px;
+  }
+
+  .eh-btn-primary,
+  .eh-btn-secondary,
+  .eh-phone-chip {
+    min-height: 44px;
+  }
+
+  .eh-btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .eh-branch-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .eh-branch-card-title {
+    font-size: 16px;
+  }
+
+  .eh-branch-card-meta {
+    font-size: 13.5px;
+  }
+
+  .eh-sticky-filter-bar {
+    top: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eh-back-btn,
+  .eh-context-icon-btn,
+  .eh-btn-primary,
+  .eh-btn-secondary,
+  .eh-btn-icon,
+  .eh-phone-chip,
+  .eh-card {
+    transition-duration: 0.01ms !important;
+  }
+}

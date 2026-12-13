@@ -172,3 +172,62 @@ test('digital inspection forms mirror the 10 forms in טפסי מעקב PDF', ()
   assert.ok(doc, 'documents must link the bundled follow-up forms PDF');
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'public', 'documents', 'follow-up-forms.pdf')));
 });
+
+test('scheduleModel normalizes all 12 groups x 12 months and separates frequency from external service', async () => {
+  const content = loadContent();
+  const {
+    buildNormalizedSchedule,
+    filterCellByWeek,
+    getJerusalemDateParts,
+    getVisibleGroups,
+  } = await import('../src/schedule/scheduleModel.js');
+
+  const model = buildNormalizedSchedule(content);
+  assert.ok(model, 'normalized schedule model must build from content.js');
+  assert.equal(model.months.length, 12, 'must normalize all 12 months');
+  assert.equal(model.groups.length, 12, 'must normalize all 12 equipment groups');
+
+  // MIELE September: "שבוע 2 | שנתי יגב" -> annual frequency + external service independently
+  const miele = model.groupsByName['MIELE'];
+  assert.ok(miele, 'MIELE group must exist');
+  const mieleSep = miele.cells[8];
+  assert.deepEqual(mieleSep.weeks, [2]);
+  assert.deepEqual(mieleSep.frequencies, ['annual']);
+  assert.equal(mieleSep.hasExternal, true);
+
+  // MIELE December: multi-event cell "שבוע 2 תלת־חודשי · שבוע 3 מסננים"
+  const mieleDec = miele.cells[11];
+  assert.equal(mieleDec.events.length, 2, 'MIELE December must preserve both events');
+  assert.deepEqual(mieleDec.weeks, [2, 3]);
+  assert.equal(filterCellByWeek(mieleDec, '2').matches, true);
+  assert.equal(filterCellByWeek(mieleDec, '3').matches, true);
+  assert.equal(filterCellByWeek(mieleDec, '1').matches, false);
+
+  // Autoclaves December: "ולידציה 11/12/13 + חודשי" -> monthly frequency + external validation + week 4
+  const autoclaves = model.groupsByName['אוטוקלבים'];
+  const autoDec = autoclaves.cells[11];
+  assert.deepEqual(autoDec.frequencies, ['monthly']);
+  assert.equal(autoDec.hasExternal, true);
+  assert.deepEqual(autoDec.weeks, [4]);
+
+  // Elevators February: "בדיקת בטיחות בודק מוסמך" -> external service, no fabricated week
+  const elevators = model.groupsByName['מעליות'];
+  const elevFeb = elevators.cells[1];
+  assert.equal(elevFeb.hasExternal, true);
+  assert.deepEqual(elevFeb.weeks, []);
+
+  // Jerusalem date resolver returns valid month (0..11) and quarter (q1..q4)
+  const parts = getJerusalemDateParts(new Date('2026-12-13T10:00:00Z'));
+  assert.equal(parts.year, 2026);
+  assert.equal(parts.monthIndex, 11);
+  assert.equal(parts.quarterKey, 'q4');
+
+  // Scheduled-only monthly filter returns only groups with events in that month
+  const decScheduled = getVisibleGroups(model, {
+    monthIndices: [11],
+    selectedWeek: 'all',
+    scheduledOnly: true,
+  });
+  assert.equal(decScheduled.length, 10, 'December has 10 scheduled equipment groups');
+});
+

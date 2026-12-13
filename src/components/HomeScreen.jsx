@@ -21,6 +21,16 @@ const POD_CODES = {
   documents: '06 · DOCS',
 };
 
+/** Permanent professional descriptions displayed exclusively on homepage navigation cards. */
+const POD_DESCRIPTIONS = {
+  schedule: 'תכנון שנתי ופריסת טיפולי התחזוקה המונעת',
+  equipment: 'מיפוי מערכות, מפרטים טכניים ומיקומי ציוד',
+  inspections: 'ביצוע בדיקות תקופתיות, תיעוד וחתימה דיגיטלית',
+  faults: 'איתור תקלות, אבחון ודרכי טיפול',
+  contacts: 'נותני שירות, טכנאים וגורמי תמיכה מקצועיים',
+  documents: 'נהלים, הוראות יצרן וספרות טכנית',
+};
+
 const EMPTY_CONTENT = {
   header: {},
   landing: { telemetry: [] },
@@ -85,10 +95,12 @@ export default function HomeScreen() {
     height: 480,
     arms: FALLBACK_ARMS,
   });
+  const [mobileBridge, setMobileBridge] = useState(null);
 
   const rootRef = useRef(null);
   const cockpitRef = useRef(null);
   const dialRef = useRef(null);
+  const searchInputRef = useRef(null);
   const podRefs = useRef(new Map());
   const isInViewRef = useRef(true);
   const lastTouchInteractionRef = useRef(false);
@@ -171,10 +183,10 @@ export default function HomeScreen() {
     return POD_ORDER.map((id) => byId.get(id)).filter(Boolean);
   }, [content.navTree]);
 
-  // Measure live DOM geometry of the central HUD dial and 6 cards for symmetrical SVG conduits (>=1024px).
+  // Measure live DOM geometry of the central HUD dial and cards for desktop conduits (>=1024px)
+  // and symmetrical mobile/tablet energy branches (<1024px).
   const measureArms = useCallback(() => {
     if (typeof window === 'undefined') return;
-    if (!window.matchMedia('(min-width: 1024px)').matches) return;
 
     const cockpitEl = cockpitRef.current;
     const dialEl = dialRef.current;
@@ -187,6 +199,83 @@ export default function HomeScreen() {
     const cx = dialRect.left - cockpitRect.left + dialRect.width / 2;
     const cy = dialRect.top - cockpitRect.top + dialRect.height / 2;
     const ringRadius = dialRect.width * (149 / 320);
+
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      const rightCardEl = podRefs.current.get('schedule');
+      const leftCardEl = podRefs.current.get('faults');
+      if (!rightCardEl) return;
+
+      const rightRect = rightCardEl.getBoundingClientRect();
+      const leftRect = leftCardEl ? leftCardEl.getBoundingClientRect() : null;
+      const sx = Number(cx.toFixed(1));
+      const sy = Number((cy + ringRadius).toFixed(1));
+      const rx = Number((rightRect.left - cockpitRect.left + rightRect.width / 2).toFixed(1));
+      const ry = Number((rightRect.top - cockpitRect.top).toFixed(1));
+
+      const isSingleCol = !leftRect || Math.abs(leftRect.top - rightRect.top) > 24;
+      const width = Math.round(cockpitRect.width);
+      const height = Math.round(cockpitRect.height);
+
+      let nextBridge = null;
+      if (isSingleCol) {
+        nextBridge = {
+          width,
+          height,
+          sx,
+          sy,
+          branches: [
+            {
+              id: 'center',
+              d: `M ${sx} ${sy} L ${rx} ${ry}`,
+              ex: rx,
+              ey: ry,
+              tone: 'a',
+            },
+          ],
+        };
+      } else {
+        const lx = Number((leftRect.left - cockpitRect.left + leftRect.width / 2).toFixed(1));
+        const ly = Number((leftRect.top - cockpitRect.top).toFixed(1));
+        const targetY = Math.min(ry, ly);
+        const spanY = Math.max(14, targetY - sy);
+        const midY = Number((sy + spanY * 0.5).toFixed(1));
+        const rRadius = Math.min(10, Math.abs(rx - sx) * 0.25, spanY * 0.42);
+        const lRadius = Math.min(10, Math.abs(sx - lx) * 0.25, spanY * 0.42);
+        const rad = Number(Math.max(4, Math.min(rRadius, lRadius)).toFixed(1));
+        const rDir = rx >= sx ? 1 : -1;
+        const lDir = lx >= sx ? 1 : -1;
+
+        const rightPath = `M ${sx} ${sy} V ${(midY - rad).toFixed(1)} Q ${sx} ${midY}, ${(sx + rDir * rad).toFixed(1)} ${midY} H ${(rx - rDir * rad).toFixed(1)} Q ${rx} ${midY}, ${rx} ${(midY + rad).toFixed(1)} V ${ry}`;
+        const leftPath = `M ${sx} ${sy} V ${(midY - rad).toFixed(1)} Q ${sx} ${midY}, ${(sx + lDir * rad).toFixed(1)} ${midY} H ${(lx - lDir * rad).toFixed(1)} Q ${lx} ${midY}, ${lx} ${(midY + rad).toFixed(1)} V ${ly}`;
+
+        nextBridge = {
+          width,
+          height,
+          sx,
+          sy,
+          branches: [
+            { id: 'right', d: rightPath, ex: rx, ey: ry, tone: 'a' },
+            { id: 'left', d: leftPath, ex: lx, ey: ly, tone: 'b' },
+          ],
+        };
+      }
+
+      setMobileBridge((prev) => {
+        if (
+          prev &&
+          prev.width === nextBridge.width &&
+          prev.height === nextBridge.height &&
+          prev.sx === nextBridge.sx &&
+          prev.sy === nextBridge.sy &&
+          prev.branches.length === nextBridge.branches.length &&
+          prev.branches.every((b, idx) => b.d === nextBridge.branches[idx].d)
+        ) {
+          return prev;
+        }
+        return nextBridge;
+      });
+      return;
+    }
 
     const computed = [];
     pods.forEach((node, orderIdx) => {
@@ -368,7 +457,9 @@ export default function HomeScreen() {
 
         <span className="rx-pod-body">
           <span className="rx-pod-title">{node.label}</span>
-          {node.subtitle && <span className="rx-pod-sub">{node.subtitle}</span>}
+          {(POD_DESCRIPTIONS[node.id] || node.subtitle) && (
+            <span className="rx-pod-sub">{POD_DESCRIPTIONS[node.id] || node.subtitle}</span>
+          )}
         </span>
       </button>
     );
@@ -394,7 +485,14 @@ export default function HomeScreen() {
           <p className="rx-subtitle">המחלקה לשירותים טכניים | המרכז הרפואי האוניברסיטאי ברזילי</p>
         </div>
 
-        <div className={`rx-search${isSearchFocused ? ' is-focused' : ''}`}>
+        <div
+          className={`rx-search${isSearchFocused ? ' is-focused' : ''}`}
+          onClick={(e) => {
+            if (e.target !== searchInputRef.current && searchInputRef.current) {
+              searchInputRef.current.focus();
+            }
+          }}
+        >
           <svg
             className="rx-search-icon"
             viewBox="0 0 24 24"
@@ -409,11 +507,13 @@ export default function HomeScreen() {
             <line x1="20" y1="20" x2="16.2" y2="16.2" />
           </svg>
           <input
+            ref={searchInputRef}
             id="rx-search"
+            className="rx-search-input"
             type="search"
             autoComplete="off"
             value={query}
-            placeholder="חיפוש מהיר בציוד, תקלות, ספקים ומסמכים..."
+            placeholder="חיפוש ציוד, תקלות, אנשי קשר ומסמכים..."
             aria-label="חיפוש מהיר"
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setIsSearchFocused(false)}
@@ -477,6 +577,39 @@ export default function HomeScreen() {
           })}
         </svg>
 
+        {/* Mobile & Tablet Live-Anchored Energy Connection Bridge (<1024px) */}
+        {mobileBridge && (
+          <svg
+            className="rx-mobile-bridge-overlay"
+            viewBox={`0 0 ${mobileBridge.width} ${mobileBridge.height}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {mobileBridge.branches.map((branch) => (
+              <g key={branch.id}>
+                <path d={branch.d} className="rx-bridge-base" />
+                <path
+                  d={branch.d}
+                  pathLength={100}
+                  className={`rx-bridge-pulse rx-stroke-${branch.tone}`}
+                />
+                <circle
+                  cx={branch.ex}
+                  cy={branch.ey}
+                  r="2.6"
+                  className={`rx-arm-node rx-node-${branch.tone}`}
+                />
+              </g>
+            ))}
+            <circle
+              cx={mobileBridge.sx}
+              cy={mobileBridge.sy}
+              r="2.8"
+              className="rx-arm-node rx-node-a"
+            />
+          </svg>
+        )}
+
         <div className="rx-grid">
           {/* Right Column (RTL Start): Cards 01, 02, 03 */}
           <div className="rx-col rx-col-right">{rightPods.map((n, i) => renderPod(n, i))}</div>
@@ -506,37 +639,6 @@ export default function HomeScreen() {
                 )}
               </div>
             </div>
-
-            {/* Adapted Compact Energy Bridge (<1024px: connects compact HUD to 2x3 card grid cleanly) */}
-            <svg
-              className="rx-mobile-bridge"
-              viewBox="0 0 320 34"
-              fill="none"
-              preserveAspectRatio="xMidYMid meet"
-              aria-hidden="true"
-            >
-              <path
-                d="M160 2 V14 C160 19, 156 20, 148 20 H84 C78 20, 76 23, 76 30"
-                className="rx-bridge-base"
-              />
-              <path
-                d="M160 2 V14 C160 19, 164 20, 172 20 H236 C242 20, 244 23, 244 30"
-                className="rx-bridge-base"
-              />
-              <path
-                d="M160 2 V14 C160 19, 156 20, 148 20 H84 C78 20, 76 23, 76 30"
-                pathLength={100}
-                className="rx-bridge-pulse rx-stroke-a"
-              />
-              <path
-                d="M160 2 V14 C160 19, 164 20, 172 20 H236 C242 20, 244 23, 244 30"
-                pathLength={100}
-                className="rx-bridge-pulse rx-stroke-b"
-              />
-              <circle cx="160" cy="3" r="2.6" className="rx-arm-node rx-node-a" />
-              <circle cx="76" cy="30" r="2.4" className="rx-arm-node rx-node-a" />
-              <circle cx="244" cy="30" r="2.4" className="rx-arm-node rx-node-b" />
-            </svg>
           </div>
 
           {/* Left Column (RTL End): Cards 04, 05, 06 */}
