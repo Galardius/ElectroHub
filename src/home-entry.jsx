@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './animations/pageMotion.js';
 import PersistentShellHeader from './components/PersistentShellHeader.jsx';
 import HomeScreen from './components/HomeScreen.jsx';
+import DesignTokensStudio from './components/DesignTokensStudio.jsx';
 
 function isHomePath(path) {
   const clean = String(path || '').replace(/^#/, '').trim();
@@ -50,6 +51,15 @@ if (homeMountNode) {
   createRoot(homeMountNode).render(
     <StrictMode>
       <HomeCockpitHost />
+    </StrictMode>
+  );
+}
+
+const tokensStudioMountNode = document.getElementById('design-tokens-studio-root');
+if (tokensStudioMountNode) {
+  createRoot(tokensStudioMountNode).render(
+    <StrictMode>
+      <DesignTokensStudio />
     </StrictMode>
   );
 }

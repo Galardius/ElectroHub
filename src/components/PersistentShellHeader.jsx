@@ -26,9 +26,19 @@ export default function PersistentShellHeader() {
     <div className={`rx-root rx-shell-header-root${isTabHidden ? ' rx-anims-paused' : ''}`}>
       <header className="rx-header">
         <div className="rx-heading">
-          {/* Desktop/Tablet Animated Metallic ElectroHub 3.0 Logo (hidden on <768px to prevent duplicate branding with mobile navbar) */}
           <div className="rx-hero-logo-slot">
-            <ElectroHubLogo />
+            <button
+              type="button"
+              className="rx-logo-home-btn"
+              aria-label="ElectroHub 3.0 — חזרה לדף הבית"
+              onClick={() => {
+                if (typeof window !== 'undefined' && typeof window.navigateTo === 'function') {
+                  window.navigateTo('home');
+                }
+              }}
+            >
+              <ElectroHubLogo />
+            </button>
           </div>
 
           <h1 className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</h1>

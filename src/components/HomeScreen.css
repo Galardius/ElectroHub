@@ -5,32 +5,32 @@
    ========================================================================== */
 
 .rx-root {
-  --rx-surface: rgba(255, 255, 255, 0.78);
-  --rx-surface-hover: rgba(255, 255, 255, 0.94);
-  --rx-surface-grad-start: rgba(255, 255, 255, 0.94);
-  --rx-surface-grad-end: rgba(238, 244, 251, 0.84);
+  --rx-surface: var(--eh-glass-bg, rgba(255, 255, 255, 0.78));
+  --rx-surface-hover: var(--eh-surface-elevated, rgba(255, 255, 255, 0.94));
+  --rx-surface-grad-start: color-mix(in srgb, var(--eh-surface-card) 94%, transparent);
+  --rx-surface-grad-end: color-mix(in srgb, var(--eh-bg-secondary) 86%, transparent);
   --rx-ink: var(--eh-text-primary, #0F172A);
   --rx-muted: var(--eh-text-secondary, #42526B);
-  --rx-border: rgba(15, 23, 42, 0.13);
-  --rx-border-hover: color-mix(in srgb, var(--eh-accent) 46%, rgba(15, 23, 42, 0.15));
+  --rx-border: var(--eh-border, rgba(15, 23, 42, 0.13));
+  --rx-border-hover: color-mix(in srgb, var(--eh-accent) 46%, var(--eh-border));
   --rx-a: var(--eh-accent);
   --rx-b: var(--eh-energy, var(--eh-external));
   --rx-inner-highlight: rgba(255, 255, 255, 0.94);
-  --rx-hud-disc: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.96) 0%, rgba(239, 245, 252, 0.92) 72%, rgba(226, 235, 246, 0.95) 100%);
+  --rx-hud-disc: radial-gradient(circle at 50% 34%, var(--eh-surface-card) 0%, var(--eh-bg-secondary) 72%, var(--eh-bg-primary) 100%);
   --rx-hud-rim-top: rgba(255, 255, 255, 0.95);
   --rx-hud-rim-bottom: rgba(15, 23, 42, 0.14);
-  --rx-sch-fill: rgba(255, 255, 255, 0.72);
+  --rx-sch-fill: color-mix(in srgb, var(--eh-surface-card) 78%, transparent);
   --rx-core-center: #E0F4FF;
   --rx-bp-opacity: 0.095;
-  --rx-card-shadow: 0 2px 8px rgba(15, 23, 42, 0.055), 0 10px 24px -12px rgba(15, 23, 42, 0.11);
-  --rx-card-shadow-hover: 0 12px 28px -12px rgba(15, 23, 42, 0.15), 0 0 0 1px color-mix(in srgb, var(--rx-a) 24%, transparent);
+  --rx-card-shadow: var(--eh-shadow-card);
+  --rx-card-shadow-hover: var(--eh-shadow-elevated), 0 0 0 1px color-mix(in srgb, var(--rx-a) 24%, transparent);
 
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--eh-section-gap, var(--eh-space-5, 20px));
   width: 100%;
   max-width: var(--eh-max-width, 1600px);
-  padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px));
+  padding-inline: var(--eh-page-gutter, 24px);
   padding-top: 8px;
   padding-bottom: 12px;
   margin-inline: auto;
@@ -41,8 +41,8 @@
 
 .rx-shell-header-root {
   gap: 0;
-  padding-top: 8px;
-  padding-bottom: 16px;
+  padding-top: 4px;
+  padding-bottom: 14px;
 }
 
 .rx-home-cockpit-root {
@@ -50,23 +50,23 @@
 }
 
 html.dark .rx-root {
-  --rx-surface: rgba(17, 25, 37, 0.78);
-  --rx-surface-hover: rgba(22, 31, 46, 0.90);
-  --rx-surface-grad-start: rgba(22, 31, 46, 0.86);
-  --rx-surface-grad-end: rgba(13, 19, 30, 0.88);
+  --rx-surface: var(--eh-glass-bg, rgba(17, 25, 37, 0.78));
+  --rx-surface-hover: var(--eh-surface-elevated, rgba(22, 31, 46, 0.90));
+  --rx-surface-grad-start: color-mix(in srgb, var(--eh-surface-elevated) 88%, transparent);
+  --rx-surface-grad-end: color-mix(in srgb, var(--eh-bg-secondary) 90%, transparent);
   --rx-ink: var(--eh-text-primary, #F1F5F9);
   --rx-muted: var(--eh-text-secondary, #A3B3C6);
-  --rx-border: rgba(37, 52, 72, 0.84);
-  --rx-border-hover: color-mix(in srgb, var(--eh-accent) 52%, rgba(37, 52, 72, 0.9));
+  --rx-border: var(--eh-border-subtle, rgba(37, 52, 72, 0.84));
+  --rx-border-hover: color-mix(in srgb, var(--eh-accent) 52%, var(--eh-border-subtle));
   --rx-inner-highlight: rgba(255, 255, 255, 0.075);
-  --rx-hud-disc: radial-gradient(circle at 50% 30%, rgba(22, 31, 46, 0.94) 0%, rgba(13, 19, 30, 0.96) 66%, rgba(8, 12, 20, 0.98) 100%);
+  --rx-hud-disc: radial-gradient(circle at 50% 30%, var(--eh-surface-elevated) 0%, var(--eh-bg-secondary) 66%, var(--eh-bg-primary) 100%);
   --rx-hud-rim-top: rgba(255, 255, 255, 0.18);
   --rx-hud-rim-bottom: rgba(86, 180, 255, 0.12);
-  --rx-sch-fill: rgba(13, 19, 30, 0.72);
+  --rx-sch-fill: color-mix(in srgb, var(--eh-bg-secondary) 76%, transparent);
   --rx-core-center: #F0FAFF;
   --rx-bp-opacity: 0.085;
-  --rx-card-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --rx-card-shadow-hover: 0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 24px -8px color-mix(in srgb, var(--rx-a) 32%, transparent);
+  --rx-card-shadow: var(--eh-shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --rx-card-shadow-hover: var(--eh-shadow-elevated), 0 0 24px -8px color-mix(in srgb, var(--rx-a) 32%, transparent);
 }
 
 /* ==========================================================================
@@ -96,6 +96,27 @@ html.dark .rx-root {
   align-items: center;
   justify-content: center;
   margin-bottom: 4px;
+}
+
+.rx-logo-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--eh-radius-control, 12px);
+  background: transparent;
+  cursor: pointer;
+  transition: transform var(--eh-dur-fast, 140ms) ease, opacity var(--eh-dur-fast, 140ms) ease;
+}
+
+.rx-logo-home-btn:hover {
+  transform: translateY(-1px);
+}
+
+.rx-logo-home-btn:focus-visible {
+  outline: 2px solid var(--eh-accent);
+  outline-offset: 2px;
 }
 
 .rx-brand-lockup {
@@ -220,10 +241,10 @@ html.dark .rx-brand-sheen {
 
 .rx-title {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: clamp(22px, 2.05vw, 28px);
-  font-weight: 600;
-  line-height: 1.24;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-title, clamp(22px, 2.05vw, 28px));
+  font-weight: var(--eh-font-weight-bold, 600);
+  line-height: var(--eh-line-height-heading, 1.24);
   letter-spacing: -0.012em;
   text-wrap: balance;
   color: var(--rx-ink);
@@ -231,10 +252,10 @@ html.dark .rx-brand-sheen {
 
 .rx-subtitle {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: clamp(14px, 1.05vw, 15.5px);
-  font-weight: 400;
-  line-height: 1.5;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-base, 14.5px);
+  font-weight: var(--eh-font-weight-regular, 400);
+  line-height: var(--eh-line-height-body, 1.5);
   text-wrap: balance;
   color: var(--rx-muted);
 }
@@ -246,25 +267,25 @@ html.dark .rx-brand-sheen {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--eh-space-3, 12px);
   width: 100%;
-  max-width: 650px;
-  height: 48px;
+  max-width: var(--eh-search-max-width, 650px);
+  height: var(--eh-search-height, 48px);
   margin-top: 2px;
   padding-inline: 18px 12px;
-  border-radius: 9999px;
-  border: 1px solid var(--rx-border);
+  border-radius: var(--eh-radius-pill, 9999px);
+  border: var(--eh-border-width, 1px) solid var(--rx-border);
   background: var(--rx-surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--eh-glass-blur, 14px));
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 14px));
   box-shadow: var(--rx-card-shadow), inset 0 1px 0 var(--rx-inner-highlight);
   box-sizing: border-box;
   cursor: text;
   transition:
-    transform 240ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
-    border-color 220ms ease,
-    background-color 220ms ease,
-    box-shadow 260ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+    transform var(--eh-dur-hover, 240ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease,
+    box-shadow var(--eh-dur-ui, 260ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .rx-search:hover {
@@ -624,8 +645,8 @@ html.dark .rx-brand-sheen {
     color-mix(in srgb, var(--rx-b) 6%, transparent) 34%,
     transparent 68%
   );
-  opacity: 0.82;
-  transition: opacity 360ms ease, transform 420ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+  opacity: var(--eh-glow-strength, 0.85);
+  transition: opacity var(--eh-dur-hud, 360ms) ease, transform var(--eh-dur-hud, 420ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 html.dark .rx-dial::before {
@@ -635,7 +656,7 @@ html.dark .rx-dial::before {
     color-mix(in srgb, var(--rx-b) 9%, transparent) 36%,
     transparent 68%
   );
-  opacity: 0.95;
+  opacity: var(--eh-glow-strength, 0.95);
 }
 
 .rx-dial.is-previewing::before {
@@ -863,25 +884,25 @@ html.dark .rx-hud-disc-bg {
   justify-content: space-between;
   align-items: stretch;
   width: 100%;
-  min-height: 134px;
-  padding: 20px 22px;
-  gap: 14px;
+  min-height: var(--eh-pod-min-height, 134px);
+  padding: var(--eh-card-padding, 20px);
+  gap: var(--eh-space-3, 14px);
   text-align: right;
-  border-radius: 14px;
-  border: 1px solid var(--rx-border);
+  border-radius: var(--eh-radius-inner, 14px);
+  border: var(--eh-border-width, 1px) solid var(--rx-border);
   background: linear-gradient(155deg, var(--rx-surface-grad-start) 0%, var(--rx-surface-grad-end) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--eh-glass-blur, 12px));
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 12px));
   box-shadow: var(--rx-card-shadow), inset 0 1px 0 var(--rx-inner-highlight);
   color: var(--rx-ink);
   cursor: pointer;
   overflow: hidden;
   isolation: isolate;
   transition:
-    transform 220ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
-    border-color 220ms ease,
-    box-shadow 260ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
-    opacity 240ms ease;
+    transform var(--eh-dur-hover, 220ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color var(--eh-dur-hover, 220ms) ease,
+    box-shadow var(--eh-dur-ui, 260ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity var(--eh-dur-hover, 240ms) ease;
 }
 
 .rx-pod.is-dimmed {
@@ -1075,20 +1096,20 @@ html.dark .rx-card-corner {
 }
 
 .rx-pod-title {
-  font-family: 'Heebo', sans-serif;
-  font-size: 18.5px;
-  font-weight: 600;
-  line-height: 1.28;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-section, 18.5px);
+  font-weight: var(--eh-font-weight-bold, 600);
+  line-height: var(--eh-line-height-heading, 1.28);
   color: var(--rx-ink);
   text-align: right;
   width: 100%;
 }
 
 .rx-pod-sub {
-  font-family: 'Heebo', sans-serif;
-  font-size: 14.5px;
-  font-weight: 400;
-  line-height: 1.48;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-base, 14.5px);
+  font-weight: var(--eh-font-weight-regular, 400);
+  line-height: var(--eh-line-height-body, 1.48);
   color: var(--rx-muted);
   text-align: right;
   width: 100%;
@@ -1549,9 +1570,19 @@ html.eh-reduced-motion .rx-core-arc {
     padding-top: 4px;
   }
 
-  /* Prevent duplicate ElectroHub branding: logo sits centered in sticky mobile navbar */
+  /* Keep ElectroHub logo visible and compact on mobile as part of the persistent App Shell */
   .rx-hero-logo-slot {
-    display: none;
+    display: flex;
+    margin-bottom: 2px;
+  }
+
+  .rx-brand-emblem {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rx-brand-wordmark {
+    font-size: 22px;
   }
 
   .rx-header {

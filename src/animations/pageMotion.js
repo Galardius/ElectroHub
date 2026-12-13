@@ -21,6 +21,32 @@ function isMotionReduced() {
   );
 }
 
+function readDurationSeconds(varName, fallbackSeconds) {
+  if (typeof window === 'undefined' || typeof getComputedStyle !== 'function') return fallbackSeconds;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  if (!raw) return fallbackSeconds;
+  if (raw.endsWith('ms')) {
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? Math.max(0, n / 1000) : fallbackSeconds;
+  }
+  if (raw.endsWith('s')) {
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? Math.max(0, n) : fallbackSeconds;
+  }
+  return fallbackSeconds;
+}
+
+function getRuntimeConfig(overrides = {}) {
+  const uiSec = readDurationSeconds('--eh-dur-ui', DEFAULT_CONFIG.duration);
+  const fastSec = readDurationSeconds('--eh-dur-fast', DEFAULT_CONFIG.exitDuration);
+  return {
+    ...DEFAULT_CONFIG,
+    duration: Math.min(0.8, Math.max(0.05, uiSec * 0.78)),
+    exitDuration: Math.min(0.4, Math.max(0.04, fastSec * 0.75)),
+    ...overrides,
+  };
+}
+
 /**
  * Animates an active dynamic content section into view with a subtle vertical
  * fade-in, keeping the persistent upper application shell completely stable.
@@ -29,7 +55,7 @@ export function animatePageView(sectionEl, overrides = {}) {
   if (!sectionEl) return;
   if (isMotionReduced()) return;
 
-  const cfg = { ...DEFAULT_CONFIG, ...overrides };
+  const cfg = getRuntimeConfig(overrides);
 
   if (activeTween) {
     activeTween.kill();
@@ -83,7 +109,7 @@ export function transitionPageView(outgoingEl, incomingEl, onSwap, overrides = {
     return;
   }
 
-  const cfg = { ...DEFAULT_CONFIG, ...overrides };
+  const cfg = getRuntimeConfig(overrides);
   const axis = cfg.direction === 'horizontal' ? 'x' : 'y';
 
   activeTween = gsap.to(outgoingEl, {

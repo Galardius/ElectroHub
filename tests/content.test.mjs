@@ -351,7 +351,82 @@ test('persistent application shell and single dynamic content area are wired cle
   // Entry mounts PersistentShellHeader once and unmounts HomeScreen off the home route
   assert.ok(entryJsx.includes('PersistentShellHeader'), 'home-entry.jsx must mount PersistentShellHeader');
   assert.ok(entryJsx.includes('isHomeActive ? <HomeScreen /> : null'), 'home-entry.jsx must unmount HomeScreen when leaving home');
+  assert.ok(entryJsx.includes('DesignTokensStudio'), 'home-entry.jsx must mount DesignTokensStudio');
+  assert.ok(html.includes('id="design-tokens-studio-root"'), 'index.html must mount #design-tokens-studio-root inside #view-settings');
 });
+
+test('floating central navigation bar exposes exact 7 text-only pages without icons', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  for (const label of [
+    'בית',
+    'לוח טיפולים',
+    'ביקורות ותחזוקה',
+    'ציוד ומכונות',
+    'תקלות ופתרונות',
+    'אנשי קשר',
+    'הגדרות',
+  ]) {
+    assert.ok(html.includes(`label: '${label}'`), `PRIMARY_NAV_PAGES must include "${label}"`);
+  }
+  assert.ok(!html.includes('HUD_NAV_ICONS'), 'floating nav tabs must be text-only without HUD_NAV_ICONS');
+  assert.ok(html.includes('id="activePill"'), 'floating nav bar must include sliding #activePill indicator');
+});
+
+test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-trips JSON cleanly', async () => {
+  const {
+    TOKEN_CATEGORIES,
+    DESIGN_TOKEN_SCHEMA,
+    TOKEN_MAP,
+    createDefaultTokenState,
+    buildTokenCssText,
+    sanitizeTokenValue,
+    exportTokenStateToJson,
+    parseImportedTokenJson,
+  } = await import('../src/tokens/designTokens.js');
+
+  const categoryIds = TOKEN_CATEGORIES.map((c) => c.id);
+  assert.deepEqual(categoryIds, [
+    'colors',
+    'typography',
+    'spacing',
+    'sizing',
+    'radius',
+    'borders',
+    'shadows',
+    'motion',
+    'themes',
+  ]);
+
+  const defaults = createDefaultTokenState();
+  assert.equal(buildTokenCssText(defaults, 'core'), '', 'unmodified defaults must produce empty CSS override');
+
+  // Verify sanitization blocks CSS injection
+  assert.equal(sanitizeTokenValue(TOKEN_MAP['--eh-accent'], '#ff0000; body { display: none }'), null);
+  assert.equal(sanitizeTokenValue(TOKEN_MAP['--eh-font-sans'], 'url(javascript:alert(1))'), null);
+  assert.equal(sanitizeTokenValue(TOKEN_MAP['--eh-accent'], '#123456'), '#123456');
+
+  // Verify independent light/dark overrides and JSON round-trip
+  const custom = createDefaultTokenState();
+  custom.global['--eh-radius-inner'] = '18px';
+  custom.light['--eh-bg-primary'] = '#FFFFFF';
+  custom.dark['--eh-bg-primary'] = '#05080F';
+
+  const css = buildTokenCssText(custom, 'core');
+  assert.ok(css.includes('--eh-radius-inner: 18px;'), 'CSS must include global override');
+  assert.ok(css.includes('--eh-bg-primary: #FFFFFF;'), 'CSS must include light override');
+  assert.ok(css.includes('--eh-light-bg: #FFFFFF;'), 'CSS must sync light Tailwind alias');
+  assert.ok(css.includes('html.dark') && css.includes('--eh-bg-primary: #05080F;'), 'CSS must include dark override');
+  assert.ok(css.includes('--eh-dark-bg: #05080F;'), 'CSS must sync dark Tailwind alias');
+
+  const json = exportTokenStateToJson(custom, 'core');
+  const imported = parseImportedTokenJson(json, 'core');
+  assert.equal(imported.ok, true);
+  assert.equal(imported.state.global['--eh-radius-inner'], '18px');
+  assert.equal(imported.state.light['--eh-bg-primary'], '#FFFFFF');
+  assert.equal(imported.state.dark['--eh-bg-primary'], '#05080F');
+  assert.ok(DESIGN_TOKEN_SCHEMA.length >= 40, 'schema must expose comprehensive design tokens');
+});
+
 
 
 

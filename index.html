@@ -34,6 +34,60 @@
         if (localStorage.getItem('electrohub_reduced_motion') === 'true') {
           document.documentElement.classList.add('eh-reduced-motion');
         }
+        // Synchronously restore committed Design Tokens before first paint (zero FOUC)
+        const rawTokens = localStorage.getItem('electrohub_design_tokens_v1');
+        if (rawTokens) {
+          const parsed = JSON.parse(rawTokens);
+          if (parsed && typeof parsed === 'object') {
+            const safeVal = (v) => typeof v === 'string' && v.trim() && v.length <= 220 && !/[;{}<>]|url\s*\(|expression\s*\(|@import|javascript:/i.test(v);
+            const safeKey = (k) => /^--eh-[a-z0-9-]+$/.test(k);
+            const ALIAS_MAP = {
+              '--eh-accent': { light: ['--eh-accent-deep'], dark: ['--eh-accent-deep'] },
+              '--eh-external': { light: ['--eh-energy', '--eh-external-deep'], dark: ['--eh-energy', '--eh-external-deep'] },
+              '--eh-bg-primary': { light: ['--eh-light-bg'], dark: ['--eh-dark-bg'] },
+              '--eh-bg-secondary': { light: ['--eh-light-bg-secondary'], dark: ['--eh-dark-bg-secondary'] },
+              '--eh-surface-card': { light: ['--eh-light-card', '--eh-card'], dark: ['--eh-dark-card', '--eh-card'] },
+              '--eh-surface-elevated': { light: ['--eh-light-card-high'], dark: ['--eh-dark-card-high'] },
+              '--eh-text-primary': { light: ['--eh-light-text'], dark: ['--eh-dark-text'] },
+              '--eh-text-secondary': { light: ['--eh-light-text-muted'], dark: ['--eh-dark-text-muted'] },
+              '--eh-border-subtle': { light: ['--eh-light-border'], dark: ['--eh-dark-border'] },
+              '--eh-border': { light: ['--eh-hairline-light'], dark: ['--eh-hairline-dark'] },
+              '--eh-space-5': { global: ['--eh-section-gap'] },
+            };
+            const ACCENT_KEYS = new Set(['--eh-accent', '--eh-accent-bright', '--eh-external', '--eh-external-bright', '--eh-on-accent']);
+            const gLines = [], lLines = [], laLines = [], dLines = [], daLines = [];
+            for (const [k, v] of Object.entries(parsed.global || {})) {
+              if (!safeKey(k) || !safeVal(v)) continue;
+              gLines.push(`  ${k}: ${v};`);
+              for (const a of (ALIAS_MAP[k]?.global || [])) gLines.push(`  ${a}: ${v};`);
+            }
+            for (const [k, v] of Object.entries(parsed.light || {})) {
+              if (!safeKey(k) || !safeVal(v)) continue;
+              const arr = ACCENT_KEYS.has(k) ? laLines : lLines;
+              arr.push(`  ${k}: ${v};`);
+              for (const a of (ALIAS_MAP[k]?.light || [])) arr.push(`  ${a}: ${v};`);
+            }
+            for (const [k, v] of Object.entries(parsed.dark || {})) {
+              if (!safeKey(k) || !safeVal(v)) continue;
+              const arr = ACCENT_KEYS.has(k) ? daLines : dLines;
+              arr.push(`  ${k}: ${v};`);
+              for (const a of (ALIAS_MAP[k]?.dark || [])) arr.push(`  ${a}: ${v};`);
+            }
+            const blocks = [];
+            if (gLines.length || lLines.length) blocks.push(`:root {\n${[...gLines, ...lLines].join('\n')}\n}`);
+            if (laLines.length) blocks.push(`:root, :root[data-eh-theme] {\n${laLines.join('\n')}\n}`);
+            if (dLines.length) blocks.push(`html.dark {\n${dLines.join('\n')}\n}`);
+            if (daLines.length) blocks.push(`html.dark, html.dark[data-eh-theme] {\n${daLines.join('\n')}\n}`);
+            if (blocks.length) {
+              const s = document.createElement('style');
+              s.id = 'eh-design-tokens-override';
+              s.textContent = blocks.join('\n\n');
+              document.head.appendChild(s);
+              const customBg = parsed[isDark ? 'dark' : 'light']?.['--eh-bg-primary'];
+              if (metaTheme && safeVal(customBg)) metaTheme.setAttribute('content', customBg);
+            }
+          }
+        }
       } catch {}
     })();
   </script>
@@ -99,14 +153,31 @@
       --eh-light-text-muted: #42526B;
       --eh-light-border: #CBD6E4;
 
-      /* Hairline Translucent Borders & Concentric Radii (12px–16px system) */
+      /* Typography Tokens (Single Source of Truth) */
+      --eh-font-sans: 'Heebo', sans-serif;
+      --eh-font-tech: 'Play', sans-serif;
+      --eh-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --eh-font-size-base: 14px;
+      --eh-font-size-title: 24px;
+      --eh-font-size-section: 17.5px;
+      --eh-font-size-label: 14px;
+      --eh-font-weight-regular: 400;
+      --eh-font-weight-medium: 500;
+      --eh-font-weight-bold: 600;
+      --eh-line-height-body: 1.5;
+      --eh-line-height-heading: 1.25;
+
+      /* Hairline Translucent Borders & Concentric Radii (10px–16px + pill system) */
       --eh-hairline-dark: rgba(148, 163, 184, 0.16);
       --eh-hairline-dark-hover: rgba(86, 180, 255, 0.34);
       --eh-hairline-light: rgba(15, 23, 42, 0.12);
       --eh-hairline-light-hover: rgba(0, 91, 159, 0.28);
+      --eh-border-width: 1px;
       --eh-radius-outer: 16px;
       --eh-radius-inner: 14px;
       --eh-radius-control: 12px;
+      --eh-radius-btn: 10px;
+      --eh-radius-pill: 9999px;
 
       /* 4px Spacing Scale & Layout Geometry */
       --eh-space-1: 4px;
@@ -116,8 +187,20 @@
       --eh-space-5: 20px;
       --eh-space-6: 24px;
       --eh-space-8: 32px;
+      --eh-section-gap: 20px;
+      --eh-card-padding: 20px;
       --eh-max-width: 1600px;
-      --eh-page-gutter: clamp(16px, 2.4vw, 32px);
+      --eh-search-max-width: 650px;
+      --eh-nav-height: 44px;
+      --eh-search-height: 48px;
+      --eh-control-height: 40px;
+      --eh-pod-min-height: 134px;
+      --eh-page-gutter: 24px;
+
+      /* Effects & Glass Tokens */
+      --eh-glass-blur: 14px;
+      --eh-surface-opacity: 1;
+      --eh-glow-strength: 0.85;
 
       /* Unified Motion System */
       --eh-dur-fast: 140ms;
@@ -178,6 +261,7 @@
       content: '';
       position: absolute;
       inset: 0;
+      opacity: var(--eh-surface-opacity, 1);
       background-image:
         linear-gradient(to right, rgba(15, 23, 42, 0.022) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(15, 23, 42, 0.022) 1px, transparent 1px),
@@ -198,6 +282,7 @@
       content: '';
       position: absolute;
       inset: 0;
+      opacity: var(--eh-surface-opacity, 1);
       background: radial-gradient(ellipse 95% 85% at 50% 40%, transparent 55%, rgba(15, 23, 42, 0.05) 100%);
     }
     html.dark .eh-ambient-backdrop::after {
@@ -214,6 +299,7 @@
       width: min(1200px, 100vw);
       height: 180px;
       transform: translateX(-50%);
+      opacity: var(--eh-surface-opacity, 1);
       background: radial-gradient(
         ellipse 56% 72% at 50% 0%,
         color-mix(in srgb, var(--eh-accent) 4%, transparent) 0%,
@@ -964,378 +1050,251 @@
       padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px)) !important;
     }
 
-    /* ---------------- Integrated Full-Width Sticky Precision Navbar (RTL) ---------------- */
+    /* ---------------- Floating Rounded Minimalist 7-Page Navbar (RTL) ---------------- */
     .eh-floating-header {
       width: 100%;
       position: sticky;
       top: 0;
       z-index: 40;
-      margin-top: 0;
-      padding: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) var(--eh-page-gutter, 24px) 6px;
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
       box-sizing: border-box;
+    }
+
+    .eh-floating-header-row {
+      position: relative;
+      width: 100%;
+      max-width: var(--eh-max-width, 1600px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .floating-hud-bar {
-      --hud-nav-bg: rgba(246, 249, 253, 0.84);
-      --hud-popover-bg: rgba(255, 255, 255, 0.96);
-      --hud-border: rgba(15, 23, 42, 0.10);
-      --hud-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.12);
-      --hud-text-active: #0F172A;
-      --hud-text-inactive: #3E4E66;
-      --hud-text-hover: #0F172A;
-      --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 8%, transparent);
-      --hud-accent-bright: var(--eh-accent);
+      --hud-nav-bg: var(--eh-glass-bg);
+      --hud-border: var(--eh-border-subtle);
+      --hud-text-active: var(--eh-accent);
+      --hud-text-inactive: var(--eh-text-secondary);
+      --hud-text-hover: var(--eh-text-primary);
+      --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 9%, transparent);
 
-      width: 100%;
-      min-height: calc(56px + env(safe-area-inset-top, 0px));
-      padding-top: env(safe-area-inset-top, 0px);
-      border-radius: 0;
-      background-color: var(--hud-nav-bg);
-      border-bottom: 1px solid var(--hud-border);
-      box-shadow: var(--hud-shadow);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      pointer-events: auto;
       position: relative;
-      transition: background-color var(--eh-dur-ui) ease, border-color var(--eh-dur-ui) ease;
-    }
-
-    .floating-hud-bar::after {
-      content: '';
-      position: absolute;
-      inset-inline: 0;
-      bottom: -1px;
-      height: 1px;
-      pointer-events: none;
-      background: linear-gradient(
-        90deg,
-        transparent 6%,
-        color-mix(in srgb, var(--eh-accent) 28%, transparent) 30%,
-        color-mix(in srgb, var(--eh-energy) 46%, transparent) 50%,
-        color-mix(in srgb, var(--eh-accent) 28%, transparent) 70%,
-        transparent 94%
-      );
-      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      max-width: 100%;
+      height: var(--eh-nav-height, 44px);
+      padding: 4px;
+      border-radius: var(--eh-radius-pill, 9999px);
+      background-color: var(--hud-nav-bg);
+      border: var(--eh-border-width, 1px) solid var(--hud-border);
+      box-shadow: var(--eh-shadow-elevated), var(--eh-glass-highlight);
+      backdrop-filter: blur(var(--eh-glass-blur, 14px)) saturate(145%);
+      -webkit-backdrop-filter: blur(var(--eh-glass-blur, 14px)) saturate(145%);
+      transition:
+        background-color var(--eh-dur-ui) var(--eh-ease-premium),
+        border-color var(--eh-dur-ui) var(--eh-ease-premium),
+        box-shadow var(--eh-dur-ui) var(--eh-ease-premium);
+      box-sizing: border-box;
+      overflow: hidden;
     }
 
     html.dark .floating-hud-bar {
-      --hud-nav-bg: rgba(8, 12, 20, 0.78);
-      --hud-popover-bg: rgba(13, 19, 30, 0.96);
-      --hud-border: rgba(37, 52, 72, 0.75);
-      --hud-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.65);
-      --hud-text-active: #F1F5F9;
-      --hud-text-inactive: #B0C0D4;
-      --hud-text-hover: #F1F5F9;
-      --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 10%, transparent);
-      --hud-accent-bright: color-mix(in srgb, var(--eh-accent) 78%, #ffffff);
+      --hud-text-active: var(--eh-text-primary);
+      --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 12%, transparent);
     }
 
-    html.dark .floating-hud-bar::after {
-      opacity: 0.95;
-    }
-
-    .eh-nav-inner {
-      width: 100%;
-      max-width: var(--eh-max-width);
-      height: 56px;
-      margin-inline: auto;
-      padding-inline: var(--eh-page-gutter);
+    .eh-floating-nav-track {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-sizing: border-box;
+      gap: 2px;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-inline: 1px;
     }
 
-    .hud-separator {
-      width: 1px;
-      height: 20px;
-      flex-shrink: 0;
-      background: linear-gradient(
-        180deg,
-        transparent 0%,
-        color-mix(in srgb, var(--eh-accent) 32%, transparent) 50%,
-        transparent 100%
-      );
-    }
-
-    .hud-icon-btn {
-      color: var(--hud-text-inactive);
-      background: transparent;
-      border: 1px solid transparent;
-      transition: color var(--eh-dur-hover) ease, background-color var(--eh-dur-hover) ease, border-color var(--eh-dur-hover) ease, filter var(--eh-dur-hover) ease;
-    }
-
-    .hud-icon-btn:hover {
-      color: var(--hud-text-hover);
-      background-color: var(--hud-hover-pill);
-      border-color: color-mix(in srgb, var(--eh-accent) 20%, transparent);
-    }
-
-    .hud-icon-btn.is-active {
-      color: var(--eh-accent);
-    }
-
-    html.dark .hud-icon-btn.is-active {
-      color: var(--hud-accent-bright);
-      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--eh-accent) 52%, transparent));
+    .eh-floating-nav-track::-webkit-scrollbar {
+      display: none;
     }
 
     .hud-text-tab {
       position: relative;
       z-index: 2;
-      font-family: 'Heebo', sans-serif;
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.2;
+      font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+      font-size: var(--eh-font-size-label, 14px);
+      font-weight: var(--eh-font-weight-medium, 500);
+      line-height: 1;
       white-space: nowrap;
       color: var(--hud-text-inactive);
-      transition: color var(--eh-dur-hover) ease, text-shadow var(--eh-dur-hover) ease;
       background: transparent;
-      border: none;
+      border: 0;
+      border-radius: var(--eh-radius-pill, 9999px);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      flex: 1 0 auto;
-      min-width: 0;
+      flex: 0 0 auto;
       height: 100%;
-      padding-inline: 10px;
-    }
-
-    .hud-text-tab .hud-tab-icon {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-      opacity: 0.84;
-      transition: opacity var(--eh-dur-hover) ease, color var(--eh-dur-hover) ease, transform var(--eh-dur-hover) var(--eh-ease-premium);
+      padding-inline: 14px;
+      transition:
+        color var(--eh-dur-hover) var(--eh-ease-premium),
+        transform var(--eh-dur-fast) ease;
     }
 
     .hud-text-tab:hover {
       color: var(--hud-text-hover);
-      text-shadow: 0 0 12px color-mix(in srgb, var(--eh-accent) 26%, transparent);
     }
 
-    .hud-text-tab:hover .hud-tab-icon {
-      opacity: 1;
-      color: var(--eh-accent);
+    .hud-text-tab:active {
+      transform: scale(0.97);
     }
 
-    /* Prevent layout shift on active tab: keep consistent 500 weight with subtle visual reinforcement */
     .hud-text-tab.is-active {
-      color: var(--eh-accent);
-      text-shadow: 0 0 0.45px currentColor;
-    }
-
-    .hud-text-tab.is-active .hud-tab-icon {
-      opacity: 1;
-      color: var(--eh-accent);
-    }
-
-    html.dark .hud-text-tab.is-active {
       color: var(--hud-text-active);
-      text-shadow: 0 0 0.4px currentColor, 0 0 14px color-mix(in srgb, var(--eh-accent) 48%, transparent);
+      font-weight: var(--eh-font-weight-bold, 600);
     }
 
-    html.dark .hud-text-tab.is-active .hud-tab-icon {
-      color: var(--eh-accent);
-    }
-
-    .hud-icon-btn:focus-visible,
     .hud-text-tab:focus-visible,
-    .hud-popover-btn:focus-visible,
-    .eh-mobile-brand-btn:focus-visible {
+    .hud-icon-btn:focus-visible {
       outline: 2px solid var(--eh-accent);
-      outline-offset: -2px;
+      outline-offset: 2px;
     }
 
     #hoverPill {
       position: absolute;
-      top: 9px;
-      bottom: 9px;
-      border-radius: 10px;
+      top: 0;
+      bottom: 0;
+      border-radius: var(--eh-radius-pill, 9999px);
       background-color: var(--hud-hover-pill);
       pointer-events: none;
       opacity: 0;
-      z-index: 1;
-      transition: left 280ms var(--eh-ease-premium), width 280ms var(--eh-ease-premium), opacity 180ms ease;
+      z-index: 0;
+      transition:
+        left var(--eh-dur-hover) var(--eh-ease-premium),
+        width var(--eh-dur-hover) var(--eh-ease-premium),
+        opacity var(--eh-dur-fast) ease;
     }
 
-    #activeUnderline {
+    #activePill {
       position: absolute;
+      top: 0;
       bottom: 0;
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--eh-accent), var(--eh-energy));
+      border-radius: var(--eh-radius-pill, 9999px);
+      background: color-mix(in srgb, var(--eh-accent) 15%, var(--eh-surface-card));
+      border: var(--eh-border-width, 1px) solid color-mix(in srgb, var(--eh-accent) 44%, transparent);
       box-shadow:
-        0 0 10px color-mix(in srgb, var(--eh-accent) 70%, transparent),
-        0 -1px 8px color-mix(in srgb, var(--eh-energy) 45%, transparent);
+        0 2px 10px -4px color-mix(in srgb, var(--eh-accent) 34%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
       pointer-events: none;
       opacity: 0;
-      z-index: 3;
-      transition: left 300ms var(--eh-ease-premium), width 300ms var(--eh-ease-premium), opacity 200ms ease;
+      z-index: 1;
+      transition:
+        left var(--eh-dur-ui) var(--eh-ease-premium),
+        width var(--eh-dur-ui) var(--eh-ease-premium),
+        opacity var(--eh-dur-hover) ease;
+      box-sizing: border-box;
     }
 
-    .gear-svg {
-      transition: transform 0.45s var(--eh-ease-premium);
+    html.dark #activePill {
+      background: color-mix(in srgb, var(--eh-accent) 22%, var(--eh-surface-elevated));
+      border-color: color-mix(in srgb, var(--eh-accent) 56%, transparent);
+      box-shadow:
+        0 4px 16px -6px color-mix(in srgb, var(--eh-accent) 56%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    .hud-icon-btn:hover .gear-svg,
-    .hud-icon-btn.is-open .gear-svg {
-      transform: rotate(90deg);
-    }
-
-    /* Mobile Header Brand Wordmark (Visible ONLY < 768px so no duplicate branding with Hero) */
-    .eh-mobile-only {
-      display: none;
-    }
-    .eh-desktop-nav-only {
-      display: flex;
-    }
-
-    .eh-mobile-brand-btn {
-      display: none;
+    /* Discreet Floating Utility Anchor (Notifications Bell) */
+    .eh-floating-utility {
+      position: absolute;
+      inset-inline-end: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: auto;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      min-height: 44px;
-      padding-inline: 10px;
-      border-radius: 10px;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
+      z-index: 5;
     }
 
-    .eh-mobile-brand-word {
-      font-family: 'Play', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      line-height: 1;
-      background: linear-gradient(180deg, #0F172A 0%, #334155 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .hud-icon-btn {
+      width: var(--eh-nav-height, 44px);
+      height: var(--eh-nav-height, 44px);
+      border-radius: var(--eh-radius-pill, 9999px);
+      color: var(--eh-text-secondary);
+      background-color: var(--eh-glass-bg);
+      border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
+      box-shadow: var(--eh-shadow-card), var(--eh-glass-highlight);
+      backdrop-filter: blur(var(--eh-glass-blur, 14px));
+      -webkit-backdrop-filter: blur(var(--eh-glass-blur, 14px));
+      transition:
+        color var(--eh-dur-hover) ease,
+        background-color var(--eh-dur-hover) ease,
+        border-color var(--eh-dur-hover) ease,
+        transform var(--eh-dur-fast) ease;
     }
-    html.dark .eh-mobile-brand-word {
-      background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 62%, #94A3B8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .eh-mobile-brand-accent {
+
+    .hud-icon-btn:hover {
       color: var(--eh-accent);
-      background: none;
-      -webkit-text-fill-color: var(--eh-accent);
-    }
-    .eh-mobile-brand-ver {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--eh-energy);
-      letter-spacing: 0.04em;
-      padding-top: 2px;
+      border-color: color-mix(in srgb, var(--eh-accent) 44%, var(--eh-border-subtle));
+      background-color: var(--eh-surface-elevated);
     }
 
-    .hud-popover {
-      background-color: var(--hud-popover-bg);
-      border: 1px solid var(--hud-border);
-      box-shadow: var(--eh-shadow-elevated);
-      color: var(--hud-text-active);
-    }
-
-    .hud-popover-btn {
-      border: 1px solid color-mix(in srgb, var(--hud-text-inactive) 28%, transparent);
-      color: var(--hud-text-inactive);
-      background: transparent;
-      transition: color var(--eh-dur-hover) ease, border-color var(--eh-dur-hover) ease, background-color var(--eh-dur-hover) ease;
-    }
-
-    .hud-popover-btn:hover {
-      color: var(--hud-text-active);
-      border-color: color-mix(in srgb, var(--eh-accent) 45%, transparent);
-    }
-
-    .hud-popover-btn.is-selected {
-      border-color: var(--hud-accent-bright);
-      color: var(--eh-accent);
-      background-color: color-mix(in srgb, var(--eh-accent) 13%, transparent);
-      font-weight: 700;
-    }
-
-    html.dark .hud-popover-btn.is-selected {
-      color: var(--hud-accent-bright);
-    }
-
-    .hud-popover-action {
-      border: 1px solid var(--hud-border);
-      background-color: color-mix(in srgb, var(--eh-accent) 14%, transparent);
-      color: var(--eh-accent);
-      transition: filter var(--eh-dur-hover) ease, background-color var(--eh-dur-hover) ease;
-    }
-
-    html.dark .hud-popover-action {
-      color: var(--hud-accent-bright);
-    }
-
-    .hud-popover-action:hover {
-      filter: brightness(1.08);
+    .hud-icon-btn:active {
+      transform: scale(0.95);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    @media (min-width: 1280px) {
-      .hud-text-tab {
-        font-size: 15.5px;
-        gap: 9px;
-        padding-inline: 12px;
-      }
-      .hud-text-tab .hud-tab-icon {
-        width: 19px;
-        height: 19px;
-      }
-    }
-
-    @media (max-width: 1180px) {
-      .hud-text-tab {
-        font-size: 14.5px;
-        gap: 6px;
-        padding-inline: 8px;
-      }
-      .hud-text-tab .hud-tab-icon {
-        width: 17px;
-        height: 17px;
-      }
-    }
-
     @media (max-width: 1023px) {
       .hud-text-tab {
-        font-size: 13.5px;
-        padding-inline: 6px;
+        font-size: calc(var(--eh-font-size-label, 14px) - 0.5px);
+        padding-inline: 11px;
       }
-      .hud-text-tab .hud-tab-icon {
-        display: none;
+      .eh-floating-header-row {
+        justify-content: space-between;
+      }
+      .eh-floating-utility {
+        position: static;
+        transform: none;
+        flex-shrink: 0;
+      }
+      .floating-hud-bar {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-start;
       }
     }
 
     @media (max-width: 767px) {
-      .eh-nav-inner {
-        height: 54px;
-        padding-inline: 12px;
+      .eh-floating-header {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 4px;
       }
-      .eh-mobile-only {
-        display: inline-flex;
+      .eh-floating-header-row {
+        gap: 8px;
       }
-      .eh-mobile-brand-btn {
-        display: inline-flex;
+      .floating-hud-bar {
+        height: max(42px, var(--eh-nav-height, 44px));
+        padding: 3px;
       }
-      .eh-desktop-nav-only,
-      .hud-separator {
-        display: none !important;
+      .hud-text-tab {
+        font-size: 13px;
+        padding-inline: 11px;
+      }
+      .hud-icon-btn {
+        width: 42px;
+        height: 42px;
       }
     }
 
@@ -1528,214 +1487,62 @@
   <div id="main-workspace-content" class="relative z-10 w-full min-h-screen overflow-x-clip transition-[filter] duration-state-change ease-state-change">
     <div class="w-full min-h-screen flex flex-col gap-4">
 
-      <!-- 1. INTEGRATED FULL-WIDTH STICKY PRECISION NAVIGATION BAR (RTL) -->
+      <!-- 1. FLOATING ROUNDED MINIMALIST 7-PAGE NAVIGATION BAR (RTL) -->
       <header id="desktop-top-header" class="eh-floating-header no-print">
-        <nav
-          id="floating-pill-nav"
-          aria-label="ניווט ראשי ElectroHub"
-          class="floating-hud-bar select-none"
-        >
-          <div class="eh-nav-inner">
-            <!-- 1. RIGHT ANCHOR (RTL START): DESKTOP HOME ICON / MOBILE MENU DRAWER -->
-            <button
-              id="btn-home"
-              type="button"
-              onclick="navigateTo('home')"
-              aria-label="דף הבית"
-              title="דף הבית"
-              class="eh-desktop-nav-only hud-icon-btn is-active w-10 h-10 rounded-[10px] items-center justify-center shrink-0 cursor-pointer"
-            >
-              <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 10.5L12 3l9 7.5" />
-                <path d="M5.5 8.5V20h13V8.5" />
-                <path d="M9.5 20v-6h5v6" />
-              </svg>
-            </button>
-
-            <button
-              id="btn-mobile-menu"
-              type="button"
-              onclick="toggleDrawer(true)"
-              aria-label="פתח תפריט ניווט"
-              title="תפריט ניווט"
-              class="eh-mobile-only hud-icon-btn w-11 h-11 rounded-[10px] items-center justify-center shrink-0 cursor-pointer"
-            >
-              <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="15" y2="17" />
-              </svg>
-            </button>
-
-            <!-- VERTICAL SEPARATOR 1 -->
-            <div class="hud-separator" aria-hidden="true"></div>
-
-            <!-- 2A. DESKTOP CENTER ZONE: ALL 6 NAVIGATION TABS WITH MINIMAL OUTLINE ICONS -->
+        <div class="eh-floating-header-row">
+          <nav
+            id="floating-pill-nav"
+            aria-label="ניווט ראשי ElectroHub"
+            class="floating-hud-bar select-none"
+          >
             <div
               id="desktop-quick-nav"
               onmouseleave="hideHudHoverPill()"
-              class="eh-desktop-nav-only relative flex-1 h-full items-center justify-between gap-1 overflow-x-auto no-scrollbar px-1"
+              class="eh-floating-nav-track no-scrollbar"
             >
               <!-- Soft Sliding Hover Pill -->
               <div id="hoverPill" aria-hidden="true"></div>
-
-              <!-- Illuminated Sliding Active Bottom Indicator -->
-              <div id="activeUnderline" aria-hidden="true"></div>
+              <!-- Active Page Sliding Pill -->
+              <div id="activePill" aria-hidden="true"></div>
             </div>
+          </nav>
 
-            <!-- 2B. MOBILE CENTER ZONE: ELECTROHUB 3.0 WORDMARK (NO DUPLICATION WITH HERO) -->
-            <button
-              type="button"
-              onclick="navigateTo('home')"
-              aria-label="ElectroHub 3.0 — דף הבית"
-              class="eh-mobile-brand-btn"
-              dir="ltr"
-            >
-              <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="9.5" stroke="var(--eh-accent)" stroke-width="1.4" stroke-opacity="0.65" stroke-dasharray="12 4" />
-                <path d="M13 5.5L8.2 13h4.2L11 18.5L15.8 11h-4.2L13 5.5Z" fill="var(--eh-energy)" />
-              </svg>
-              <span class="eh-mobile-brand-word">Electro<span class="eh-mobile-brand-accent">Hub</span></span>
-              <span class="eh-mobile-brand-ver">3.0</span>
-            </button>
+          <!-- Discreet Floating Notifications Utility -->
+          <div class="eh-floating-utility">
+            <div class="relative shrink-0">
+              <button
+                id="bell-btn"
+                type="button"
+                aria-label="התראות ביקורות וליקויים"
+                aria-expanded="false"
+                aria-controls="bell-dropdown"
+                title="התראות ביקורות וליקויים"
+                class="hud-icon-btn flex items-center justify-center cursor-pointer relative"
+              >
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span id="bell-count" dir="ltr" class="hidden absolute top-1 left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
+              </button>
 
-            <!-- VERTICAL SEPARATOR 2 -->
-            <div class="hud-separator" aria-hidden="true"></div>
-
-            <!-- 3. LEFT ANCHOR (RTL END): DISCREET NOTIFICATIONS + SETTINGS POPOVER -->
-            <div class="eh-header-actions-group">
-              <div class="relative shrink-0">
-                <button
-                  id="bell-btn"
-                  type="button"
-                  aria-label="התראות ביקורות וליקויים"
-                  aria-expanded="false"
-                  aria-controls="bell-dropdown"
-                  title="התראות ביקורות וליקויים"
-                  class="hud-icon-btn w-11 h-11 md:w-10 md:h-10 rounded-[10px] flex items-center justify-center cursor-pointer relative"
-                >
-                  <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                  </svg>
-                  <span id="bell-count" dir="ltr" class="hidden absolute top-1 left-1 min-w-4 h-4 px-1 rounded-full bg-racing text-on-racing font-tech text-[11px] font-bold leading-none flex items-center justify-center">0</span>
-                </button>
-
-                <div id="bell-dropdown" class="hidden eh-bell-popover eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl flex flex-col gap-3 font-body">
-                  <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
-                    <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
-                    <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
-                  </div>
-                  <div class="flex flex-col gap-1.5">
-                    <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
-                    <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                  </div>
-                  <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
-                    <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
-                    <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
-                  </div>
+              <div id="bell-dropdown" class="hidden eh-bell-popover eh-glass-drawer border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-2xl flex flex-col gap-3 font-body">
+                <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+                  <span id="bell-title" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface"></span>
+                  <button id="bell-close-btn" type="button" class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"></button>
                 </div>
-              </div>
-
-              <div class="relative shrink-0">
-                <button
-                  id="btn-settings"
-                  type="button"
-                  onclick="toggleHudSettingsMenu()"
-                  aria-label="הגדרות"
-                  aria-expanded="false"
-                  aria-controls="settingsMenu"
-                  title="הגדרות"
-                  class="hud-icon-btn w-11 h-11 md:w-10 md:h-10 rounded-[10px] flex items-center justify-center cursor-pointer"
-                >
-                  <svg class="gear-svg w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                  </svg>
-                </button>
-
-                <!-- Compact Sci-Fi HUD Settings Popover -->
-                <div
-                  id="settingsMenu"
-                  class="hud-popover hidden absolute left-0 top-[calc(100%+10px)] w-64 rounded-[14px] p-3.5 z-50 backdrop-blur-xl transition-all"
-                >
-                <!-- Theme Mode Switch -->
-                <div class="mb-3">
-                  <div class="text-[11px] font-semibold opacity-65 mb-1.5">מצב תצוגה</div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button
-                      id="hud-opt-dark"
-                      type="button"
-                      onclick="setThemeMode('dark')"
-                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                    >
-                      מצב כהה
-                    </button>
-                    <button
-                      id="hud-opt-light"
-                      type="button"
-                      onclick="setThemeMode('light')"
-                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                    >
-                      מצב בהיר
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Accent Color Switch -->
-                <div class="mb-3">
-                  <div class="text-[11px] font-semibold opacity-65 mb-1.5">צבע הדגשה</div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button
-                      id="hud-opt-cyan"
-                      type="button"
-                      onclick="applyColorTheme('core')"
-                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                    >
-                      ציאן (ברזילי)
-                    </button>
-                    <button
-                      id="hud-opt-magenta"
-                      type="button"
-                      onclick="applyColorTheme('fusion')"
-                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs cursor-pointer"
-                    >
-                      מג׳נטה
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Quick Actions -->
                 <div class="flex flex-col gap-1.5">
-                  <button
-                    type="button"
-                    onclick="toggleHudSettingsMenu(false); navigateTo('settings');"
-                    class="hud-popover-action w-full py-2 px-3 rounded-[8px] text-xs font-bold cursor-pointer text-center"
-                  >
-                    כל ההגדרות וערכות הנושא
-                  </button>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onclick="toggleHudSettingsMenu(false); window.openSmartSearch && window.openSmartSearch();"
-                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
-                    >
-                      חיפוש מהיר
-                    </button>
-                    <button
-                      type="button"
-                      onclick="toggleHudSettingsMenu(false); toggleDrawer(true);"
-                      class="hud-popover-btn py-1.5 px-2 rounded-[8px] text-xs font-semibold cursor-pointer text-center"
-                    >
-                      עץ ניווט מלא
-                    </button>
-                  </div>
+                  <span id="bell-drafts-heading" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></span>
+                  <div id="bell-drafts-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
                 </div>
-              </div>
+                <div class="flex flex-col gap-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
+                  <span id="bell-defects-heading" class="font-label text-label-md text-external"></span>
+                  <div id="bell-defects-list" class="flex flex-col gap-1.5 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+                </div>
               </div>
             </div>
           </div>
-        </nav>
+        </div>
       </header>
 
       <!-- 3. MAIN WORKSPACE: PERSISTENT BRANDING/SEARCH + SINGLE DYNAMIC CONTENT AREA -->
@@ -2199,6 +2006,9 @@
               <button type="button" onclick="clearLocalInspectionData()" class="eh-btn-secondary">נקה טיוטות וליקויים</button>
             </div>
           </div>
+
+          <!-- 3. Central Design Tokens Studio (Admin-Gated Single Source of Truth) -->
+          <div id="design-tokens-studio-root" class="w-full"></div>
         </section>
 
         </div>
@@ -2437,89 +2247,77 @@
     }
     window.hideHudHoverPill = hideHudHoverPill;
 
-    function updateHudActiveIndicator() {
-      const underline = document.getElementById('activeUnderline');
-      if (!underline) return;
+    const PRIMARY_NAV_PAGES = [
+      { id: 'home', label: 'בית' },
+      { id: 'schedule', label: 'לוח טיפולים' },
+      { id: 'inspections', label: 'ביקורות ותחזוקה' },
+      { id: 'equipment', label: 'ציוד ומכונות' },
+      { id: 'faults', label: 'תקלות ופתרונות' },
+      { id: 'contacts', label: 'אנשי קשר' },
+      { id: 'settings', label: 'הגדרות' },
+    ];
+
+    function updateHudActiveIndicator(scrollActiveIntoView = false) {
+      const pill = document.getElementById('activePill');
+      const container = document.getElementById('desktop-quick-nav');
+      if (!pill || !container) return;
 
       const rootSection = currentPath.split('/')[0];
-      if (rootSection === 'home' || rootSection === 'settings') {
-        underline.style.opacity = '0';
-        return;
-      }
-
       const activeBtn = document.getElementById(`hud-tab-${rootSection}`);
       if (!activeBtn) {
-        underline.style.opacity = '0';
+        pill.style.opacity = '0';
         return;
       }
 
-      const inset = 12;
-      const width = Math.max(20, activeBtn.offsetWidth - inset * 2);
-      underline.style.opacity = '1';
-      underline.style.left = `${activeBtn.offsetLeft + inset}px`;
-      underline.style.width = `${width}px`;
-    }
+      pill.style.opacity = '1';
+      pill.style.left = `${activeBtn.offsetLeft}px`;
+      pill.style.width = `${activeBtn.offsetWidth}px`;
 
-    const HUD_NAV_ICONS = {
-      schedule: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
-      equipment: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/></svg>',
-      inspections: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 11l2 2 4-4M9 16h6"/></svg>',
-      faults: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5.5 13.5H12L11 21L18.5 10.5H12L13 3Z"/></svg>',
-      contacts: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3"/><path d="M4 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17.5" cy="9.5" r="2.2"/><path d="M17.5 14.5c1.8 0 3.2 1 3.7 3.2"/></svg>',
-      documents: '<svg class="hud-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7.5A2 2 0 0 0 5.5 5.5v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8L14 3.5Z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4.5"/></svg>',
-    };
+      if (scrollActiveIntoView && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      }
+    }
 
     function renderDesktopQuickNav() {
       const container = document.getElementById('desktop-quick-nav');
-      const topNodes = (CONTENT.navTree || []).filter(n => n.id !== 'home' && n.id !== 'settings');
       const rootSection = currentPath.split('/')[0];
-
-      const homeBtn = document.getElementById('btn-home');
-      if (homeBtn) {
-        homeBtn.classList.toggle('is-active', rootSection === 'home');
-        homeBtn.setAttribute('aria-current', rootSection === 'home' ? 'page' : 'false');
-      }
-
-      const settingsBtn = document.getElementById('btn-settings');
-      if (settingsBtn) {
-        settingsBtn.classList.toggle('is-active', rootSection === 'settings');
-      }
-
       if (!container) return;
 
       if (!hudTabsInitialized) {
         hudTabsInitialized = true;
-        topNodes.forEach(node => {
+        PRIMARY_NAV_PAGES.forEach(page => {
           const btn = document.createElement('button');
-          btn.id = `hud-tab-${node.id}`;
+          btn.id = `hud-tab-${page.id}`;
           btn.type = 'button';
-          const iconSvg = HUD_NAV_ICONS[node.id] || '';
-          btn.innerHTML = `${iconSvg}<span>${esc(node.label)}</span>`;
+          btn.textContent = page.label;
           btn.className = 'hud-text-tab';
-          btn.onclick = () => navigateTo(node.id);
+          btn.onclick = () => navigateTo(page.id);
           btn.onmouseenter = () => moveHudHoverPill(btn);
           container.appendChild(btn);
         });
 
         if (typeof ResizeObserver !== 'undefined') {
-          const ro = new ResizeObserver(() => updateHudActiveIndicator());
+          const ro = new ResizeObserver(() => updateHudActiveIndicator(false));
           ro.observe(container);
         }
-        container.addEventListener('scroll', updateHudActiveIndicator, { passive: true });
+        container.addEventListener('scroll', () => updateHudActiveIndicator(false), { passive: true });
         if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(updateHudActiveIndicator).catch(() => {});
+          document.fonts.ready.then(() => updateHudActiveIndicator(false)).catch(() => {});
         }
+        window.addEventListener('eh-tokens-updated', () => {
+          requestAnimationFrame(() => updateHudActiveIndicator(false));
+        });
       }
 
-      topNodes.forEach(node => {
-        const el = document.getElementById(`hud-tab-${node.id}`);
+      PRIMARY_NAV_PAGES.forEach(page => {
+        const el = document.getElementById(`hud-tab-${page.id}`);
         if (!el) return;
-        const active = rootSection === node.id;
+        const active = rootSection === page.id;
         el.classList.toggle('is-active', active);
         el.setAttribute('aria-current', active ? 'page' : 'false');
       });
 
-      requestAnimationFrame(updateHudActiveIndicator);
+      requestAnimationFrame(() => updateHudActiveIndicator(true));
     }
 
     // ==========================================================
@@ -4236,11 +4034,14 @@
       document.documentElement.classList.toggle('dark', isDark);
       localStorage.setItem('electrohub_theme', isDark ? 'dark' : 'light');
       syncThemeUI();
+      window.dispatchEvent(new CustomEvent('eh-theme-mode-change', { detail: { mode: isDark ? 'dark' : 'light' } }));
     }
+    window.setThemeMode = setThemeMode;
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('electrohub_theme', isDark ? 'dark' : 'light');
       syncThemeUI();
+      window.dispatchEvent(new CustomEvent('eh-theme-mode-change', { detail: { mode: isDark ? 'dark' : 'light' } }));
     }
 
     function syncPreferencesUI() {
@@ -4306,6 +4107,7 @@
       document.documentElement.setAttribute('data-eh-theme', themeId);
       try { localStorage.setItem('electrohub_color_theme', themeId); } catch {}
       syncThemeCards();
+      window.dispatchEvent(new CustomEvent('eh-color-theme-change', { detail: { themeId } }));
     }
     window.applyColorTheme = applyColorTheme;
 

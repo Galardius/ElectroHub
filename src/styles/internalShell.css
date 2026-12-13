@@ -12,10 +12,10 @@
   width: 100%;
   max-width: var(--eh-max-width, 1600px);
   margin-inline: auto;
-  padding-inline: var(--eh-page-gutter, clamp(16px, 2.4vw, 32px));
+  padding-inline: var(--eh-page-gutter, 24px);
   padding-top: 4px;
   padding-bottom: 36px;
-  gap: 20px;
+  gap: var(--eh-section-gap, var(--eh-space-5, 20px));
   box-sizing: border-box;
 }
 
@@ -240,10 +240,10 @@
 
 .eh-page-title {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: clamp(21px, 1.85vw, 26px);
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-title, 24px);
+  font-weight: var(--eh-font-weight-bold, 600);
+  line-height: var(--eh-line-height-heading, 1.25);
   letter-spacing: -0.012em;
   color: var(--eh-text-primary);
   text-align: right;
@@ -251,10 +251,10 @@
 
 .eh-page-subtitle {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-base, 14px);
+  font-weight: var(--eh-font-weight-regular, 400);
+  line-height: var(--eh-line-height-body, 1.5);
   color: var(--eh-text-secondary);
   text-align: right;
 }
@@ -278,15 +278,15 @@
 .eh-section-block {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--eh-space-3, 12px);
 }
 
 .eh-section-title {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: 17.5px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-section, 17.5px);
+  font-weight: var(--eh-font-weight-bold, 600);
+  line-height: var(--eh-line-height-heading, 1.3);
   color: var(--eh-text-primary);
   text-align: right;
 }
@@ -317,10 +317,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 42px;
+  height: calc(var(--eh-control-height, 40px) + 2px);
   padding-inline: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--eh-border-subtle);
+  border-radius: var(--eh-radius-control, 12px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
   background: var(--eh-surface-card);
   box-shadow: var(--eh-shadow-card);
   transition:
@@ -412,15 +412,15 @@ html.dark .eh-pill-active {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--eh-control-height, 40px);
   padding-inline: 16px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--eh-accent) 60%, transparent);
+  border-radius: var(--eh-radius-btn, 10px);
+  border: var(--eh-border-width, 1px) solid color-mix(in srgb, var(--eh-accent) 60%, transparent);
   background: var(--eh-accent);
   color: var(--eh-on-accent);
-  font-family: 'Heebo', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-label, 14px);
+  font-weight: var(--eh-font-weight-bold, 600);
   line-height: 1.2;
   cursor: pointer;
   transition:
@@ -443,15 +443,15 @@ html.dark .eh-pill-active {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--eh-control-height, 40px);
   padding-inline: 14px;
-  border-radius: 10px;
-  border: 1px solid var(--eh-border-subtle);
+  border-radius: var(--eh-radius-btn, 10px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
   background: var(--eh-surface-card);
   color: var(--eh-text-primary);
-  font-family: 'Heebo', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-label, 14px);
+  font-weight: var(--eh-font-weight-medium, 500);
   line-height: 1.2;
   cursor: pointer;
   transition:
@@ -562,8 +562,8 @@ html.dark .eh-pill-active {
 
 /* Clean Flat Surface Card (replaces nested .eh-shell + .soft-card double boxing) */
 .eh-card {
-  border-radius: 14px;
-  border: 1px solid var(--eh-border-subtle);
+  border-radius: var(--eh-radius-inner, 14px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
   background: var(--eh-surface-card);
   box-shadow: var(--eh-shadow-card);
   transition:
@@ -587,8 +587,8 @@ html.dark .eh-card {
 .eh-branch-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: var(--eh-space-3, 14px);
+  padding: var(--eh-card-padding, 20px);
   height: 100%;
   min-width: 0;
 }
@@ -651,14 +651,14 @@ html.dark .eh-card {
 /* Natural-Scroll Sticky Category Filter Bar for Contacts */
 .eh-sticky-filter-bar {
   position: sticky;
-  top: 56px;
+  top: calc(var(--eh-nav-height, 44px) + 18px);
   z-index: 20;
   margin-inline: -4px;
   padding: 10px 4px;
   background: color-mix(in srgb, var(--eh-bg-primary) 86%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--eh-border);
+  backdrop-filter: blur(var(--eh-glass-blur, 14px));
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 14px));
+  border-bottom: var(--eh-border-width, 1px) solid var(--eh-border);
 }
 
 .eh-contacts-scroll-top {
