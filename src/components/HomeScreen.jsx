@@ -813,7 +813,7 @@ export default function HomeScreen() {
         <div className="rx-utility">
           <button
             type="button"
-            className="rx-icon-btn"
+            className="rx-icon-btn rx-nav-btn"
             onClick={() => typeof window.toggleDrawer === 'function' && window.toggleDrawer()}
             aria-label="פתח תפריט ניווט"
             title="תפריט ניווט"
@@ -852,13 +852,6 @@ export default function HomeScreen() {
               {isDark ? 'DARK' : 'LIGHT'}
             </span>
           </button>
-
-          <div className="rx-chip rx-clock-pill" aria-label="שעה נוכחית">
-            <span className="rx-clock-dot" aria-hidden="true" />
-            <span id="rx-clock" className="rx-clock-val" dir="ltr">
-              {new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false })}
-            </span>
-          </div>
         </div>
 
         <div className="rx-heading">

@@ -30,8 +30,8 @@ html.dark {
   flex-direction: column;
   gap: 20px;
   width: 100%;
-  max-width: min(92vw, 1600px);
-  padding-inline: clamp(16px, 2vw, 32px);
+  max-width: 100%;
+  padding-inline: clamp(12px, 1.5vw, 24px);
   margin-inline: auto;
   box-sizing: border-box;
   direction: rtl;
@@ -76,6 +76,10 @@ html.dark .rx-root {
   flex-wrap: wrap;
   gap: 8px;
   width: 100%;
+}
+
+.rx-nav-btn {
+  margin-inline-end: auto;
 }
 
 .rx-icon-btn {
@@ -143,31 +147,6 @@ html.dark .rx-root {
 .rx-chip .rx-chip-icon {
   font-size: 18px;
   color: var(--rx-a-ink);
-}
-
-.rx-clock-pill {
-  cursor: default;
-}
-
-.rx-clock-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--rx-a);
-  animation: rxClockPulse 2s ease-in-out infinite;
-}
-
-.rx-clock-val {
-  font-family: 'Play', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--rx-a-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-@keyframes rxClockPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
 }
 
 .rx-heading {
@@ -574,8 +553,7 @@ html.dark .rx-root {
   .rx-ring-cw,
   .rx-ring-ccw,
   .silk-pulse,
-  .silk-pulse-alt,
-  .rx-clock-dot {
+  .silk-pulse-alt {
     animation: none;
   }
 
@@ -589,8 +567,7 @@ html.dark .rx-root {
 html.eh-reduced-motion .rx-ring-cw,
 html.eh-reduced-motion .rx-ring-ccw,
 html.eh-reduced-motion .silk-pulse,
-html.eh-reduced-motion .silk-pulse-alt,
-html.eh-reduced-motion .rx-clock-dot {
+html.eh-reduced-motion .silk-pulse-alt {
   animation: none;
 }
 

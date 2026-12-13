@@ -817,13 +817,13 @@
       border-top: 1px solid var(--eh-hairline-light);
       padding-top: 1.25rem;
       margin-top: 0.25rem;
-      max-width: min(92vw, 1600px);
+      max-width: 100%;
       margin-inline: auto;
       width: 100%;
       box-sizing: border-box;
     }
     #workspace-views > .rx-embedded-tab {
-      padding-inline: clamp(16px, 2vw, 32px);
+      padding-inline: clamp(12px, 1.5vw, 24px);
     }
     html.dark .rx-embedded-tab {
       border-top-color: var(--eh-hairline-dark);
@@ -831,7 +831,7 @@
 
     @media (min-width: 768px) {
       #view-schedule {
-        max-width: min(92vw, 1600px);
+        max-width: 100%;
         margin-inline: auto;
         width: 100%;
         box-sizing: border-box;
@@ -1052,8 +1052,7 @@
         height: 52px;
         padding-block: 0;
       }
-      #header-date,
-      #header-clock-divider {
+      #header-date {
         display: none !important;
       }
       html.eh-home-route #desktop-top-header > .eh-divider,
@@ -1150,11 +1149,6 @@
                 </svg>
               </button>
               <span id="header-date" class="hidden sm:inline text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"></span>
-              <span id="header-clock-divider" class="hidden sm:inline-block w-px h-[1em] bg-[var(--eh-hairline-light)] dark:bg-[var(--eh-hairline-dark)]" aria-hidden="true"></span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="md:hidden inline-block w-1.5 h-1.5 rounded-full bg-racing shadow-[0_0_8px_var(--eh-accent)]" aria-hidden="true"></span>
-                <span id="header-time" dir="ltr" class="text-label-md text-light-on-surface dark:text-dark-on-surface font-bold">00:00</span>
-              </span>
             </div>
           </div>
 
@@ -1439,7 +1433,7 @@
         </section>
 
         <!-- INSPECTIONS VIEW (10 Official Forms + Custom Selectors + 3-State Matrix + Touch Signature + Print) -->
-        <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 max-w-4xl mx-auto w-full">
+        <section id="view-inspections" class="hidden flex-col gap-4 flex-1 px-1 pt-1 w-full">
           <div class="flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-[color-mix(in_srgb,var(--eh-accent)_18%,transparent)] pb-3.5">
               <div class="flex flex-col gap-0.5 min-w-0 border-r-2 border-racing pr-3">
@@ -1545,7 +1539,7 @@
         </section>
 
         <!-- SETTINGS VIEW (Minimalist One UI / Linear Preferences: Accent Only + UI Controls) -->
-        <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-1 pt-1 max-w-4xl mx-auto w-full">
+        <section id="view-settings" class="hidden flex-col gap-5 flex-1 px-3 md:px-6 pt-1 w-full">
           <div class="flex flex-col gap-2">
             <h1 id="settings-title" class="font-title text-page-title text-light-on-surface dark:text-dark-on-surface text-right"></h1>
             <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">בחירת ערכת נושא והעדפות התצוגה של הממשק.</p>
@@ -3794,34 +3788,16 @@
     }
     window.applyColorTheme = applyColorTheme;
 
-    // Live Clock (Header HH:MM:SS + Reactor HH:MM)
+    // Live Date (Header)
     function updateHeaderClock() {
       const now = new Date();
       const dateEl = document.getElementById('header-date');
-      const timeEl = document.getElementById('header-time');
-      const rxClockEl = document.getElementById('rx-clock');
       if (dateEl) {
         const weekday = new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(now);
         const day = String(now.getDate()).padStart(2, '0');
         const month = String(now.getMonth() + 1).padStart(2, '0');
         const year = now.getFullYear();
         dateEl.textContent = `${weekday}, ${day}.${month}.${year}`;
-      }
-      if (timeEl) {
-        const isMobileClock = window.matchMedia('(max-width: 767px)').matches;
-        timeEl.textContent = now.toLocaleTimeString('he-IL', {
-          hour: '2-digit',
-          minute: '2-digit',
-          ...(isMobileClock ? {} : { second: '2-digit' }),
-          hour12: false,
-        });
-      }
-      if (rxClockEl) {
-        rxClockEl.textContent = now.toLocaleTimeString('he-IL', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        });
       }
     }
 
@@ -3840,7 +3816,7 @@
     syncPreferencesUI();
     syncThemeCards();
     updateHeaderClock();
-    setInterval(updateHeaderClock, 1000);
+    setInterval(updateHeaderClock, 60000);
     const initialPath = window.location.hash.replace('#', '') || 'home';
     navigateTo(initialPath, false, true);
     document.addEventListener('DOMContentLoaded', () => {
