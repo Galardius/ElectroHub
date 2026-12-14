@@ -5,8 +5,9 @@ import react from '@vitejs/plugin-react';
 import {defineConfig} from 'vite';
 import { cloudflare } from "@cloudflare/vite-plugin";
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, isPreview }) => ({
   publicDir: 'public',
+  ...(isPreview ? { build: { outDir: '.cloudflare/output/v1/workers/default/assets' } } : {}),
   plugins: [
     react(),
     ...(command === 'build' ? [cloudflare()] : []),
