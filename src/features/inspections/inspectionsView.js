@@ -6,7 +6,7 @@
  */
 
 import { esc, formatDateOnly } from '../../shared/utils/formatters.js';
-import { loadStore, saveStore } from '../../shared/utils/storage.js';
+import { readStoredRecords, saveStore } from '../../shared/utils/storage.js';
 import { getContent } from '../../core/contentStore.js';
 import { renderBell } from '../../core/notifications.js';
 
@@ -445,11 +445,29 @@ export function initInspectionsView() {
     };
   }
 
+  function storageReadMessage(status) {
+    return status === 'invalid' ? ip.storageInvalidError : ip.storageReadError;
+  }
+
+  function showArchiveError(listEl, message) {
+    const error = document.createElement('p');
+    error.setAttribute('role', 'alert');
+    error.textContent = message;
+    listEl.prepend(error);
+  }
+
   function renderInspectionArchive() {
     const listEl = document.getElementById('insp-archive-list');
     const countEl = document.getElementById('insp-archive-count');
     if (!listEl) return;
-    const history = loadStore('electrohub_field_insp_history');
+    const result = readStoredRecords('electrohub_field_insp_history');
+    if (result.status !== 'ok') {
+      if (countEl) countEl.textContent = '—';
+      listEl.replaceChildren();
+      showArchiveError(listEl, storageReadMessage(result.status));
+      return;
+    }
+    const history = result.records;
     if (countEl) countEl.textContent = String(history.length);
     if (!history.length) {
       listEl.innerHTML =
@@ -487,15 +505,28 @@ export function initInspectionsView() {
     const printBtn = e.target.closest('[data-arch-print]');
     if (printBtn) {
       const idx = Number(printBtn.getAttribute('data-arch-print'));
-      const history = loadStore('electrohub_field_insp_history');
-      if (history[idx]) printDesktopInspection(history[idx]);
+      const result = readStoredRecords('electrohub_field_insp_history');
+      if (result.status !== 'ok') {
+        renderInspectionArchive();
+      } else if (result.records[idx]) {
+        printDesktopInspection(result.records[idx]);
+      }
       return;
     }
     const delBtn = e.target.closest('[data-arch-del]');
     if (delBtn) {
       const idx = Number(delBtn.getAttribute('data-arch-del'));
-      const history = loadStore('electrohub_field_insp_history').filter((_, i) => i !== idx);
-      saveStore('electrohub_field_insp_history', history);
+      const result = readStoredRecords('electrohub_field_insp_history');
+      if (result.status !== 'ok') {
+        renderInspectionArchive();
+        return;
+      }
+      const history = result.records.filter((_, i) => i !== idx);
+      if (!saveStore('electrohub_field_insp_history', history)) {
+        renderInspectionArchive();
+        showArchiveError(archiveListEl, ip.archiveDeleteError);
+        return;
+      }
       renderInspectionArchive();
     }
   });
@@ -504,6 +535,7 @@ export function initInspectionsView() {
   window.addEventListener('eh-field-storage-sync', renderInspectionArchive);
 
   const feedbackEl = document.getElementById('insp-feedback');
+  feedbackEl?.setAttribute('role', 'status');
   function showFeedback(msg) {
     if (!feedbackEl) return;
     feedbackEl.textContent = msg;
@@ -512,38 +544,52 @@ export function initInspectionsView() {
 
   saveDraftBtn?.addEventListener('click', () => {
     if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
-    const drafts = loadStore('electrohub_drafts');
-    drafts.push({ title: selectedForm.title, date: formatDateOnly() });
-    saveStore('electrohub_drafts', drafts);
+    const result = readStoredRecords('electrohub_drafts');
+    if (result.status !== 'ok') {
+      showFeedback(storageReadMessage(result.status));
+      return;
+    }
+    const drafts = [...result.records, { title: selectedForm.title, date: formatDateOnly() }];
+    if (!saveStore('electrohub_drafts', drafts)) {
+      showFeedback(ip.draftWriteError);
+      return;
+    }
     renderBell();
     showFeedback(ip.draftSavedMessage || 'הטיוטה נשמרה בהצלחה');
   });
 
   signFinishBtn?.addEventListener('click', () => {
     if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    const history = readStoredRecords('electrohub_field_insp_history');
+    if (history.status !== 'ok') {
+      showFeedback(storageReadMessage(history.status));
+      return;
+    }
     const stamp = formatDateOnly();
-    if (dateInput) dateInput.value = stamp;
-    const defects = loadStore('electrohub_defects');
-    let defectCount = 0;
-    checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => {
-      if (btn.getAttribute('data-status') === 'defect') {
-        defectCount++;
-        const unit = btn.getAttribute('data-unit') || '';
-        const col = btn.getAttribute('data-col') || '';
-        defects.push({ item: unit ? `${unit} · ${col}` : col, date: stamp });
-      }
-    });
-    saveStore('electrohub_defects', defects);
-
     const record = collectCurrentDesktopInspection(stamp);
-    const history = loadStore('electrohub_field_insp_history');
-    history.unshift(record);
-    saveStore('electrohub_field_insp_history', history);
+    if (!saveStore('electrohub_field_insp_history', [record, ...history.records])) {
+      showFeedback(ip.inspectionWriteError);
+      return;
+    }
+    if (dateInput) dateInput.value = stamp;
+
+    // The signed record includes every finding even if updating the bell fails.
+    const newDefects = record.items
+      .filter((item) => item.status === 'defect')
+      .map((item) => ({ item: item.label, date: stamp }));
+    let defectsSaved = true;
+    if (newDefects.length) {
+      const defects = readStoredRecords('electrohub_defects');
+      defectsSaved = defects.status === 'ok' &&
+        saveStore('electrohub_defects', [...defects.records, ...newDefects]);
+    }
     renderInspectionArchive();
     renderBell();
 
-    if (defectCount > 0) {
-      showFeedback((ip.signedDefectsTemplate || '').replace('{count}', String(defectCount)));
+    if (!defectsSaved) {
+      showFeedback(ip.defectsWriteWarning);
+    } else if (newDefects.length) {
+      showFeedback((ip.signedDefectsTemplate || '').replace('{count}', String(newDefects.length)));
     } else {
       showFeedback(ip.signedOkMessage || 'הביקורת נחתמה ונשמרה בהצלחה');
     }
