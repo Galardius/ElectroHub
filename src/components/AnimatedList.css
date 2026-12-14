@@ -8,7 +8,7 @@
 }
 
 .eh-animated-list {
-  max-height: 516px;
+  max-height: 520px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

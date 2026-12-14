@@ -6,12 +6,13 @@ export const AnimatedItem = ({
   children,
   delay = 0,
   index,
+  rootRef,
   onMouseEnter,
   onClick,
   className = '',
 }) => {
   const ref = useRef(null);
-  const inView = useInView(ref, { amount: 0.25, once: false });
+  const inView = useInView(ref, { root: rootRef, amount: 0.15, once: false });
 
   return (
     <motion.div
@@ -19,8 +20,8 @@ export const AnimatedItem = ({
       data-index={index}
       onMouseEnter={onMouseEnter}
       onClick={onClick}
-      initial={{ scale: 0.7, opacity: 0 }}
-      animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.7, opacity: 0 }}
+      initial={index < 10 ? { scale: 1, opacity: 1 } : { scale: 0.94, opacity: 0 }}
+      animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.94, opacity: 0.45 }}
       transition={{ duration: 0.2, delay }}
       className={className}
     >
@@ -51,7 +52,7 @@ const AnimatedList = ({
   const updateGradients = useCallback((el) => {
     if (!el) return;
     const { scrollTop, scrollHeight, clientHeight } = el;
-    setTopGradientOpacity(Math.min(scrollTop / 50, 1));
+    setTopGradientOpacity(scrollTop <= 2 ? 0 : Math.min(scrollTop / 50, 1));
     const bottomDistance = scrollHeight - (scrollTop + clientHeight);
     setBottomGradientOpacity(
       scrollHeight <= clientHeight ? 0 : Math.min(bottomDistance / 50, 1)
@@ -80,6 +81,9 @@ const AnimatedList = ({
   );
 
   useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
     updateGradients(listRef.current);
   }, [items, updateGradients]);
 
@@ -149,8 +153,9 @@ const AnimatedList = ({
           return (
             <AnimatedItem
               key={key}
-              delay={Math.min(index * 0.03, 0.18)}
+              delay={Math.min(index * 0.025, 0.15)}
               index={index}
+              rootRef={listRef}
               onMouseEnter={() => handleItemMouseEnter(index)}
               onClick={() => handleItemClick(item, index)}
               className={itemClassName}

@@ -5,24 +5,23 @@
 .eh-contacts-hud {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
   width: 100%;
 }
 
-/* Sticky Category Filter Bar + Compact Search */
+/* Open HUD Sticky Category Filter Bar + Inline Search */
 .eh-contacts-sticky-bar {
   position: sticky;
-  top: 64px;
-  z-index: 25;
+  top: 0;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--eh-radius-inner, 14px);
-  border: 1px solid var(--eh-border-subtle);
-  background: color-mix(in srgb, var(--eh-bg-primary) 86%, transparent);
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--eh-border-subtle);
+  background: color-mix(in srgb, var(--eh-bg-primary) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -144,7 +143,6 @@
 /* Open HUD Accordion List (1px hairline dividers, no nested boxes) */
 .eh-contacts-accordion-root {
   width: 100%;
-  border-top: 1px solid var(--eh-border-subtle);
 }
 
 .eh-contact-row {
@@ -166,13 +164,13 @@
 }
 
 .eh-contact-trigger {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(150px, 1.1fr) minmax(0, 1.8fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: 100%;
   height: 60px;
-  padding-inline: 12px;
+  padding-inline: 10px;
   border: 0;
   background: transparent;
   color: var(--eh-text-primary);
@@ -185,11 +183,16 @@
   outline-offset: -2px;
 }
 
-.eh-contact-start {
+.eh-contact-col-vendor {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.eh-contact-col-scope {
+  display: flex;
+  align-items: center;
   min-width: 0;
 }
 
@@ -204,10 +207,11 @@
 .eh-contact-title {
   font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--eh-text-primary);
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .eh-contact-scope {
@@ -218,12 +222,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
+  width: 100%;
 }
 
-.eh-contact-end {
+.eh-contact-col-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -426,7 +431,7 @@
 @media (max-width: 767px) {
   .eh-contacts-sticky-bar {
     top: 54px;
-    padding: 8px 10px;
+    padding: 8px 4px;
   }
 
   .eh-contacts-search-box {
@@ -435,7 +440,8 @@
   }
 
   .eh-contact-trigger {
-    padding-inline: 8px;
+    grid-template-columns: minmax(110px, 1fr) minmax(0, 1.1fr) auto;
+    padding-inline: 6px;
     gap: 8px;
   }
 

@@ -259,18 +259,21 @@ export default function ContactsView() {
                   <Accordion.Header asChild>
                     <div className="eh-contact-header">
                       <Accordion.Trigger className="eh-contact-trigger">
-                        <div className="eh-contact-start">
+                        <div className="eh-contact-col-vendor">
                           <span className="eh-contact-domain-icon" aria-hidden="true">
                             <DomainIcon size={16} strokeWidth={1.75} />
                           </span>
                           <span className="eh-contact-title">{c.title}</span>
+                        </div>
+
+                        <div className="eh-contact-col-scope">
                           <span className="eh-contact-scope">
                             {c.domain}
                             {c.meta ? ` · ${c.meta}` : ''}
                           </span>
                         </div>
 
-                        <div className="eh-contact-end">
+                        <div className="eh-contact-col-actions">
                           {hasPhone ? (
                             <bdi dir="ltr" className="eh-contact-phone-preview">
                               {primaryPhone}
