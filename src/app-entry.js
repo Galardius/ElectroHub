@@ -19,7 +19,7 @@ import './styles/print.css';
 import { applyCommittedTokensOnBoot } from './features/settings/tokens/designTokens.js';
 
 // 3. Core shell modules
-import { initContentStore } from './core/contentStore.js';
+import { getContent, initContentStore } from './core/contentStore.js';
 import { initNotifications } from './core/notifications.js';
 import { initFloatingNav } from './core/navigation.js';
 import { initDrawer } from './core/drawer.js';
@@ -40,6 +40,7 @@ import {
 } from './features/contacts/contactsView.js';
 import { initDocumentsView } from './features/documents/documentsView.js';
 import { initInspectionsView } from './features/inspections/inspectionsView.js';
+import { initExternalMaintenance } from './features/inspections/externalMaintenance.js';
 
 // Ensure saved Design Tokens Studio overrides sit after bundled stylesheets
 applyCommittedTokensOnBoot();
@@ -60,6 +61,7 @@ initFaultsView();
 initContactsView();
 initDocumentsView();
 initInspectionsView();
+initExternalMaintenance(getContent().externalMaintenance);
 initThemePreferences();
 initSmartSearch();
 

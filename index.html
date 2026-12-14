@@ -499,6 +499,36 @@
               </div>
               <div id="insp-archive-list" class="flex flex-col gap-2.5"></div>
             </div>
+            <section aria-labelledby="external-maintenance-heading" class="no-print eh-section-block pt-4 border-t border-[var(--eh-border)]">
+              <h2 id="external-maintenance-heading" class="eh-section-title"></h2>
+              <form id="external-maintenance-form" class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-1">
+                  <label id="external-maintenance-kind-label" for="external-maintenance-kind"></label>
+                  <select id="external-maintenance-kind" class="min-h-[44px] rounded-lg bg-[var(--eh-surface-card)]" required></select>
+                </div>
+                <div class="grid gap-1">
+                  <label id="external-maintenance-equipment-label" for="external-maintenance-equipment"></label>
+                  <input id="external-maintenance-equipment" class="min-h-[44px] rounded-lg bg-[var(--eh-surface-card)]" required>
+                </div>
+                <div class="grid gap-1">
+                  <label id="external-maintenance-date-label" for="external-maintenance-date"></label>
+                  <input id="external-maintenance-date" type="date" dir="ltr" class="min-h-[44px] rounded-lg bg-[var(--eh-surface-card)]" required>
+                </div>
+                <div class="grid gap-1 min-w-0">
+                  <label id="external-maintenance-file-label" for="external-maintenance-file"></label>
+                  <input id="external-maintenance-file" class="max-w-full" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+                </div>
+                <button id="external-maintenance-save" type="submit" class="eh-btn-primary justify-self-start"></button>
+              </form>
+              <ul id="external-maintenance-reports" class="divide-y divide-[var(--eh-border)]"></ul>
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="external-maintenance-export" type="button" class="eh-btn-secondary"></button>
+                <label id="external-maintenance-restore-label" for="external-maintenance-restore-file"></label>
+                <input id="external-maintenance-restore-file" class="max-w-full" type="file" accept=".json,application/json">
+                <span id="external-maintenance-restore-action" hidden><button id="external-maintenance-restore" type="button" class="eh-btn-secondary"></button></span>
+              </div>
+              <p id="external-maintenance-status" class="text-label-md" role="status"></p>
+            </section>
           </section>
 
           <!-- DYNAMIC BRANCH / SUB-PAGE VIEW -->
