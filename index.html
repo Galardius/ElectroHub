@@ -256,7 +256,7 @@
                   aria-expanded="false"
                   title="הדפסת לוח טיפולים (A4)"
                 >
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">print</span>
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
                 </button>
                 <div id="schedule-print-menu" class="eh-cal-print-menu" role="menu" aria-hidden="true">
                   <button type="button" role="menuitem" class="eh-cal-print-opt" data-cal-print-mode="quarter">
@@ -425,7 +425,15 @@
                 </div>
               </header>
 
-              <div class="no-print grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-3">
+              <!-- Mobile-only 3-process selector (<768px) -->
+              <div id="insp-mobile-tabs" class="eh-insp-mobile-tabs no-print" role="tablist" aria-label="תהליכי ביקורת">
+                <button type="button" role="tab" aria-selected="true" data-insp-tab="perform" class="eh-insp-mobile-tab is-active">ביצוע ביקורת</button>
+                <button type="button" role="tab" aria-selected="false" data-insp-tab="archive" class="eh-insp-mobile-tab">ארכיון</button>
+                <button type="button" role="tab" aria-selected="false" data-insp-tab="external" class="eh-insp-mobile-tab">טיפולים חיצוניים</button>
+              </div>
+
+              <div id="insp-perform-panel" class="flex flex-col gap-3">
+                <div class="no-print grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-3">
                 <div class="col-span-2 md:col-span-1 flex flex-col gap-1.5">
                   <span class="font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">טופס ביקורת</span>
                   <button id="insp-form-btn" type="button" class="w-full min-h-[44px] sm:min-h-[42px] rounded-[12px] bg-[var(--eh-surface-card)] border border-[var(--eh-border-subtle)] hover:border-[var(--eh-accent)] text-light-on-surface dark:text-dark-on-surface px-3.5 font-body text-body-md flex items-center justify-between gap-2 transition-colors text-right">
@@ -476,6 +484,7 @@
                   <button id="print-binder-btn" type="button" class="eh-btn-secondary"></button>
                 </div>
               </div>
+              </div>
             </div>
 
             <!-- Modal Picker for Form & Technician Selection -->
@@ -499,7 +508,7 @@
               </div>
               <div id="insp-archive-list" class="flex flex-col gap-2.5"></div>
             </div>
-            <section aria-labelledby="external-maintenance-heading" class="no-print eh-section-block pt-4 border-t border-[var(--eh-border)]">
+            <section id="external-maintenance-section" aria-labelledby="external-maintenance-heading" class="no-print eh-section-block pt-4 border-t border-[var(--eh-border)]">
               <h2 id="external-maintenance-heading" class="eh-section-title"></h2>
               <form id="external-maintenance-form" class="grid gap-3 sm:grid-cols-2">
                 <div class="grid gap-1">

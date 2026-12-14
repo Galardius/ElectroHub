@@ -41,12 +41,41 @@ function isMobileViewport() {
   return window.matchMedia('(max-width: 767px)').matches;
 }
 
+const MOBILE_SCOPES = [
+  { id: 'today', label: 'היום' },
+  { id: 'week', label: 'השבוע' },
+  { id: 'month', label: 'החודש' },
+  { id: 'year', label: 'השנה' },
+];
+
+function getWeekFromDay(day) {
+  return Math.min(4, Math.max(1, Math.ceil((Number(day) || 1) / 7)));
+}
+
+function getShiftedJerusalemDate(dayOffset = 0) {
+  const base = new Date(Date.now() + dayOffset * 86400000);
+  const parts = getJerusalemDateParts(base);
+  const d = String(parts.day).padStart(2, '0');
+  const m = String(parts.monthNumber).padStart(2, '0');
+  return {
+    ...parts,
+    displayDate: `${d}/${m}/${parts.year}`,
+    isoDate: `${parts.year}-${m}-${d}`,
+  };
+}
+
 const state = {
   initialized: false,
   model: null,
   today: null,
   selectedQuarter: 'q1',
   selectedMonth: 0,
+  mobileScope: 'week',
+  mobileDayOffset: 0,
+  mobileWeekMonth: 0,
+  mobileWeekNum: 1,
+  mobileYear: new Date().getFullYear(),
+  mobileHasEntries: true,
   transitionDir: '', // '' | 'next' | 'prev'
   activeEntry: null,
   activeAnchorEl: null,
@@ -62,6 +91,11 @@ function ensureInitialPeriod() {
   if (!state.initialized) {
     state.selectedQuarter = today.quarterKey;
     state.selectedMonth = today.monthIndex;
+    state.mobileScope = 'week';
+    state.mobileDayOffset = 0;
+    state.mobileWeekMonth = today.monthIndex;
+    state.mobileWeekNum = getWeekFromDay(today.day);
+    state.mobileYear = today.year;
     state.initialized = true;
   }
 }
@@ -216,14 +250,79 @@ function renderDesktopCalendar() {
   `;
 }
 
+function renderInlineActivity(entry) {
+  state.entryLookup.set(entry.entryKey, entry);
+  const isActive = state.activeEntry && state.activeEntry.entryKey === entry.entryKey;
+  const noteText = entry.notes.length ? entry.notes.join(' · ') : '';
+  const weekText = entry.week ? `שבוע ${entry.week}` : 'לפי תיאום';
+  const typeSummary = entry.typeLabels.join(', ') || entry.dots.map((d) => DOT_LABELS[d] || '').join(', ');
+  const ariaLabel = `${entry.groupName} — ${entry.monthName}, ${weekText}, ${typeSummary}`;
+
+  return `
+    <button
+      type="button"
+      class="eh-task-inline${isActive ? ' is-active' : ''}"
+      data-cal-entry="${esc(entry.entryKey)}"
+      aria-haspopup="dialog"
+      aria-expanded="${isActive}"
+      aria-label="${esc(ariaLabel)}"
+    >
+      <span class="eh-task-inline-core">
+        ${renderDotsHtml(entry.dots)}
+        <span class="eh-task-inline-name">${esc(entry.groupName)}</span>
+      </span>
+      ${noteText ? `<span class="eh-task-inline-note">(${esc(noteText)})</span>` : ''}
+    </button>
+  `;
+}
+
+function renderInlineWeekGroup(label, entries) {
+  if (!entries.length) return '';
+  return `
+    <div class="eh-tasks-group">
+      <h3 class="eh-tasks-group-title">${esc(label)}</h3>
+      <div class="eh-task-inline-list">${entries.map(renderInlineActivity).join('')}</div>
+    </div>
+  `;
+}
+
+function renderMobileScopeBar() {
+  return `
+    <div class="eh-tasks-segmented" role="tablist" aria-label="טווח זמן למשימות">
+      ${MOBILE_SCOPES.map((s) => {
+        const active = state.mobileScope === s.id;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active}"
+            data-task-scope="${s.id}"
+            class="eh-tasks-seg-btn${active ? ' is-active' : ''}"
+          >${esc(s.label)}</button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderMobilePeriodNav(label, isCurrent, stepAttr) {
+  return `
+    <div class="eh-cal-mobile-head">
+      <button type="button" class="eh-cal-mobile-arrow" ${stepAttr}="-1" aria-label="תקופה קודמת">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+      </button>
+      <h2 class="eh-cal-mobile-month${isCurrent ? ' is-current-month' : ''}">${esc(label)}</h2>
+      <button type="button" class="eh-cal-mobile-arrow" ${stepAttr}="1" aria-label="תקופה הבאה">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+      </button>
+    </div>
+  `;
+}
+
 function renderMobileCalendar() {
   const container = document.getElementById('schedule-mobile-calendar');
   if (!container || !state.model) return;
 
-  const mCal = buildMonthCalendarWeeks(state.model, state.selectedMonth);
-  if (!mCal) return;
-
-  const isCurrentMonth = state.today && mCal.monthIndex === state.today.monthIndex;
   const animClass =
     state.transitionDir === 'next'
       ? ' is-anim-next'
@@ -231,21 +330,113 @@ function renderMobileCalendar() {
         ? ' is-anim-prev'
         : '';
 
+  let periodNavHtml = '';
+  let bodyHtml = '';
+  let hasEntries = false;
+
+  if (state.mobileScope === 'today') {
+    const targetDay = getShiftedJerusalemDate(state.mobileDayOffset);
+    const isCurrent = state.mobileDayOffset === 0;
+    const prefix = isCurrent ? 'היום · ' : state.mobileDayOffset === 1 ? 'מחר · ' : state.mobileDayOffset === -1 ? 'אתמול · ' : '';
+    periodNavHtml = renderMobilePeriodNav(`${prefix}${targetDay.displayDate}`, isCurrent, 'data-task-day-step');
+
+    const mCal = buildMonthCalendarWeeks(state.model, targetDay.monthIndex);
+    const allMonthEntries = mCal
+      ? [
+          ...mCal.weeks[1],
+          ...mCal.weeks[2],
+          ...mCal.weeks[3],
+          ...mCal.weeks[4],
+          ...mCal.unassigned,
+        ]
+      : [];
+    const exactDaily = allMonthEntries.filter((e) => e.exactDate === targetDay.isoDate);
+    hasEntries = exactDaily.length > 0;
+
+    bodyHtml = hasEntries
+      ? `<div class="eh-task-inline-list">${exactDaily.map(renderInlineActivity).join('')}</div>`
+      : `<div class="eh-tasks-empty-wrap"><p class="eh-tasks-empty-plain">אין משימות להיום</p></div>`;
+  } else if (state.mobileScope === 'week') {
+    const mCal = buildMonthCalendarWeeks(state.model, state.mobileWeekMonth);
+    const entries = mCal ? mCal.weeks[state.mobileWeekNum] || [] : [];
+    const isCurrent =
+      state.today &&
+      state.mobileWeekMonth === state.today.monthIndex &&
+      state.mobileWeekNum === getWeekFromDay(state.today.day);
+
+    const yearLabel = state.today ? state.today.year : state.mobileYear;
+    periodNavHtml = renderMobilePeriodNav(
+      `${mCal ? mCal.monthName : ''} ${yearLabel} · שבוע ${state.mobileWeekNum}`,
+      isCurrent,
+      'data-task-week-step'
+    );
+
+    hasEntries = entries.length > 0;
+    bodyHtml = hasEntries
+      ? `<div class="eh-task-inline-list">${entries.map(renderInlineActivity).join('')}</div>`
+      : `<div class="eh-tasks-empty-wrap"><p class="eh-tasks-empty-plain">אין משימות לשבוע זה</p></div>`;
+  } else if (state.mobileScope === 'month') {
+    const mCal = buildMonthCalendarWeeks(state.model, state.selectedMonth);
+    if (!mCal) return;
+    const isCurrent = state.today && mCal.monthIndex === state.today.monthIndex;
+    const yearLabel = state.today ? state.today.year : state.mobileYear;
+    periodNavHtml = renderMobilePeriodNav(`${mCal.monthName} ${yearLabel}`, isCurrent, 'data-cal-month-step');
+
+    const monthGroupsHtml = [
+      renderInlineWeekGroup('שבוע 1', mCal.weeks[1]),
+      renderInlineWeekGroup('שבוע 2', mCal.weeks[2]),
+      renderInlineWeekGroup('שבוע 3', mCal.weeks[3]),
+      renderInlineWeekGroup('שבוע 4', mCal.weeks[4]),
+      renderInlineWeekGroup('לפי תיאום', mCal.unassigned),
+    ]
+      .filter(Boolean)
+      .join('');
+
+    hasEntries = Boolean(monthGroupsHtml);
+    bodyHtml = hasEntries
+      ? `<div class="eh-tasks-groups">${monthGroupsHtml}</div>`
+      : `<div class="eh-tasks-empty-wrap"><p class="eh-tasks-empty-plain">אין משימות לחודש זה</p></div>`;
+  } else {
+    // 'year': high-density annual scan grouped by month
+    const currentMonthIdx = state.today ? state.today.monthIndex : -1;
+    const isCurrentYear = state.today && state.mobileYear === state.today.year;
+    periodNavHtml = renderMobilePeriodNav(String(state.mobileYear), isCurrentYear, 'data-task-year-step');
+
+    const monthsHtml = Array.from({ length: 12 }, (_, idx) => {
+      const mCal = buildMonthCalendarWeeks(state.model, idx);
+      if (!mCal) return '';
+      const allEntries = [
+        ...mCal.weeks[1],
+        ...mCal.weeks[2],
+        ...mCal.weeks[3],
+        ...mCal.weeks[4],
+        ...mCal.unassigned,
+      ];
+      if (!allEntries.length) return '';
+      hasEntries = true;
+      const isCurr = isCurrentYear && idx === currentMonthIdx;
+      return `
+        <section class="eh-tasks-year-row${isCurr ? ' is-current-month' : ''}" aria-label="${esc(mCal.monthName)}">
+          <h3 class="eh-tasks-year-row-title">${esc(mCal.monthName)}</h3>
+          <div class="eh-task-inline-list">${allEntries.map(renderInlineActivity).join('')}</div>
+        </section>
+      `;
+    })
+      .filter(Boolean)
+      .join('');
+
+    bodyHtml = hasEntries
+      ? `<div class="eh-tasks-year-dense">${monthsHtml}</div>`
+      : `<div class="eh-tasks-empty-wrap"><p class="eh-tasks-empty-plain">אין משימות לשנה זו</p></div>`;
+  }
+
+  state.mobileHasEntries = hasEntries;
+
   container.innerHTML = `
-    <div class="eh-cal-mobile-head">
-      <button type="button" class="eh-cal-mobile-arrow" data-cal-month-step="-1" aria-label="חודש קודם">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
-      </button>
-      <h2 class="eh-cal-mobile-month${isCurrentMonth ? ' is-current-month' : ''}">${esc(mCal.monthName)}</h2>
-      <button type="button" class="eh-cal-mobile-arrow" data-cal-month-step="1" aria-label="חודש הבא">
-        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
-      </button>
-    </div>
-    <div class="eh-cal-mobile-stage${animClass}" data-cal-swipe-zone="true">
-      ${renderMonthColumn(mCal, {
-        includeUnassignedRow: mCal.unassigned.length > 0,
-        showHeader: false,
-      })}
+    ${renderMobileScopeBar()}
+    ${periodNavHtml}
+    <div class="eh-cal-mobile-stage${animClass}" data-cal-swipe-zone="${state.mobileScope === 'year' ? 'false' : 'true'}">
+      ${bodyHtml}
     </div>
   `;
 }
@@ -253,6 +444,12 @@ function renderMobileCalendar() {
 function renderLegend() {
   const legendEl = document.getElementById('schedule-calendar-legend');
   if (!legendEl) return;
+  const hideLegend = isMobileViewport() && !state.mobileHasEntries;
+  legendEl.classList.toggle('hidden', hideLegend);
+  if (hideLegend) {
+    legendEl.innerHTML = '';
+    return;
+  }
   legendEl.innerHTML = LEGEND_ITEMS.map(
     (item) => `
       <span class="eh-cal-legend-item">
@@ -476,9 +673,18 @@ function closePrintMenu() {
   if (state.printMenuOpen) togglePrintMenu(false);
 }
 
+function syncScheduleTitle() {
+  const titleEl = document.getElementById('schedule-title');
+  if (!titleEl || !state.model) return;
+  titleEl.textContent = isMobileViewport()
+    ? 'משימות'
+    : state.model.title || 'תוכנית טיפולים ותחזוקה שנתית';
+}
+
 function renderAll() {
   if (!state.model) return;
   state.entryLookup.clear();
+  syncScheduleTitle();
   renderQuarterNav();
   renderDesktopCalendar();
   renderMobileCalendar();
@@ -506,6 +712,23 @@ function selectQuarter(nextQuarterKey) {
   renderAll();
 }
 
+function stepMobileWeek(delta) {
+  const zeroIdx = state.mobileWeekMonth * 4 + (state.mobileWeekNum - 1);
+  const nextIdx = (zeroIdx + delta + 48) % 48;
+  state.transitionDir = delta > 0 ? 'next' : 'prev';
+  state.mobileWeekMonth = Math.floor(nextIdx / 4);
+  state.mobileWeekNum = (nextIdx % 4) + 1;
+  closeDetailOverlay();
+  renderAll();
+}
+
+function stepMobileDay(delta) {
+  state.transitionDir = delta > 0 ? 'next' : 'prev';
+  state.mobileDayOffset += delta;
+  closeDetailOverlay();
+  renderAll();
+}
+
 function stepMobileMonth(delta) {
   const nextMonth = (state.selectedMonth + delta + 12) % 12;
   state.transitionDir = delta > 0 ? 'next' : 'prev';
@@ -521,6 +744,40 @@ function bindEvents() {
   root.dataset.calBound = 'true';
 
   root.addEventListener('click', (event) => {
+    const scopeBtn = event.target.closest('[data-task-scope]');
+    if (scopeBtn) {
+      const nextScope = scopeBtn.getAttribute('data-task-scope');
+      if (nextScope && nextScope !== state.mobileScope) {
+        state.mobileScope = nextScope;
+        state.transitionDir = '';
+        closeDetailOverlay();
+        renderAll();
+      }
+      return;
+    }
+
+    const dayStepBtn = event.target.closest('[data-task-day-step]');
+    if (dayStepBtn) {
+      stepMobileDay(Number(dayStepBtn.getAttribute('data-task-day-step')) || 0);
+      return;
+    }
+
+    const weekStepBtn = event.target.closest('[data-task-week-step]');
+    if (weekStepBtn) {
+      stepMobileWeek(Number(weekStepBtn.getAttribute('data-task-week-step')) || 0);
+      return;
+    }
+
+    const yearStepBtn = event.target.closest('[data-task-year-step]');
+    if (yearStepBtn) {
+      const delta = Number(yearStepBtn.getAttribute('data-task-year-step')) || 0;
+      state.transitionDir = delta > 0 ? 'next' : 'prev';
+      state.mobileYear += delta;
+      closeDetailOverlay();
+      renderAll();
+      return;
+    }
+
     const qBtn = event.target.closest('[data-cal-quarter]');
     if (qBtn) {
       selectQuarter(qBtn.getAttribute('data-cal-quarter'));
@@ -586,8 +843,11 @@ function bindEvents() {
       const dx = event.changedTouches[0].clientX - touchStartX;
       const dy = event.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) < 48 || Math.abs(dy) > Math.abs(dx) * 0.8) return;
-      // RTL reading order: next month sits to the left, so swiping right (dx > 0) reveals next month
-      stepMobileMonth(dx > 0 ? 1 : -1);
+      // RTL reading order: next period sits to the left, so swiping right (dx > 0) reveals next period
+      const dir = dx > 0 ? 1 : -1;
+      if (state.mobileScope === 'today') stepMobileDay(dir);
+      else if (state.mobileScope === 'week') stepMobileWeek(dir);
+      else if (state.mobileScope === 'month') stepMobileMonth(dir);
     },
     { passive: true }
   );
@@ -640,6 +900,8 @@ function bindEvents() {
     window.addEventListener(
       'resize',
       () => {
+        syncScheduleTitle();
+        renderLegend();
         if (!state.activeEntry) return;
         const layer = document.getElementById('schedule-detail-layer');
         const panelEl = layer?.querySelector('.eh-cal-detail-panel');
@@ -681,9 +943,9 @@ export function initScheduleController() {
     bindScheduleBrowserPrint(() => ({
       model: state.model,
       state: {
-        viewMode: isMobileViewport() ? 'month' : 'quarter',
+        viewMode: isMobileViewport() ? (state.mobileScope === 'year' ? 'year' : 'month') : 'quarter',
         selectedQuarter: state.selectedQuarter,
-        selectedMonth: state.selectedMonth,
+        selectedMonth: state.mobileScope === 'week' ? state.mobileWeekMonth : state.selectedMonth,
         selectedWeek: 'all',
       },
     }));

@@ -9,6 +9,15 @@ import { esc as escHtml, normalizeText } from '../../shared/utils/formatters.js'
 
 const RECENT_KEY = 'electrohub_recent_searches';
 
+export const SEARCH_CATEGORIES = [
+  { id: 'all', label: 'הכל' },
+  { id: 'contacts', label: 'ספקים' },
+  { id: 'equipment', label: 'ציוד' },
+  { id: 'faults', label: 'תקלות' },
+  { id: 'documents', label: 'מסמכים' },
+  { id: 'nav', label: 'ניווט' },
+];
+
 const CATEGORY_META = [
   { id: 'all', label: 'הכל' },
   { id: 'contacts', label: 'ספקים ואנשי קשר' },
@@ -17,6 +26,46 @@ const CATEGORY_META = [
   { id: 'documents', label: 'מסמכים' },
   { id: 'nav', label: 'ניווט וענפים' },
 ];
+
+let cachedIndex = null;
+
+export function querySearchIndex(rawQuery, activeCat = 'all') {
+  const rawQ = String(rawQuery || '').trim();
+  const normQ = normalizeText(rawQ);
+  const terms = normQ ? normQ.split(' ').filter(Boolean) : [];
+  if (!terms.length) {
+    return { matches: [], counts: { all: 0 } };
+  }
+
+  if (!cachedIndex || !cachedIndex.length) {
+    cachedIndex = buildSearchIndex();
+  }
+
+  const scored = [];
+  const counts = { all: 0 };
+  SEARCH_CATEGORIES.slice(1).forEach((c) => {
+    counts[c.id] = 0;
+  });
+
+  for (const item of cachedIndex) {
+    if (!terms.every((t) => item.searchText.includes(t))) continue;
+    counts.all++;
+    counts[item.category] = (counts[item.category] || 0) + 1;
+    if (activeCat !== 'all' && item.category !== activeCat) continue;
+
+    const normTitle = normalizeText(item.title);
+    let score = 1;
+    if (normTitle.startsWith(normQ)) score += 5;
+    else if (normTitle.includes(normQ)) score += 3;
+    scored.push({ item, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return {
+    matches: scored.slice(0, 30).map((s) => s.item),
+    counts,
+  };
+}
 
 function buildSearchIndex() {
   const content = window.ELECTROHUB_CONTENT;

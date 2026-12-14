@@ -233,22 +233,31 @@ html.dark #activePill {
 
 @media (max-width: 767px) {
   .eh-floating-header {
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 4px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
   }
-  .eh-floating-header-row {
-    gap: var(--eh-space-2, 8px);
+  .eh-floating-header #floating-pill-nav,
+  .eh-floating-header .eh-floating-utility #bell-btn {
+    display: none;
   }
-  .floating-hud-bar {
-    height: max(42px, var(--eh-nav-height, 44px));
-    padding: 3px;
+  .eh-floating-header #bell-dropdown {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    inset-inline-start: 16px;
+    inset-inline-end: auto;
+    max-width: calc(100vw - 32px);
+    z-index: 60;
+    pointer-events: auto;
   }
-  .hud-text-tab {
-    font-size: calc(var(--eh-font-size-label, 14px) - 1px);
-    padding-inline: 11px;
-  }
-  .hud-icon-btn {
-    width: 42px;
-    height: 42px;
+  #workspace-views {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 }
 

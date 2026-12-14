@@ -144,7 +144,49 @@ export function initInspectionsView() {
     : [];
 
   const markAllBtn = document.getElementById('mark-all-ok-btn');
+  const titleEl = document.getElementById('insp-title');
   const dateInput = document.getElementById('insp-date');
+
+  const syncMobileInspectionsChrome = () => {
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    if (titleEl) {
+      titleEl.textContent = mobile
+        ? 'ביקורות'
+        : ip.pageTitle || 'ביצוע ביקורת תקופתית לציוד ומערכות אלקטרו-מכניקה';
+    }
+  };
+  syncMobileInspectionsChrome();
+  window.addEventListener('resize', syncMobileInspectionsChrome, { passive: true });
+
+  const mobileTabsEl = document.getElementById('insp-mobile-tabs');
+  const performPanel = document.getElementById('insp-perform-panel');
+  const archiveSection = document.getElementById('insp-archive-section');
+  const externalSection = document.getElementById('external-maintenance-section');
+  let activeMobileTab = 'perform';
+
+  const applyMobileInspectionsTab = (tabId) => {
+    activeMobileTab = tabId || 'perform';
+    if (mobileTabsEl) {
+      mobileTabsEl.querySelectorAll('[data-insp-tab]').forEach((btn) => {
+        const isAct = btn.getAttribute('data-insp-tab') === activeMobileTab;
+        btn.classList.toggle('is-active', isAct);
+        btn.setAttribute('aria-selected', String(isAct));
+      });
+    }
+    if (performPanel) performPanel.classList.toggle('eh-insp-mobile-hidden', activeMobileTab !== 'perform');
+    if (archiveSection) archiveSection.classList.toggle('eh-insp-mobile-hidden', activeMobileTab !== 'archive');
+    if (externalSection) externalSection.classList.toggle('eh-insp-mobile-hidden', activeMobileTab !== 'external');
+    if (markAllBtn) markAllBtn.classList.toggle('eh-insp-mobile-hidden', activeMobileTab !== 'perform');
+  };
+
+  if (mobileTabsEl) {
+    applyMobileInspectionsTab('perform');
+    mobileTabsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-insp-tab]');
+      if (!btn) return;
+      applyMobileInspectionsTab(btn.getAttribute('data-insp-tab'));
+    });
+  }
   const notesLabel = document.getElementById('insp-notes-label');
   const notesInput = document.getElementById('insp-notes');
   const sigLabel = document.getElementById('insp-sig-label');

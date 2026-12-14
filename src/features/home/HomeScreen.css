@@ -263,6 +263,15 @@ html.dark .rx-brand-sheen {
 /* ==========================================================================
    04. CENTERED CAPSULE GLOBAL SEARCH BAR (RTL-AWARE FLEX, ZERO OVERLAP)
    ========================================================================== */
+.rx-search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: var(--eh-search-max-width, 650px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .rx-search {
   position: relative;
   display: flex;
@@ -1551,66 +1560,271 @@ html.eh-reduced-motion .rx-core-arc {
 }
 
 /* ==========================================================================
-   13. MOBILE-FIRST RESPONSIVE REFINEMENTS (< 768px & <= 360px)
+   13. MOBILE FIELD OPERATIONS (< 768px)
    ========================================================================== */
+.rx-mobile-topbar,
+.rx-mobile-field,
+.eh-mobile-bottom-nav,
+.eh-mobile-more-popover {
+  display: none;
+}
+
 @media (max-width: 767px) {
+  .eh-ambient-backdrop {
+    opacity: 0.15;
+  }
+
   .rx-root {
-    gap: 16px;
-    padding-inline: 16px;
-    padding-top: 8px;
-    padding-bottom: 24px;
+    gap: var(--eh-space-3, 12px);
+    padding-inline: var(--eh-space-4, 16px);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: var(--eh-space-4, 16px);
   }
 
   .rx-shell-header-root {
-    padding-top: 8px;
-    padding-bottom: 12px;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: var(--eh-space-2, 8px);
   }
 
   .rx-home-cockpit-root {
-    padding-top: 4px;
-  }
-
-  /* Keep ElectroHub logo visible and compact on mobile as part of the persistent App Shell */
-  .rx-hero-logo-slot {
-    display: flex;
-    margin-bottom: 2px;
-  }
-
-  .rx-brand-emblem {
-    width: 30px;
-    height: 30px;
-  }
-
-  .rx-brand-wordmark {
-    font-size: 22px;
+    padding-top: var(--eh-space-1, 4px);
   }
 
   .rx-header {
-    gap: 14px;
-    padding-top: 4px;
-    padding-bottom: 2px;
+    gap: var(--eh-space-2, 8px);
+    padding-top: 0;
+    padding-bottom: 0;
   }
 
+  /* Hide desktop hero heading/subtitle on mobile */
   .rx-heading {
-    gap: 6px;
-    padding-inline: 4px;
+    display: none;
   }
 
-  .rx-title {
-    font-size: 20px;
-    line-height: 1.3;
+  /* Compact single-row 56px mobile header: borderless Profile + Bell on right (RTL start), ElectroHub on left (RTL end) */
+  .rx-mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 56px;
+    min-height: 56px;
+    gap: var(--eh-space-3, 12px);
   }
 
-  .rx-subtitle {
-    font-size: 13.5px;
-    line-height: 1.45;
+  .rx-mobile-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--eh-space-1, 4px);
+  }
+
+  .rx-mobile-icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--eh-radius-btn, 10px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--eh-text-secondary);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--eh-dur-fast, 140ms) ease;
+  }
+
+  .rx-mobile-icon-btn svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .rx-mobile-icon-btn:active {
+    color: var(--eh-accent);
+  }
+
+  .rx-mobile-icon-btn:focus-visible,
+  .rx-mobile-brand-btn:focus-visible {
+    outline: 2px solid var(--eh-accent);
+    outline-offset: 2px;
+  }
+
+  .rx-mobile-brand-btn {
+    min-height: 44px;
+    padding-inline: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .rx-mobile-brand-btn .rx-brand-wordmark {
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  /* Minimalist, narrow, full-width rounded search bar & Anchored Popover */
+  .rx-search-wrap {
+    max-width: 100%;
+    z-index: 45;
   }
 
   .rx-search {
     max-width: 100%;
-    height: 46px;
-    padding-inline: 16px;
+    width: 100%;
+    height: 38px;
+    padding-inline: var(--eh-space-3, 12px);
+    gap: var(--eh-space-2, 8px);
+    border-radius: var(--eh-radius-pill, 9999px);
+    box-shadow: none;
+  }
+
+  .rx-search.is-focused,
+  .rx-search:focus-within,
+  .rx-search.is-popover-open {
+    transform: none;
+    box-shadow: none;
+    border-color: color-mix(in srgb, var(--eh-accent) 55%, var(--eh-border-subtle));
+  }
+
+  .rx-anchored-search {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    max-height: min(50dvh, 360px);
+    border-radius: 16px;
+    background: var(--eh-surface-card);
+    border: 1px solid var(--eh-border-subtle);
+    box-shadow: var(--eh-shadow-elevated);
+    overflow: hidden;
+  }
+
+  .rx-anchored-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--eh-border-subtle);
+    flex-shrink: 0;
+  }
+
+  .rx-anchored-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    border: 1px solid var(--eh-border-subtle);
+    background: transparent;
+    color: var(--eh-text-secondary);
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .rx-anchored-cat-chip.is-active {
+    background: color-mix(in srgb, var(--eh-accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--eh-accent) 45%, transparent);
+    color: var(--eh-accent);
+    font-weight: 700;
+  }
+
+  .rx-anchored-cat-count {
+    font-family: var(--eh-font-tech, 'Play', monospace);
+    font-size: 11px;
+    opacity: 0.78;
+  }
+
+  .rx-anchored-results {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rx-anchored-row {
+    display: flex;
+    align-items: center;
     gap: 10px;
+    min-height: 44px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: start;
+    transition: background-color var(--eh-dur-fast, 120ms) ease;
+  }
+
+  .rx-anchored-row:active {
+    background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
+  }
+
+  .rx-anchored-badge {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
+    color: var(--eh-accent);
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .rx-anchored-row-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .rx-anchored-row-title {
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--eh-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rx-anchored-row-sub {
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 11.5px;
+    color: var(--eh-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rx-anchored-phone {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--eh-accent);
+    border: 1px solid var(--eh-border-subtle);
+  }
+
+  .rx-anchored-empty {
+    padding: 16px 12px;
+    text-align: center;
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 13px;
+    color: var(--eh-text-secondary);
   }
 
   .rx-search-input[type='search'],
@@ -1618,92 +1832,207 @@ html.eh-reduced-motion .rx-core-arc {
     font-size: 14px;
   }
 
-  .rx-kbd {
+  .rx-kbd,
+  .rx-search-focus-line {
     display: none;
   }
 
-  .rx-dial {
-    width: 196px;
-    height: 196px;
-  }
-
-  .rx-dial::before {
-    width: 180%;
-    height: 180%;
-  }
-
-  .rx-center {
-    padding-bottom: 20px;
-  }
-
-  /* Balanced 2-column x 3-row mobile card grid */
-  .rx-grid {
-    gap: 12px 10px;
-  }
-
-  .rx-col {
-    gap: 10px;
-  }
-
-  .rx-pod {
-    min-height: 122px;
-    padding: 14px 14px 15px;
-    gap: 10px;
-    justify-content: flex-start;
-    border-radius: 13px;
-  }
-
-  /* Hide English technical codes on mobile to prioritize Hebrew title and description */
-  .rx-pod-code {
+  /* Hide desktop Reactor cockpit on <768px */
+  .rx-cockpit {
     display: none;
   }
 
-  .rx-pod-top {
-    justify-content: flex-start;
+  /* Uniform 2x2 Primary Action Cards */
+  .rx-mobile-field {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
   }
 
-  .rx-pod-icon-wrap {
-    width: 26px;
-    height: 26px;
+  .rx-mobile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 128px;
+    padding: 18px 14px;
+    border-radius: var(--eh-radius-inner, 14px);
+    background: var(--eh-surface-card);
+    border: 1px solid var(--eh-border-subtle);
+    color: var(--eh-text-primary);
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      transform var(--eh-dur-fast, 140ms) var(--eh-ease-premium, ease),
+      border-color var(--eh-dur-fast, 140ms) ease,
+      background-color var(--eh-dur-fast, 140ms) ease;
   }
 
-  .rx-cat-svg {
+  .rx-mobile-card:active {
+    transform: scale(0.97);
+    border-color: color-mix(in srgb, var(--eh-accent) 45%, var(--eh-border-subtle));
+  }
+
+  .rx-mobile-card:focus-visible {
+    outline: 2px solid var(--eh-accent);
+    outline-offset: 2px;
+  }
+
+  .rx-mobile-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--eh-accent);
+    background: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--eh-accent) 20%, transparent);
+  }
+
+  .rx-mobile-card-icon .rx-cat-svg {
     width: 24px;
     height: 24px;
   }
 
-  .rx-pod-body {
-    gap: 4px;
-  }
-
-  .rx-pod-title {
+  .rx-mobile-card-title {
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
     font-size: 15.5px;
-    line-height: 1.26;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--eh-text-primary);
   }
 
-  .rx-pod-sub {
-    font-size: 12.5px;
-    line-height: 1.42;
+  /* Native-Style Fixed Bottom Navigation (62px + Safe Area, color-only active state) */
+  .eh-mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
+    min-height: calc(62px + env(safe-area-inset-bottom, 0px));
+    padding: var(--eh-space-1, 4px) var(--eh-space-2, 8px) calc(var(--eh-space-1, 4px) + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--eh-bg-canvas) 95%, var(--eh-surface-card));
+    border-top: 1px solid var(--eh-border-subtle);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
-  /* Reduce decorative complexity on mobile while keeping blueprint subtly visible */
-  .rx-card-spotlight {
-    display: none;
+  .eh-mobile-more-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
   }
 
-  .rx-card-bp-wrap {
-    width: 62%;
-    opacity: 0.065;
+  .eh-mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--eh-space-1, 4px);
+    width: 100%;
+    min-height: 48px;
+    padding: var(--eh-space-1, 4px) 2px;
+    border: 0;
+    background: transparent;
+    color: var(--eh-text-secondary);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--eh-dur-fast, 140ms) ease;
+  }
+
+  .eh-mobile-nav-item.is-active {
+    color: var(--eh-accent);
+  }
+
+  .eh-mobile-nav-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .eh-mobile-nav-label {
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .eh-mobile-nav-item.is-active .eh-mobile-nav-label {
+    font-weight: 700;
+  }
+
+  .eh-mobile-nav-item:focus-visible,
+  .eh-mobile-more-item:focus-visible {
+    outline: 2px solid var(--eh-accent);
+    outline-offset: 2px;
+  }
+
+  /* Compact "עוד" Popover anchored above the More button (no screen dimming) */
+  .eh-mobile-more-popover {
+    position: fixed;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: var(--eh-space-3, 12px);
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(224px, calc(100vw - 24px));
+    padding: 6px;
+    border-radius: var(--eh-radius-btn, 10px);
+    background: var(--eh-surface-card);
+    border: 1px solid var(--eh-border-subtle);
+    box-shadow: var(--eh-shadow-elevated);
+  }
+
+  .eh-mobile-more-item {
+    display: flex;
+    align-items: center;
+    gap: var(--eh-space-3, 12px);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--eh-space-2, 8px) var(--eh-space-3, 12px);
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--eh-text-primary);
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: var(--eh-font-size-base, 14px);
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .eh-mobile-more-item.is-active {
+    color: var(--eh-accent);
+    background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
+    font-weight: 700;
   }
 }
 
-/* Single-column readability fallback only on ultra-narrow viewports */
-@media (max-width: 350px) {
-  .rx-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'center'
-      'right'
-      'left';
+@media (prefers-reduced-motion: reduce) {
+  .rx-mobile-card,
+  .rx-mobile-icon-btn {
+    transition: none;
   }
+  .rx-mobile-card:active,
+  .rx-mobile-icon-btn:active {
+    transform: none;
+  }
+}
+
+html.eh-reduced-motion .rx-mobile-card,
+html.eh-reduced-motion .rx-mobile-icon-btn {
+  transition: none;
+}
+html.eh-reduced-motion .rx-mobile-card:active,
+html.eh-reduced-motion .rx-mobile-icon-btn:active {
+  transform: none;
 }

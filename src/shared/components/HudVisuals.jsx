@@ -638,6 +638,15 @@ export const CardBlueprintBg = memo(function CardBlueprintBg({ categoryId }) {
 
 export const CategoryIcon = memo(function CategoryIcon({ categoryId }) {
   switch (categoryId) {
+    case 'home':
+      return (
+        <svg className="rx-cat-svg rx-cat-home" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4.5 12.2 14 4.5l9.5 7.7v10.3a1.8 1.8 0 0 1-1.8 1.8H6.3a1.8 1.8 0 0 1-1.8-1.8V12.2Z" />
+          <path d="M11 24.3v-7.5h6v7.5" />
+          <circle cx="14" cy="11.5" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+
     case 'schedule':
       return (
         <svg className="rx-cat-svg rx-cat-schedule" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -693,6 +702,17 @@ export const CategoryIcon = memo(function CategoryIcon({ categoryId }) {
           <path d="M16.5 3.5H8.5a2.5 2.5 0 0 0-2.5 2.5v16a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5V9L16.5 3.5Z" />
           <path d="M16.5 3.5V9H22" />
           <path d="M10 14.5h8M10 18.5h5.5" />
+        </svg>
+      );
+
+    case 'qr-scan':
+      return (
+        <svg className="rx-cat-svg rx-cat-qr" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4.5 9V6.3A1.8 1.8 0 0 1 6.3 4.5H9M19 4.5h2.7a1.8 1.8 0 0 1 1.8 1.8V9M23.5 19v2.7a1.8 1.8 0 0 1-1.8 1.8H19M9 23.5H6.3a1.8 1.8 0 0 1-1.8-1.8V19" />
+          <rect x="8.5" y="8.5" width="4" height="4" rx="0.8" />
+          <rect x="15.5" y="8.5" width="4" height="4" rx="0.8" />
+          <rect x="8.5" y="15.5" width="4" height="4" rx="0.8" />
+          <path d="M15.5 15.5h4M15.5 19.5h1.5M19.5 18v1.5" />
         </svg>
       );
 

@@ -856,9 +856,9 @@ html.dark .eh-cal-detail-panel {
    -------------------------------------------------------------------------- */
 @media (max-width: 767px) {
   #view-schedule.eh-cal-page {
-    gap: 12px;
-    padding-top: 2px;
-    padding-bottom: 24px;
+    gap: var(--eh-space-2, 8px);
+    padding-top: 0;
+    padding-bottom: var(--eh-space-4, 16px);
   }
 
   .eh-cal-qbar-wrap,
@@ -869,23 +869,27 @@ html.dark .eh-cal-detail-panel {
   .eh-cal-mobile {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--eh-space-2, 8px);
   }
 
   .eh-cal-page-title {
-    font-size: 19px;
+    font-size: 18px;
+    font-weight: 700;
     padding-inline: 44px;
   }
 
   .eh-cal-print-trigger {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .eh-cal-mobile-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 8px;
   }
 
@@ -895,27 +899,26 @@ html.dark .eh-cal-detail-panel {
     justify-content: center;
     width: 44px;
     height: 44px;
-    border-radius: 12px;
-    border: 1px solid var(--eh-border);
-    background: var(--eh-surface-card);
-    color: var(--eh-text-primary);
+    border: 0;
+    background: transparent;
+    color: var(--eh-text-secondary);
     cursor: pointer;
     flex-shrink: 0;
-    transition: border-color 160ms ease, background-color 160ms ease;
+    touch-action: manipulation;
   }
 
   .eh-cal-mobile-arrow:active {
-    transform: scale(0.96);
+    color: var(--eh-accent);
   }
 
   .eh-cal-mobile-month {
     margin: 0;
     font-family: var(--eh-font-sans, 'Heebo', sans-serif);
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 700;
     color: var(--eh-text-primary);
     text-align: center;
-    flex: 1 1 auto;
+    min-width: 140px;
   }
 
   .eh-cal-mobile-month.is-current-month {
@@ -923,31 +926,11 @@ html.dark .eh-cal-detail-panel {
   }
 
   .eh-cal-mobile-stage.is-anim-next {
-    animation: ehCalSlideNext var(--eh-dur-hover, 220ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+    animation: ehCalSlideNext var(--eh-dur-hover, 180ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .eh-cal-mobile-stage.is-anim-prev {
-    animation: ehCalSlidePrev var(--eh-dur-hover, 220ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
-  }
-
-  .eh-cal-mobile .eh-cal-month {
-    display: flex;
-    flex-direction: column;
-    grid-row: auto;
-    padding: 12px 16px;
-  }
-
-  .eh-cal-mobile .eh-cal-week {
-    padding-block: 10px;
-  }
-
-  .eh-cal-mobile .eh-cal-row {
-    min-height: 44px;
-    padding: 8px 8px;
-  }
-
-  .eh-cal-mobile .eh-cal-row-name {
-    font-size: 15px;
+    animation: ehCalSlidePrev var(--eh-dur-hover, 180ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .eh-cal-detail-close {
@@ -956,12 +939,179 @@ html.dark .eh-cal-detail-panel {
   }
 
   .eh-cal-legend {
-    gap: 8px 18px;
+    gap: 6px 14px;
     padding-top: 4px;
+    opacity: 0.85;
   }
 
   .eh-cal-legend-item {
-    font-size: 13px;
+    font-size: 11.5px;
+  }
+
+  .eh-cal-legend .eh-cal-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  /* Flat Borderless Horizontal Time Range Bar */
+  .eh-tasks-segmented {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--eh-border-subtle);
+  }
+
+  .eh-tasks-seg-btn {
+    position: relative;
+    min-height: 40px;
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--eh-text-secondary);
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--eh-dur-fast, 140ms) ease;
+  }
+
+  .eh-tasks-seg-btn.is-active {
+    color: var(--eh-accent);
+    font-weight: 700;
+  }
+
+  .eh-tasks-seg-btn.is-active::after {
+    content: '';
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--eh-accent);
+  }
+
+  .eh-tasks-seg-btn:focus-visible,
+  .eh-task-inline:focus-visible {
+    outline: 2px solid var(--eh-accent);
+    outline-offset: 2px;
+  }
+
+  /* Inline Flexbox Flow of Treatments (No cards, no borders, no horizontal scroll) */
+  .eh-task-inline-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    width: 100%;
+  }
+
+  .eh-task-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    max-width: 100%;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--eh-text-primary);
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .eh-task-inline-core {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .eh-task-inline-name {
+    font-weight: 400;
+    color: var(--eh-text-primary);
+  }
+
+  .eh-task-inline.is-active .eh-task-inline-name {
+    color: var(--eh-accent);
+  }
+
+  .eh-task-inline-note {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--eh-text-secondary);
+  }
+
+  /* Grouped Month & High-Density Year Views */
+  .eh-tasks-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .eh-tasks-group {
+    padding-top: 8px;
+    border-top: 1px solid var(--eh-border-subtle);
+  }
+
+  .eh-tasks-group:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .eh-tasks-group-title {
+    margin: 0 0 4px;
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--eh-text-secondary);
+  }
+
+  .eh-tasks-year-dense {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .eh-tasks-year-row {
+    padding-top: 6px;
+    border-top: 1px solid var(--eh-border-subtle);
+  }
+
+  .eh-tasks-year-row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .eh-tasks-year-row-title {
+    margin: 0 0 2px;
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--eh-text-secondary);
+  }
+
+  .eh-tasks-year-row.is-current-month .eh-tasks-year-row-title {
+    color: var(--eh-accent);
+  }
+
+  /* Minimal Plain Empty State */
+  .eh-tasks-empty-wrap {
+    padding: 28px 12px;
+    text-align: center;
+  }
+
+  .eh-tasks-empty-plain {
+    margin: 0;
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--eh-text-secondary);
   }
 }
 
