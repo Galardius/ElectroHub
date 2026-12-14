@@ -8,6 +8,22 @@ import { readStoredRecords, saveStore } from '../src/shared/utils/storage.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
+test('official templates identify external activities and keep the team checks and exclusions', () => {
+  const content = loadContent();
+  const forms = content.inspectionForms;
+  const autoclave = forms.find((form) => form.id === 'autoclave-annual');
+  const miele = forms.find((form) => form.id === 'miele-annual');
+  const team = autoclave.columns.filter((column) => column.performedBy !== 'external');
+  assert.equal(team.length, 2);
+  assert.equal(team[0].excludeUnits.length, 2);
+  assert.ok(team.every((column) => column.type === 'check'));
+  assert.equal(autoclave.columns.filter((column) => column.performedBy === 'external').length, 1);
+  assert.ok(miele.columns.every((column) => column.performedBy === 'external'));
+  assert.deepEqual(Object.keys(content.externalMaintenance.kinds), [
+    'chemical-cleaning', 'validation', 'certified-inspection', 'external-service',
+  ]);
+});
+
 function mockInspectionStorage(t) {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const values = new Map();
