@@ -85,6 +85,14 @@ export function createAccessVerifier({
 }
 
 export function createSessionHandler({ verifyAccess, database }) {
+  function readMember(identity) {
+    return database.prepare(`
+      SELECT id, display_name AS name, role
+      FROM team_members
+      WHERE identity_issuer = ? AND identity_subject = ? AND active = 1
+    `).bind(identity.issuer, identity.subject).first();
+  }
+
   return async function handleSession(request) {
     const headers = { 'Cache-Control': 'no-store' };
     if (request.method !== 'GET') {
@@ -96,11 +104,18 @@ export function createSessionHandler({ verifyAccess, database }) {
     }
     let member;
     try {
-      member = await database.prepare(`
-        SELECT id, display_name AS name, role
-        FROM team_members
-        WHERE identity_issuer = ? AND identity_subject = ? AND active = 1
-      `).bind(identity.issuer, identity.subject).first();
+      member = await readMember(identity);
+      if (!member) {
+        // An invitation authorizes the first verified subject for this address only.
+        await database.prepare(`
+          INSERT INTO team_members (id, identity_issuer, identity_subject, email, display_name, role)
+          SELECT ?, identity_issuer, ?, email, display_name, role
+          FROM pilot_invites
+          WHERE identity_issuer = ? AND email = ? AND active = 1
+          ON CONFLICT DO NOTHING
+        `).bind(crypto.randomUUID(), identity.subject, identity.issuer, identity.email).run();
+        member = await readMember(identity);
+      }
     } catch {
       return Response.json({ error: 'session_unavailable' }, { status: 503, headers });
     }

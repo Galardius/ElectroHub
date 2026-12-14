@@ -63,6 +63,43 @@ test('the pilot validates signed Access claims and obtains the role only from th
   assert.equal((await pilotWorker.fetch(request(token), {})).status, 503);
 });
 
+test('a pilot invitation binds only the first verified subject, with its stored role', async (t) => {
+  const sqlite = process.getBuiltinModule?.('node:sqlite');
+  if (!sqlite) {
+    t.skip('The local schema test uses the Node.js SQLite module');
+    return;
+  }
+  const sqliteDb = new sqlite.DatabaseSync(':memory:');
+  t.after(() => sqliteDb.close());
+  for (const migration of ['0001_shared_records.sql', '0002_pilot_invites.sql']) {
+    sqliteDb.exec(fs.readFileSync(path.join(ROOT_DIR, 'migrations', migration), 'utf8'));
+  }
+  const issuer = 'https://fixture.cloudflareaccess.com';
+  const email = 'tech@example.invalid';
+  sqliteDb.prepare('INSERT INTO pilot_invites (identity_issuer,email,display_name,role) VALUES (?,?,?,?)')
+    .run(issuer, email, 'Fixture Technician', 'technician');
+  const database = {
+    prepare(sql) {
+      const query = sqliteDb.prepare(sql);
+      return { bind: (...args) => ({ first: () => query.get(...args), run: () => query.run(...args) }) };
+    },
+  };
+  let identity = { issuer, email: 'outside@example.invalid', subject: 'stranger' };
+  const handle = createSessionHandler({ verifyAccess: async () => identity, database });
+  const request = new Request('https://example.invalid/api/session');
+  assert.equal((await handle(request)).status, 403);
+  identity = { issuer, email, subject: 'first', role: 'system_admin' };
+  const first = await handle(request);
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).member.role, 'technician');
+  identity.subject = 'second';
+  assert.equal((await handle(request)).status, 403);
+  identity.subject = 'first';
+  sqliteDb.prepare('UPDATE team_members SET active = 0 WHERE identity_subject = ?').run('first');
+  assert.equal((await handle(request)).status, 403);
+  assert.equal(sqliteDb.prepare('SELECT count(*) AS count FROM team_members').get().count, 1);
+});
+
 test('the service worker serves hashed build assets from cache when Origin differs', async () => {
   const handlers = {};
   let cachedMatch;
