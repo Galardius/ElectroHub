@@ -180,6 +180,8 @@ export function initInspectionsView() {
   let selectedTech = '';
   let activeDraft = null;
   let signedRecord = null;
+  let signing = false;
+  let archiveLimit = 12;
   let draftDirty = false;
   let draftTimer;
   try {
@@ -307,7 +309,7 @@ export function initInspectionsView() {
     const fBtn = e.target.closest('[data-pick-form]');
     if (fBtn) {
       const id = fBtn.getAttribute('data-pick-form');
-      if ((id === selectedForm?.id && !signedRecord) || !flushDraft()) {
+      if (signing || (id === selectedForm?.id && !signedRecord) || !flushDraft()) {
         closePicker();
         return;
       }
@@ -325,7 +327,7 @@ export function initInspectionsView() {
     if (tBtn) {
       const name = tBtn.getAttribute('data-pick-tech');
       if (AUTHORIZED_TECHS.includes(name)) {
-        if (name === selectedTech || !flushDraft()) {
+        if (signing || name === selectedTech || !flushDraft()) {
           closePicker();
           return;
         }
@@ -345,7 +347,7 @@ export function initInspectionsView() {
   // 3-state cycle: '' -> 'ok' -> 'defect' -> ''
   checklistEl.addEventListener('click', (e) => {
     const btn = e.target.closest('.insp-cell-btn');
-    if (!btn || signedRecord) return;
+    if (!btn || signedRecord || signing) return;
     const cur = btn.getAttribute('data-status') || '';
     const next = cur === '' ? 'ok' : cur === 'ok' ? 'defect' : '';
     applyCellVisual(btn, next);
@@ -353,7 +355,7 @@ export function initInspectionsView() {
   });
 
   markAllBtn?.addEventListener('click', () => {
-    if (signedRecord) return;
+    if (signedRecord || signing) return;
     checklistEl.querySelectorAll('.insp-cell-btn[data-status=""]').forEach((btn) => applyCellVisual(btn, 'ok'));
     scheduleDraftSave();
   });
@@ -387,7 +389,7 @@ export function initInspectionsView() {
     };
 
     const startDraw = (e) => {
-      if (signedRecord) return;
+      if (signedRecord || signing) return;
       pendingSignature = '';
       drawing = true;
       hasSigStroke = true;
@@ -419,7 +421,7 @@ export function initInspectionsView() {
     sigCanvas.addEventListener('touchcancel', endDraw);
 
     sigClearBtn?.addEventListener('click', () => {
-      if (signedRecord) return;
+      if (signedRecord || signing) return;
       ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
       hasSigStroke = false;
       pendingSignature = '';
@@ -477,7 +479,6 @@ export function initInspectionsView() {
     const defectsCount = items.filter((it) => it.status === 'defect').length;
     const cols = selectedForm ? getTeamColumns(selectedForm) : [];
     return {
-      id: `insp-${Date.now()}`,
       formId: selectedForm ? selectedForm.id : '',
       title: selectedForm ? selectedForm.title : '',
       frequency: selectedForm ? selectedForm.frequency || '' : '',
@@ -525,59 +526,55 @@ export function initInspectionsView() {
       return;
     }
     listEl.innerHTML = history
-      .slice(0, 12)
+      .slice(0, archiveLimit)
       .map(
-        (rec, idx) => `
+        (rec) => `
         <div class="soft-card rounded-[12px] border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0 flex-1 flex flex-col gap-0.5">
             <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${esc(rec.title || 'ביקורת')}</span>
             <span class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">
               ${esc(rec.date || '')} · ${esc(rec.tech || 'ללא שם')} · ${rec.defectsCount > 0 ? `${rec.defectsCount} ליקויים` : 'תקין'}
             </span>
+            <bdi dir="ltr" class="text-tech-sm break-all">${esc(rec.id)}</bdi>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-arch-print="${idx}" class="h-8 px-3 rounded-[8px] eh-pill-active font-label text-tech-sm inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity">
+            <button type="button" data-arch-print="${esc(rec.id)}" class="h-8 px-3 rounded-[8px] eh-pill-active font-label text-tech-sm inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity">
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
               <span>הדפס A4</span>
-            </button>
-            <button type="button" data-arch-del="${idx}" aria-label="מחק רשומה מהארכיון" class="h-8 w-8 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
             </button>
           </div>
         </div>
       `
       )
       .join('');
+    if (history.length > archiveLimit) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'eh-btn-secondary self-start';
+      more.textContent = ip.archiveMoreLabel;
+      more.addEventListener('click', () => {
+        archiveLimit += 12;
+        renderInspectionArchive();
+      });
+      listEl.append(more);
+    }
   }
 
   const archiveListEl = document.getElementById('insp-archive-list');
   archiveListEl?.addEventListener('click', (e) => {
     const printBtn = e.target.closest('[data-arch-print]');
-    if (printBtn) {
-      const idx = Number(printBtn.getAttribute('data-arch-print'));
-      const result = readStoredRecords('electrohub_field_insp_history');
-      if (result.status !== 'ok') {
-        renderInspectionArchive();
-      } else if (result.records[idx]) {
-        printDesktopInspection(result.records[idx]);
-      }
+    if (!printBtn) return;
+    const result = readStoredRecords('electrohub_field_insp_history');
+    if (result.status !== 'ok') {
+      renderInspectionArchive();
       return;
     }
-    const delBtn = e.target.closest('[data-arch-del]');
-    if (delBtn) {
-      const idx = Number(delBtn.getAttribute('data-arch-del'));
-      const result = readStoredRecords('electrohub_field_insp_history');
-      if (result.status !== 'ok') {
-        renderInspectionArchive();
-        return;
-      }
-      const history = result.records.filter((_, i) => i !== idx);
-      if (!saveStore('electrohub_field_insp_history', history)) {
-        renderInspectionArchive();
-        showArchiveError(archiveListEl, ip.archiveDeleteError);
-        return;
-      }
+    const record = result.records.find((entry) => entry.id === printBtn.dataset.archPrint);
+    if (record) {
+      printDesktopInspection(record);
+    } else {
       renderInspectionArchive();
+      showArchiveError(archiveListEl, ip.archiveHistoryMissing);
     }
   });
 
@@ -613,7 +610,7 @@ export function initInspectionsView() {
   }
 
   function saveDraft({ automatic = false } = {}) {
-    if (!selectedForm || signedRecord || !AUTHORIZED_TECHS.includes(selectedTech)) return false;
+    if (!selectedForm || signedRecord || signing || !AUTHORIZED_TECHS.includes(selectedTech)) return false;
     const result = readStoredRecords('electrohub_drafts');
     if (result.status !== 'ok') {
       showFeedback(storageReadMessage(result.status));
@@ -652,14 +649,14 @@ export function initInspectionsView() {
   }
 
   function scheduleDraftSave() {
-    if (!selectedForm || signedRecord || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    if (!selectedForm || signedRecord || signing || !AUTHORIZED_TECHS.includes(selectedTech)) return;
     draftDirty = true;
     window.clearTimeout(draftTimer);
     draftTimer = window.setTimeout(flushDraft, 250);
   }
 
   function resumeDraft({ id, index }) {
-    if (!flushDraft()) return;
+    if (signing || !flushDraft()) return;
     const result = readStoredRecords('electrohub_drafts');
     if (result.status !== 'ok') {
       showFeedback(storageReadMessage(result.status));
@@ -670,6 +667,17 @@ export function initInspectionsView() {
       : result.records[index];
     const form = draft && forms.find((candidate) =>
       id ? candidate.id === draft.formId : !draft.id && candidate.title === draft.title);
+    if (id) {
+      const history = readStoredRecords('electrohub_field_insp_history');
+      if (history.status !== 'ok') {
+        showFeedback(storageReadMessage(history.status));
+        return;
+      }
+      if (history.records.some((entry) => entry.sourceDraftId === id)) {
+        showFeedback(ip.archiveAlreadySigned);
+        return;
+      }
+    }
     if (!form || (id && (!AUTHORIZED_TECHS.includes(draft.tech) || draft.schemaVersion !== 1 ||
       !Array.isArray(draft.items) || !Array.isArray(draft.dateValues)))) {
       showFeedback(ip.draftUnavailable);
@@ -736,13 +744,20 @@ export function initInspectionsView() {
     if (document.visibilityState === 'hidden') flushDraft();
   });
 
-  signFinishBtn?.addEventListener('click', () => {
-    if (!selectedForm || signedRecord || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+  signFinishBtn?.addEventListener('click', async () => {
+    if (!selectedForm || signedRecord || signing || !AUTHORIZED_TECHS.includes(selectedTech)) return;
     if (dateInput && (!dateInput.value || !dateInput.validity.valid)) {
       showFeedback(ip.missingInspectionDate);
       return;
     }
-    const record = { ...collectCurrentDesktopInspection(), signedAt: new Date().toISOString() };
+    if (!flushDraft()) return;
+    const draft = activeDraft;
+    const record = {
+      ...collectCurrentDesktopInspection(),
+      id: `insp-${draft?.id || crypto.randomUUID()}`,
+      ...(draft ? { sourceDraftId: draft.id } : {}),
+      signedAt: new Date().toISOString(),
+    };
     if (record.items.some((item) => item.status !== 'ok' && item.status !== 'defect')) {
       showFeedback(ip.missingInspectionChecks);
       return;
@@ -755,9 +770,37 @@ export function initInspectionsView() {
       showFeedback(ip.missingInspectionSignature);
       return;
     }
+    signing = true;
+    for (const control of [dateInput, notesInput, saveDraftBtn, signFinishBtn]) {
+      if (control) control.disabled = true;
+    }
+    try {
+      if (navigator.locks) {
+        await navigator.locks.request('electrohub-inspection-signing', () => storeSignedInspection(record, draft));
+      } else {
+        storeSignedInspection(record, draft);
+      }
+    } catch {
+      showFeedback(signedRecord ? ip.defectsWriteWarning : ip.inspectionWriteError);
+    } finally {
+      signing = false;
+      for (const control of [dateInput, notesInput, saveDraftBtn, signFinishBtn]) {
+        if (control) control.disabled = Boolean(signedRecord);
+      }
+    }
+  });
+
+  function storeSignedInspection(record, draft) {
     const history = readStoredRecords('electrohub_field_insp_history');
     if (history.status !== 'ok') {
       showFeedback(storageReadMessage(history.status));
+      return;
+    }
+    const alreadySigned = history.records.find((entry) => entry.id === record.id ||
+      (draft && entry.sourceDraftId === draft.id));
+    if (alreadySigned) {
+      signedRecord = alreadySigned;
+      showFeedback(ip.archiveAlreadySigned);
       return;
     }
     if (!saveStore('electrohub_field_insp_history', [record, ...history.records])) {
@@ -770,7 +813,6 @@ export function initInspectionsView() {
       if (control) control.disabled = true;
     }
     draftDirty = false;
-    const draft = activeDraft;
     activeDraft = null;
     let draftRemoved = true;
     if (draft) {
@@ -782,7 +824,9 @@ export function initInspectionsView() {
     // The signed record includes every finding even if updating the bell fails.
     const newDefects = record.items
       .filter((item) => item.status === 'defect')
-      .map((item) => ({ item: item.label, date: record.date }));
+      .map((item) => ({
+        item: item.label, date: record.date, inspectionId: record.id, unit: item.unit, check: item.check,
+      }));
     let defectsSaved = true;
     if (newDefects.length) {
       const defects = readStoredRecords('electrohub_defects');
@@ -801,7 +845,7 @@ export function initInspectionsView() {
     } else {
       showFeedback(ip.signedOkMessage || 'הביקורת נחתמה ונשמרה בהצלחה');
     }
-  });
+  }
 
   printBinderBtn?.addEventListener('click', () => {
     if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
