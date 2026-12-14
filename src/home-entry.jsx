@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './animations/pageMotion.js';
 import PersistentShellHeader from './shared/components/PersistentShellHeader.jsx';
 import HomeScreen from './features/home/HomeScreen.jsx';
+import ContactsView from './features/contacts/ContactsView.jsx';
 import DesignTokensStudio from './features/settings/tokens/DesignTokensStudio.jsx';
 
 function isHomePath(path) {
@@ -60,6 +61,15 @@ if (tokensStudioMountNode) {
   createRoot(tokensStudioMountNode).render(
     <StrictMode>
       <DesignTokensStudio />
+    </StrictMode>
+  );
+}
+
+const contactsMountNode = document.getElementById('contacts-react-root');
+if (contactsMountNode) {
+  createRoot(contactsMountNode).render(
+    <StrictMode>
+      <ContactsView />
     </StrictMode>
   );
 }

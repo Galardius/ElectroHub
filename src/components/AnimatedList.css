@@ -1,0 +1,90 @@
+/* ==========================================================================
+   React Bits AnimatedList — Mapped to ElectroHub Theme Tokens (Light & Dark)
+   ========================================================================== */
+
+.eh-animated-list-container {
+  position: relative;
+  width: 100%;
+}
+
+.eh-animated-list {
+  max-height: 516px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--eh-accent) 32%, var(--eh-border-subtle)) transparent;
+}
+
+.eh-animated-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.eh-animated-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.eh-animated-list::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--eh-accent) 30%, var(--eh-border-subtle));
+  border-radius: 9999px;
+}
+
+.eh-animated-list::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--eh-accent) 55%, var(--eh-border-subtle));
+}
+
+.eh-animated-list.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.eh-animated-list.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.eh-animated-list-top-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: linear-gradient(to bottom, var(--eh-bg-primary), transparent);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+.eh-animated-list-bottom-gradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: linear-gradient(to top, var(--eh-bg-primary), transparent);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+@media (max-width: 767px) {
+  .eh-animated-list {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .eh-animated-list-top-gradient,
+  .eh-animated-list-bottom-gradient {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eh-animated-list-top-gradient,
+  .eh-animated-list-bottom-gradient {
+    transition: none;
+  }
+}
+
+html.eh-reduced-motion .eh-animated-list-top-gradient,
+html.eh-reduced-motion .eh-animated-list-bottom-gradient {
+  transition: none;
+}
