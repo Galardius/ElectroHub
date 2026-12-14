@@ -642,6 +642,13 @@
                 </div>
                 <button type="button" id="pref-clear-local-btn" class="eh-btn-secondary">נקה טיוטות וליקויים</button>
               </div>
+              <div class="p-4 sm:p-5 flex flex-wrap items-center gap-3">
+                <button type="button" id="inspection-backup-export" class="eh-btn-secondary"></button>
+                <label for="inspection-backup-file" id="inspection-backup-import-label"></label>
+                <input type="file" id="inspection-backup-file" accept=".json,application/json">
+                <button type="button" id="inspection-backup-apply" class="eh-btn-secondary" hidden></button>
+                <p id="inspection-backup-status" class="w-full text-label-md" role="status"></p>
+              </div>
             </div>
 
             <!-- Central Design Tokens Studio (Admin-Gated Single Source of Truth) -->

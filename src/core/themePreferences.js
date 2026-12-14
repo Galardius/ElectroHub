@@ -7,6 +7,7 @@
 import { readStoredRecords } from '../shared/utils/storage.js';
 import { getContent } from './contentStore.js';
 import { renderBell } from './notifications.js';
+import { initInspectionBackup } from '../features/inspections/inspectionBackup.js';
 
 export const COLOR_THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
 
@@ -157,6 +158,11 @@ export function initThemePreferences() {
     document.getElementById('pref-motion-full')?.addEventListener('click', () => setMotionMode(false));
     document.getElementById('pref-motion-reduced')?.addEventListener('click', () => setMotionMode(true));
     document.getElementById('pref-clear-local-btn')?.addEventListener('click', clearLocalInspectionData);
+    initInspectionBackup(getContent().inspectionPilot, () => {
+      renderBell();
+      syncPreferencesUI();
+      window.dispatchEvent(new CustomEvent('eh-field-storage-sync'));
+    });
 
     window.addEventListener('eh-tokens-updated', syncMetaThemeColor);
     window.addEventListener('eh-notifications-updated', syncPreferencesUI);
