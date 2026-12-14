@@ -212,9 +212,12 @@ html.dark #activePill {
 }
 
 @media (max-width: 1023px) {
+  .eh-floating-header {
+    padding-inline: 16px;
+  }
   .hud-text-tab {
-    font-size: calc(var(--eh-font-size-label, 14px) - 0.5px);
-    padding-inline: 11px;
+    font-size: 12.5px;
+    padding-inline: 8.5px;
   }
   .eh-floating-header-row {
     justify-content: space-between;

@@ -32,13 +32,26 @@ import { initScheduleController } from './features/schedule/scheduleController.j
 import {
   initEquipmentView,
   focusEquipmentInventorySearch,
+  focusEquipmentTarget,
+  resetEquipmentSearchFilter,
 } from './features/equipment/equipmentView.js';
-import { initFaultsView } from './features/faults/faultsView.js';
+import {
+  initFaultsView,
+  focusFaultTarget,
+  resetFaultSearchFilter,
+} from './features/faults/faultsView.js';
 import {
   initContactsView,
   handleContactsWindowScroll,
+  focusContactTarget,
+  resetContactsFilter,
 } from './features/contacts/contactsView.js';
-import { initDocumentsView } from './features/documents/documentsView.js';
+import {
+  initDocumentsView,
+  focusDocumentTarget,
+  resetDocumentsSearchFilter,
+} from './features/documents/documentsView.js';
+import { clearHighlightTargets } from './shared/utils/formatters.js';
 import { initInspectionsView } from './features/inspections/inspectionsView.js';
 import { initExternalMaintenance } from './features/inspections/externalMaintenance.js';
 
@@ -67,8 +80,25 @@ initSmartSearch();
 
 // Activate hash router and render initial route before React shell mounts
 initRouter({
-  onRouteAfterSwap: () => {
+  onRouteAfterSwap: (path, navTarget) => {
     handleContactsWindowScroll();
+    if (!navTarget) {
+      clearHighlightTargets();
+      if (path === 'faults') resetFaultSearchFilter();
+      else if (path === 'equipment') resetEquipmentSearchFilter();
+      else if (path === 'contacts') resetContactsFilter();
+      else if (path === 'documents') resetDocumentsSearchFilter();
+      return;
+    }
+    if (navTarget.type === 'faults' && path === 'faults') {
+      focusFaultTarget(navTarget);
+    } else if (navTarget.type === 'equipment' && path === 'equipment') {
+      focusEquipmentTarget(navTarget);
+    } else if (navTarget.type === 'contacts' && path === 'contacts') {
+      focusContactTarget(navTarget);
+    } else if (navTarget.type === 'documents' && path === 'documents') {
+      focusDocumentTarget(navTarget);
+    }
   },
 });
 

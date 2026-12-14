@@ -3,6 +3,7 @@
  */
 
 import { esc, normalizeText } from '../shared/utils/formatters.js';
+import { STANDARD_NAV_LABELS } from '../features/search/smartSearch.js';
 import {
   getContent,
   PATH_MAP,
@@ -33,6 +34,7 @@ function renderTreeNodes(nodes, parentPath = '', depth = 0) {
       const isActive = currentPath === path || (hasChildren && currentPath.startsWith(`${path}/`));
 
       if (depth === 0) {
+        const displayLabel = STANDARD_NAV_LABELS[node.id] || node.label;
         return `
           <div class="bm-section" data-bm-section="${esc(path)}">
             <div class="bm-header-row">
@@ -40,7 +42,7 @@ function renderTreeNodes(nodes, parentPath = '', depth = 0) {
                 <span class="bm-trunk-stub" aria-hidden="true"></span>
                 <span class="flex items-center gap-2 min-w-0">
                   ${node.icon ? `<span class="material-symbols-outlined text-[18px] shrink-0 ${isActive ? 'text-racing' : ''}" aria-hidden="true">${esc(node.icon)}</span>` : ''}
-                  <span class="font-title text-title-sm truncate">${esc(node.label)}</span>
+                  <span class="font-title text-title-sm truncate">${esc(displayLabel)}</span>
                 </span>
                 ${hasChildren ? `<span class="material-symbols-outlined text-[17px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 ${isExpanded ? '-rotate-90 text-racing' : ''}" aria-hidden="true">chevron_left</span>` : ''}
               </button>

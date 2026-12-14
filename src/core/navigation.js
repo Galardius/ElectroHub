@@ -1,5 +1,5 @@
 /**
- * ElectroHub 3.0 — Floating Rounded Minimalist 7-Page Navigation Bar
+ * ElectroHub 3.0 — Floating Rounded Minimalist 8-Page Navigation Bar
  */
 
 import { getCurrentPath } from './contentStore.js';
@@ -11,6 +11,7 @@ export const PRIMARY_NAV_PAGES = [
   { id: 'equipment', label: 'ציוד ומכונות' },
   { id: 'faults', label: 'תקלות ופתרונות' },
   { id: 'contacts', label: 'אנשי קשר' },
+  { id: 'documents', label: 'מסמכים' },
   { id: 'settings', label: 'הגדרות' },
 ];
 
@@ -95,7 +96,11 @@ export function renderDesktopQuickNav() {
     if (!el) return;
     const active = rootSection === page.id;
     el.classList.toggle('is-active', active);
-    el.setAttribute('aria-current', active ? 'page' : 'false');
+    if (active) {
+      el.setAttribute('aria-current', 'page');
+    } else {
+      el.removeAttribute('aria-current');
+    }
   });
 
   requestAnimationFrame(() => updateHudActiveIndicator(true));

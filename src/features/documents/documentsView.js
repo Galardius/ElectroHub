@@ -2,7 +2,7 @@
  * ElectroHub 3.0 — Documents Library View (Search + Category Filter + Collapsible Table)
  */
 
-import { esc } from '../../shared/utils/formatters.js';
+import { esc, highlightAndScrollTarget } from '../../shared/utils/formatters.js';
 import { getContent } from '../../core/contentStore.js';
 
 let activeDocsCat = 'all';
@@ -37,6 +37,20 @@ export function renderDocumentsTable() {
   const vis = showAllDocs || q ? filtered : filtered.slice(0, 15);
   if (countEl) countEl.textContent = `${filtered.length} מתוך ${list.length} מסמכים`;
   if (footerCount) footerCount.textContent = `מציג ${vis.length} מתוך ${filtered.length} מסמכים`;
+
+  let resetBtn = document.getElementById('documents-reset-filter');
+  if (!resetBtn && countEl && countEl.parentElement) {
+    resetBtn = document.createElement('button');
+    resetBtn.id = 'documents-reset-filter';
+    resetBtn.type = 'button';
+    resetBtn.className = 'eh-filter-reset-btn hidden';
+    resetBtn.textContent = 'הצג רשימה מלאה';
+    resetBtn.addEventListener('click', resetDocumentsSearchFilter);
+    countEl.parentElement.appendChild(resetBtn);
+  }
+  if (resetBtn) {
+    resetBtn.classList.toggle('hidden', !q && activeDocsCat === 'all');
+  }
   if (toggleBtn) {
     toggleBtn.textContent = showAllDocs
       ? dv.collapseLabel || 'צמצם ל־15'
@@ -55,7 +69,7 @@ export function renderDocumentsTable() {
       const sizeTxt =
         d.sizeKb >= 1024 ? `${(d.sizeKb / 1024).toFixed(1)} MB` : `${Number(d.sizeKb || 0).toFixed(1)} KB`;
       return `
-        <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+        <tr data-doc-id="${esc(d.id ?? '')}" class="eh-search-target hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
           <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
           <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="noopener" class="underline decoration-dotted underline-offset-4 hover:text-racing">${esc(d.title)}</a>` : esc(d.title)}</td>
           <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(d.categoryLabel || '')}</span></td>
@@ -79,6 +93,32 @@ export function setDocumentsCat(catId) {
       : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
   });
   renderDocumentsTable();
+}
+
+export function resetDocumentsSearchFilter() {
+  const searchEl = document.getElementById('documents-search-input');
+  if (searchEl) searchEl.value = '';
+  setDocumentsCat('all');
+}
+
+export function focusDocumentTarget(navTarget) {
+  if (!navTarget) return;
+  const searchEl = document.getElementById('documents-search-input');
+  if (searchEl) {
+    searchEl.value = navTarget.title || '';
+  }
+  setDocumentsCat('all');
+
+  const tbody = document.getElementById('documents-tbody');
+  if (!tbody) return;
+  const targetId =
+    navTarget.docId !== null && navTarget.docId !== undefined
+      ? String(navTarget.docId)
+      : '';
+  const el =
+    (targetId && tbody.querySelector(`[data-doc-id="${CSS.escape(targetId)}"]`)) ||
+    tbody.querySelector('[data-doc-id]');
+  if (el) highlightAndScrollTarget(el);
 }
 
 export function initDocumentsView() {

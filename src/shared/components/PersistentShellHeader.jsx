@@ -1,18 +1,45 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ElectroHubLogo } from './HudVisuals.jsx';
-import { SEARCH_CATEGORIES, querySearchIndex } from '../../features/search/smartSearch.js';
+import {
+  DEFAULT_SEARCH_LIMIT,
+  SEARCH_CATEGORIES,
+  formatSearchCount,
+  querySearchIndex,
+} from '../../features/search/smartSearch.js';
 import '../../features/home/HomeScreen.css';
-
-function openSearch(value = '') {
-  if (typeof window !== 'undefined' && typeof window.openSmartSearch === 'function') {
-    window.openSmartSearch(value);
-  }
-}
 
 function getCurrentRoutePath() {
   if (typeof window === 'undefined') return 'home';
   const raw = String(window.location.hash || '').replace(/^#/, '').trim();
   return raw || 'home';
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function renderHighlightedText(text, rawQuery) {
+  const str = String(text || '');
+  const terms = String(rawQuery || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!str || !terms.length) return str;
+
+  const uniqueTerms = Array.from(new Set(terms)).sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(`(${uniqueTerms.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = str.split(pattern);
+  if (parts.length <= 1) return str;
+
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <mark key={idx} className="rx-search-mark">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
 }
 
 const MOBILE_MORE_ITEMS = [
@@ -26,17 +53,17 @@ const MOBILE_MORE_ITEMS = [
 export default function PersistentShellHeader() {
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState('all');
+  const [resultLimit, setResultLimit] = useState(DEFAULT_SEARCH_LIMIT);
+  const [activeIdx, setActiveIdx] = useState(0);
   const [currentRoute, setCurrentRoute] = useState(getCurrentRoutePath);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
-  );
   const [isTabHidden, setIsTabHidden] = useState(false);
   const searchInputRef = useRef(null);
   const searchWrapRef = useRef(null);
+  const listboxRef = useRef(null);
   const moreWrapRef = useRef(null);
   const moreBtnRef = useRef(null);
 
@@ -48,31 +75,40 @@ export default function PersistentShellHeader() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
+  // Global CTRL+K / Cmd+K focuses the existing inline search input without opening a modal
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const mq = window.matchMedia('(max-width: 767px)');
-    const sync = () => {
-      setIsMobile(mq.matches);
-      if (!mq.matches) setIsPopoverOpen(false);
+    const onGlobalKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const input = searchInputRef.current;
+        if (!input) return;
+        input.focus();
+        if (input.value) {
+          input.select();
+          if (input.value.trim()) {
+            setIsPopoverOpen(true);
+          }
+        }
+      }
     };
-    sync();
-    mq.addEventListener('change', sync);
-    window.addEventListener('resize', sync, { passive: true });
-    return () => {
-      mq.removeEventListener('change', sync);
-      window.removeEventListener('resize', sync);
-    };
+    document.addEventListener('keydown', onGlobalKeyDown);
+    return () => document.removeEventListener('keydown', onGlobalKeyDown);
   }, []);
 
-  // Reset mobile search popover, More sheet, and sync active route on route change
+  // Reset search dropdown, More sheet, and sync active route on route change / back-forward
   useEffect(() => {
     const syncRoute = (e) => {
-      const nextPath = String(e?.detail?.path || getCurrentRoutePath()).replace(/^#/, '').trim() || 'home';
+      const nextPath =
+        String(e?.detail?.path || getCurrentRoutePath())
+          .replace(/^#/, '')
+          .trim() || 'home';
       setCurrentRoute(nextPath);
       setIsPopoverOpen(false);
       setIsMoreOpen(false);
       setQuery('');
       setActiveCat('all');
+      setActiveIdx(0);
+      setResultLimit(DEFAULT_SEARCH_LIMIT);
     };
     window.addEventListener('eh-route-change', syncRoute);
     window.addEventListener('hashchange', syncRoute);
@@ -107,7 +143,7 @@ export default function PersistentShellHeader() {
     };
   }, []);
 
-  // Close mobile anchored popover on outside click/tap
+  // Close anchored search dropdown on outside click/tap
   useEffect(() => {
     if (!isPopoverOpen) return undefined;
     const onOutside = (e) => {
@@ -146,25 +182,63 @@ export default function PersistentShellHeader() {
     };
   }, [isMoreOpen]);
 
-  const searchResult = useMemo(() => {
-    if (!isMobile || !isPopoverOpen || !query.trim()) {
-      return { matches: [], counts: { all: 0 } };
-    }
-    return querySearchIndex(query, activeCat);
-  }, [isMobile, isPopoverOpen, query, activeCat]);
+  const trimmedQuery = query.trim();
+  const isDropdownVisible = Boolean(isPopoverOpen && trimmedQuery);
 
-  const handleSelectMobileResult = (item) => {
+  const searchResult = useMemo(() => {
+    if (!isDropdownVisible) {
+      return { matches: [], counts: { all: 0 }, totalCount: 0, hasMore: false };
+    }
+    return querySearchIndex(trimmedQuery, activeCat, resultLimit);
+  }, [isDropdownVisible, trimmedQuery, activeCat, resultLimit]);
+
+  const clampedActiveIdx =
+    searchResult.matches.length > 0
+      ? Math.min(activeIdx, searchResult.matches.length - 1)
+      : -1;
+
+  const activeOptionId =
+    isDropdownVisible && clampedActiveIdx >= 0
+      ? `eh-search-opt-${clampedActiveIdx}`
+      : undefined;
+
+  // Keep keyboard-selected option visible inside scrollable dropdown
+  useEffect(() => {
+    if (!isDropdownVisible || clampedActiveIdx < 0 || !listboxRef.current) return;
+    const activeEl = listboxRef.current.querySelector(
+      `#eh-search-opt-${clampedActiveIdx}`
+    );
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isDropdownVisible, clampedActiveIdx]);
+
+  const clearSearch = (keepFocus = true) => {
+    setQuery('');
+    setActiveCat('all');
+    setActiveIdx(0);
+    setResultLimit(DEFAULT_SEARCH_LIMIT);
+    setIsPopoverOpen(false);
+    if (keepFocus && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  };
+
+  const handleSelectResult = (item) => {
     if (!item) return;
     setIsPopoverOpen(false);
     setQuery('');
     setActiveCat('all');
+    setActiveIdx(0);
+    setResultLimit(DEFAULT_SEARCH_LIMIT);
     if (searchInputRef.current) searchInputRef.current.blur();
     if (typeof window !== 'undefined' && typeof window.navigateTo === 'function') {
-      window.navigateTo(item.path, false);
+      window.navigateTo(item.path, false, false, item.navTarget || null);
     }
   };
 
   const topSection = currentRoute.split('/')[0] || 'home';
+  const TitleTag = topSection === 'home' ? 'h1' : 'p';
 
   const navigateFromMobileNav = (target) => {
     setIsMoreOpen(false);
@@ -245,14 +319,15 @@ export default function PersistentShellHeader() {
             </button>
           </div>
 
-          <h1 className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</h1>
+          <TitleTag className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</TitleTag>
           <p className="rx-subtitle">המחלקה לשירותים טכניים | המרכז הרפואי האוניברסיטאי ברזילי</p>
         </div>
 
         <div ref={searchWrapRef} className="rx-search-wrap">
           <div
-            className={`rx-search${isSearchFocused ? ' is-focused' : ''}${isMobile && isPopoverOpen ? ' is-popover-open' : ''}`}
+            className={`rx-search${isSearchFocused ? ' is-focused' : ''}${isDropdownVisible ? ' is-popover-open' : ''}`}
             onClick={(e) => {
+              if (e.target.closest('.rx-search-clear')) return;
               if (e.target !== searchInputRef.current && searchInputRef.current) {
                 searchInputRef.current.focus();
               }
@@ -279,63 +354,95 @@ export default function PersistentShellHeader() {
               autoComplete="off"
               value={query}
               placeholder="חיפוש ציוד, תקלות, אנשי קשר ומסמכים..."
-              aria-label="חיפוש מהיר"
-              aria-expanded={isMobile ? isPopoverOpen : undefined}
+              aria-label="חיפוש מהיר במערכת"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-haspopup="listbox"
+              aria-expanded={isDropdownVisible}
+              aria-controls="eh-anchored-search-listbox"
+              aria-activedescendant={activeOptionId}
               onFocus={() => {
                 setIsSearchFocused(true);
-                const mobileNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-                if (mobileNow !== isMobile) setIsMobile(mobileNow);
-                if (mobileNow && query.trim()) setIsPopoverOpen(true);
+                if (query.trim()) {
+                  setIsPopoverOpen(true);
+                }
               }}
               onBlur={() => setIsSearchFocused(false)}
               onChange={(e) => {
                 const value = e.target.value;
-                const mobileNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-                if (mobileNow !== isMobile) setIsMobile(mobileNow);
-                if (mobileNow) {
-                  setQuery(value);
-                  if (value.trim()) {
-                    setIsPopoverOpen(true);
-                  } else {
-                    setIsPopoverOpen(false);
-                    setActiveCat('all');
-                  }
-                  return;
-                }
+                setQuery(value);
+                setActiveIdx(0);
+                setResultLimit(DEFAULT_SEARCH_LIMIT);
                 if (value.trim()) {
-                  setQuery('');
-                  openSearch(value);
+                  setIsPopoverOpen(true);
                 } else {
-                  setQuery(value);
+                  setIsPopoverOpen(false);
+                  setActiveCat('all');
                 }
               }}
               onKeyDown={(e) => {
-                const mobileNow = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-                if (e.key === 'Escape' && mobileNow && isPopoverOpen) {
-                  e.preventDefault();
-                  setIsPopoverOpen(false);
+                if (e.key === 'Escape') {
+                  if (isDropdownVisible) {
+                    e.preventDefault();
+                    setIsPopoverOpen(false);
+                  }
+                  return;
+                }
+                if (e.key === 'ArrowDown') {
+                  if (isDropdownVisible && searchResult.matches.length > 0) {
+                    e.preventDefault();
+                    setActiveIdx((prev) => (prev + 1) % searchResult.matches.length);
+                  }
+                  return;
+                }
+                if (e.key === 'ArrowUp') {
+                  if (isDropdownVisible && searchResult.matches.length > 0) {
+                    e.preventDefault();
+                    setActiveIdx(
+                      (prev) =>
+                        (prev - 1 + searchResult.matches.length) %
+                        searchResult.matches.length
+                    );
+                  }
                   return;
                 }
                 if (e.key === 'Enter') {
-                  if (mobileNow) {
-                    if (searchResult.matches[0]) {
-                      e.preventDefault();
-                      handleSelectMobileResult(searchResult.matches[0]);
-                    }
-                  } else {
-                    openSearch(query);
+                  if (isDropdownVisible && clampedActiveIdx >= 0 && searchResult.matches[clampedActiveIdx]) {
+                    e.preventDefault();
+                    handleSelectResult(searchResult.matches[clampedActiveIdx]);
                   }
                 }
               }}
             />
+            {query.length > 0 && (
+              <button
+                type="button"
+                className="rx-search-clear"
+                aria-label="נקה חיפוש"
+                title="נקה חיפוש"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  clearSearch(true);
+                }}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            )}
             <kbd className="rx-kbd" dir="ltr">
               CTRL+K
             </kbd>
             <span className="rx-search-focus-line" aria-hidden="true" />
           </div>
 
-          {/* Mobile Anchored Search Popover (<768px only) */}
-          {isMobile && isPopoverOpen && query.trim() && (
+          <div className="sr-only" aria-live="polite" aria-atomic="true">
+            {isDropdownVisible ? formatSearchCount(searchResult.totalCount) : ''}
+          </div>
+
+          {/* Unified Responsive Inline Autocomplete Dropdown (Desktop & Mobile) */}
+          {isDropdownVisible && (
             <div
               id="eh-anchored-search-popover"
               className="rx-anchored-search"
@@ -353,7 +460,11 @@ export default function PersistentShellHeader() {
                       role="tab"
                       aria-selected={active}
                       className={`rx-anchored-cat-chip${active ? ' is-active' : ''}`}
-                      onClick={() => setActiveCat(cat.id)}
+                      onClick={() => {
+                        setActiveCat(cat.id);
+                        setActiveIdx(0);
+                        setResultLimit(DEFAULT_SEARCH_LIMIT);
+                      }}
                     >
                       <span>{cat.label}</span>
                       <span dir="ltr" className="rx-anchored-cat-count">
@@ -364,50 +475,94 @@ export default function PersistentShellHeader() {
                 })}
               </div>
 
-              <div className="rx-anchored-results" role="listbox" aria-label="רשימת תוצאות">
+              <div
+                ref={listboxRef}
+                id="eh-anchored-search-listbox"
+                className="rx-anchored-results"
+                role="listbox"
+                aria-label="רשימת תוצאות"
+              >
                 {searchResult.matches.length === 0 ? (
                   <div className="rx-anchored-empty">
-                    לא נמצאו תוצאות עבור &quot;{query.trim()}&quot;
+                    לא נמצאו תוצאות עבור &quot;{trimmedQuery}&quot;
                   </div>
                 ) : (
-                  searchResult.matches.map((item) => {
-                    const firstPhone = item.phone
-                      ? item.phone.split(/[\/,]/)[0].trim().replace(/[^0-9+*#]/g, '')
-                      : '';
-                    return (
-                      <div
-                        key={item.id}
-                        role="option"
-                        aria-selected="false"
-                        className="rx-anchored-row"
-                        onClick={(e) => {
-                          if (e.target.closest('[data-anchored-phone]')) return;
-                          handleSelectMobileResult(item);
-                        }}
-                      >
-                        <span className="rx-anchored-badge">{item.catLabel}</span>
-                        <span className="rx-anchored-row-main">
-                          <span className="rx-anchored-row-title">{item.title}</span>
-                          {item.subtitle && (
-                            <span className="rx-anchored-row-sub">{item.subtitle}</span>
-                          )}
-                        </span>
-                        {firstPhone && (
-                          <a
-                            href={`tel:${firstPhone}`}
-                            data-anchored-phone="true"
-                            aria-label={`חיוג אל ${item.title}`}
-                            className="rx-anchored-phone"
-                          >
-                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                              call
+                  <>
+                    {searchResult.matches.map((item, idx) => {
+                      const isSelected = idx === clampedActiveIdx;
+                      const firstPhone = item.phone
+                        ? item.phone.split(/[\/,]/)[0].trim().replace(/[^0-9+*#]/g, '')
+                        : '';
+                      return (
+                        <div
+                          key={item.id}
+                          id={`eh-search-opt-${idx}`}
+                          role="option"
+                          aria-selected={isSelected}
+                          className={`rx-anchored-row${isSelected ? ' is-active' : ''}`}
+                          onMouseEnter={() => setActiveIdx(idx)}
+                          onClick={(e) => {
+                            if (e.target.closest('[data-anchored-phone]')) return;
+                            handleSelectResult(item);
+                          }}
+                        >
+                          <span className="rx-anchored-badge">{item.catLabel}</span>
+                          <span className="rx-anchored-row-main">
+                            <span className="rx-anchored-row-title">
+                              {renderHighlightedText(item.title, trimmedQuery)}
                             </span>
-                          </a>
-                        )}
-                      </div>
-                    );
-                  })
+                            {item.subtitle && (
+                              <span className="rx-anchored-row-sub">
+                                {renderHighlightedText(item.subtitle, trimmedQuery)}
+                              </span>
+                            )}
+                          </span>
+                          {item.badge && (
+                            <span dir="ltr" className="rx-anchored-meta-badge">
+                              {renderHighlightedText(item.badge, trimmedQuery)}
+                            </span>
+                          )}
+                          {firstPhone && (
+                            <a
+                              href={`tel:${firstPhone}`}
+                              data-anchored-phone="true"
+                              aria-label={`חיוג אל ${item.title}`}
+                              className="rx-anchored-phone"
+                            >
+                              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                call
+                              </span>
+                            </a>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {searchResult.hasMore && (
+                      <button
+                        type="button"
+                        className="rx-anchored-load-more"
+                        onClick={() =>
+                          setResultLimit((prev) => prev + DEFAULT_SEARCH_LIMIT)
+                        }
+                      >
+                        הצג עוד ({searchResult.totalCount - searchResult.matches.length} נוספות)
+                      </button>
+                    )}
+                  </>
                 )}
+              </div>
+
+              <div className="rx-anchored-footer">
+                <span className="rx-anchored-status">
+                  {formatSearchCount(searchResult.totalCount)}
+                </span>
+                <span className="rx-anchored-hints hidden sm:inline-flex" dir="rtl">
+                  <span>ניווט: ↑↓</span>
+                  <span aria-hidden="true">·</span>
+                  <span>פתיחה: Enter</span>
+                  <span aria-hidden="true">·</span>
+                  <span>סגירה: Esc</span>
+                </span>
               </div>
             </div>
           )}
@@ -443,7 +598,7 @@ export default function PersistentShellHeader() {
         </div>
       )}
 
-      {/* Fixed Native-Style Mobile Bottom Navigation (<768px only, RTL: בית | משימות | ביקורות | עוד) */}
+      {/* Fixed Native-Style Mobile Bottom Navigation (<768px only, RTL: בית | לוח טיפולים | ביקורות | עוד) */}
       {!isKeyboardOpen && (
         <nav id="eh-mobile-bottom-nav" className="eh-mobile-bottom-nav no-print" aria-label="ניווט תחתון">
           <button
@@ -470,7 +625,7 @@ export default function PersistentShellHeader() {
               <path d="M8 3v3.5M16 3v3.5M3.5 10h17" />
               <path d="M8.5 14.5h2M13.5 14.5h2M8.5 17.5h2" />
             </svg>
-            <span className="eh-mobile-nav-label">משימות</span>
+            <span className="eh-mobile-nav-label">לוח טיפולים</span>
           </button>
 
           <button

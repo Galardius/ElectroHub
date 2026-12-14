@@ -7,6 +7,7 @@ import {
   HudEnergyCore,
 } from '../../shared/components/HudVisuals.jsx';
 import './HomeScreen.css';
+import { STANDARD_NAV_LABELS } from '../search/smartSearch.js';
 
 /** Reactor card order: right column (RTL 01-03) then left column (RTL 04-06). */
 const POD_ORDER = ['schedule', 'equipment', 'inspections', 'faults', 'contacts', 'documents'];
@@ -32,7 +33,7 @@ const POD_DESCRIPTIONS = {
 
 /** Primary field actions prioritized on mobile (<768px) in RTL 2x2 order. */
 const MOBILE_PRIMARY_ACTIONS = [
-  { id: 'schedule', label: 'משימות', icon: 'schedule', targetTab: 'schedule' },
+  { id: 'schedule', label: 'לוח טיפולים', icon: 'schedule', targetTab: 'schedule' },
   { id: 'inspections', label: 'ביקורות', icon: 'inspections', targetTab: 'inspections' },
   { id: 'qr-scan', label: 'סריקת ציוד', icon: 'qr-scan', futureFeature: 'qr-equipment-scan' },
   { id: 'contacts', label: 'אנשי קשר', icon: 'contacts', targetTab: 'contacts' },
@@ -403,6 +404,7 @@ export default function HomeScreen() {
     const isHovered = hoveredCardId === node.id;
     const isDimmed = Boolean(hoveredCardId && !isHovered);
     const techCode = POD_CODES[node.id] || `${String(orderIdx + 1).padStart(2, '0')} · ${node.id.toUpperCase()}`;
+    const displayLabel = STANDARD_NAV_LABELS[node.id] || node.label;
 
     return (
       <button
@@ -413,7 +415,6 @@ export default function HomeScreen() {
         }}
         type="button"
         data-tab={node.id}
-        aria-pressed={isSelected}
         style={{ '--boot-idx': orderIdx }}
         className={`rx-pod rx-tone-${tone}${isSelected ? ' is-active' : ''}${isHovered ? ' is-hovered' : ''}${isDimmed ? ' is-dimmed' : ''}`}
         onPointerEnter={(e) => handleCardPointerEnter(node.id, e)}
@@ -456,7 +457,7 @@ export default function HomeScreen() {
         </span>
 
         <span className="rx-pod-body">
-          <span className="rx-pod-title">{node.label}</span>
+          <span className="rx-pod-title">{displayLabel}</span>
           {(POD_DESCRIPTIONS[node.id] || node.subtitle) && (
             <span className="rx-pod-sub">{POD_DESCRIPTIONS[node.id] || node.subtitle}</span>
           )}

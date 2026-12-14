@@ -71,3 +71,34 @@ export function renderPhoneChips(rawPhone, label = '') {
   if (!chips.length) return '';
   return `<div class="eh-phone-chips">${chips.join('')}</div>`;
 }
+
+let activeHighlightTimer = null;
+
+export function clearHighlightTargets() {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('.eh-search-highlight').forEach((el) => {
+    el.classList.remove('eh-search-highlight');
+  });
+}
+
+export function highlightAndScrollTarget(el) {
+  if (!el || typeof window === 'undefined') return;
+  clearHighlightTargets();
+  el.classList.add('eh-search-target', 'eh-search-highlight');
+
+  const reduced =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('eh-reduced-motion');
+
+  window.requestAnimationFrame(() => {
+    el.scrollIntoView({
+      behavior: reduced ? 'instant' : 'smooth',
+      block: 'center',
+    });
+  });
+
+  if (activeHighlightTimer) window.clearTimeout(activeHighlightTimer);
+  activeHighlightTimer = window.setTimeout(() => {
+    el.classList.remove('eh-search-highlight');
+  }, 2800);
+}

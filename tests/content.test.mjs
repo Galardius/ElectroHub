@@ -641,7 +641,7 @@ test('persistent application shell and single dynamic content area are wired cle
   assert.ok(html.includes('id="design-tokens-studio-root"'), 'index.html must mount #design-tokens-studio-root inside #view-settings');
 });
 
-test('floating central navigation bar exposes exact 7 text-only pages without icons', () => {
+test('floating central navigation bar exposes exact 8 text-only pages without icons', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const navJs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'core', 'navigation.js'), 'utf8');
   for (const label of [
@@ -651,12 +651,44 @@ test('floating central navigation bar exposes exact 7 text-only pages without ic
     'ציוד ומכונות',
     'תקלות ופתרונות',
     'אנשי קשר',
+    'מסמכים',
     'הגדרות',
   ]) {
     assert.ok(navJs.includes(`label: '${label}'`), `PRIMARY_NAV_PAGES must include "${label}"`);
   }
   assert.ok(!navJs.includes('HUD_NAV_ICONS'), 'floating nav tabs must be text-only without HUD_NAV_ICONS');
   assert.ok(html.includes('id="activePill"'), 'floating nav bar must include sliding #activePill indicator');
+});
+
+test('smartSearch deduplicates single-unit physical equipment, preserves distinct machines, and counts accurately', async () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'content.js'), 'utf8'), ctx);
+  const content = ctx.window.ELECTROHUB_CONTENT;
+  const { querySearchIndex, formatSearchCount } = await import('../src/features/search/smartSearch.js');
+
+  // 18030131 must return 1 unified result with name, serial, location, and manufacturer
+  const res1803 = querySearchIndex('18030131', 'all', 20, content);
+  assert.equal(res1803.totalCount, 1, '18030131 must return exactly 1 unified result');
+  assert.equal(res1803.matches.length, 1);
+  assert.equal(res1803.matches[0].badge, '18030131');
+  assert.ok(res1803.matches[0].subtitle.includes('Tuttnauer'), 'unified result must include manufacturer');
+  assert.equal(res1803.matches[0].navTarget?.serial, '18030131');
+
+  // Distinct physical machines (Miele 1, 2, 3) must remain separate
+  const resMiele = querySearchIndex('Miele', 'equipment', 20, content);
+  assert.ok(resMiele.totalCount >= 3, 'distinct Miele machines must not be merged');
+
+  // Pre-truncation totalCount and hasMore
+  const resLimited = querySearchIndex('א', 'all', 5, content);
+  assert.ok(resLimited.totalCount > 5, 'test query should have more than 5 total matches');
+  assert.equal(resLimited.matches.length, 5);
+  assert.equal(resLimited.hasMore, true);
+
+  // Hebrew singular/plural formatting
+  assert.equal(formatSearchCount(0), 'לא נמצאו תוצאות');
+  assert.equal(formatSearchCount(1), 'נמצאה תוצאה אחת');
+  assert.equal(formatSearchCount(2), 'נמצאו 2 תוצאות');
+  assert.equal(formatSearchCount(15), 'נמצאו 15 תוצאות');
 });
 
 test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-trips JSON cleanly', async () => {

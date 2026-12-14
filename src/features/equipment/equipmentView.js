@@ -2,7 +2,7 @@
  * ElectroHub 3.0 — Equipment View (690 Units Summary + Tabbed Searchable Explorer)
  */
 
-import { esc } from '../../shared/utils/formatters.js';
+import { esc, highlightAndScrollTarget } from '../../shared/utils/formatters.js';
 import { getContent } from '../../core/contentStore.js';
 
 let activeEquipCat = 'all';
@@ -75,6 +75,20 @@ export function renderEquipmentExplorer() {
   const toggleBtn = document.getElementById('equipment-explorer-toggle');
   if (!thead || !tbody || !countEl || !toggleBtn) return;
 
+  let resetBtn = document.getElementById('equipment-explorer-reset');
+  if (!resetBtn && countEl.parentElement) {
+    resetBtn = document.createElement('button');
+    resetBtn.id = 'equipment-explorer-reset';
+    resetBtn.type = 'button';
+    resetBtn.className = 'eh-filter-reset-btn hidden';
+    resetBtn.textContent = 'הצג רשימה מלאה';
+    resetBtn.addEventListener('click', resetEquipmentSearchFilter);
+    countEl.parentElement.appendChild(resetBtn);
+  }
+  if (resetBtn) {
+    resetBtn.classList.toggle('hidden', !q);
+  }
+
   if (activeEquipExplorerTab === 'inventory') {
     const allRows = ev.inventory || [];
     const rows = allRows.filter((r) => {
@@ -106,8 +120,8 @@ export function renderEquipmentExplorer() {
 
     tbody.innerHTML = vis
       .map(
-        (r) => `
-        <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+        (r, idx) => `
+        <tr data-inv-id="${esc(r.id ?? idx)}" class="eh-search-target hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
           <td class="py-2.5 px-3">
             <div class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(r.name)}</div>
             ${r.notes ? `<div class="text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">${esc(r.notes)}</div>` : ''}
@@ -146,7 +160,7 @@ export function renderEquipmentExplorer() {
     tbody.innerHTML = rows
       .map(
         (row) => `
-        <tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+        <tr data-serial="${esc(row.serial || '')}" class="eh-search-target hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
           <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">${esc(row.idx)}</td>
           <td class="py-2 px-1.5 sm:py-2.5 sm:px-3 font-title text-[12px] sm:text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(row.name)}</td>
           <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(row.location)}</td>
@@ -198,6 +212,12 @@ export function renderEquipmentExplorer() {
   }
 }
 
+export function resetEquipmentSearchFilter() {
+  const expSearch = document.getElementById('equipment-explorer-search');
+  if (expSearch) expSearch.value = '';
+  renderEquipmentExplorer();
+}
+
 export function focusEquipmentInventorySearch(query) {
   setEquipmentExplorerTab('inventory');
   const expSearch = document.getElementById('equipment-explorer-search');
@@ -206,6 +226,37 @@ export function focusEquipmentInventorySearch(query) {
     renderEquipmentExplorer();
     expSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+}
+
+export function focusEquipmentTarget(navTarget) {
+  if (!navTarget) return;
+  const tab = navTarget.tab === 'serials' ? 'serials' : 'inventory';
+  activeEquipExplorerTab = tab;
+  showAllEquipmentRows = true;
+  document.querySelectorAll('#equipment-explorer-tabs [data-etab]').forEach((btn) => {
+    const active = btn.getAttribute('data-etab') === tab;
+    btn.setAttribute('aria-selected', String(active));
+    btn.className = active
+      ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+      : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
+  });
+
+  const expSearch = document.getElementById('equipment-explorer-search');
+  if (expSearch) {
+    expSearch.value = navTarget.serial || navTarget.query || '';
+  }
+  renderEquipmentExplorer();
+
+  const tbody = document.getElementById('equipment-explorer-tbody');
+  if (!tbody) return;
+  let el = null;
+  if (tab === 'serials' && navTarget.serial) {
+    el = tbody.querySelector(`[data-serial="${CSS.escape(String(navTarget.serial))}"]`);
+  } else if (navTarget.inventoryId !== undefined && navTarget.inventoryId !== null) {
+    el = tbody.querySelector(`[data-inv-id="${CSS.escape(String(navTarget.inventoryId))}"]`);
+  }
+  if (!el) el = tbody.querySelector('tr[data-serial], tr[data-inv-id]');
+  if (el) highlightAndScrollTarget(el);
 }
 
 export function initEquipmentView({ onNavigate } = {}) {

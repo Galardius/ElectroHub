@@ -35,6 +35,7 @@ const VIEW_IDS = [
 
 let currentVisibleViewEl = null;
 let initialized = false;
+let pendingNavTarget = null;
 let routeCallbacks = {
   onRouteAfterSwap: null,
 };
@@ -158,9 +159,10 @@ export function navigateBack() {
   navigateTo(target, false);
 }
 
-export function navigateTo(rawPath, closeDrawerAfter = false, skipHash = false) {
+export function navigateTo(rawPath, closeDrawerAfter = false, skipHash = false, navTarget = null) {
   const path = PATH_MAP[rawPath] ? rawPath : 'home';
   const prevViewEl = currentVisibleViewEl;
+  pendingNavTarget = navTarget || null;
   setCurrentPath(path);
 
   document.documentElement.classList.toggle('eh-home-route', path === 'home');
@@ -211,12 +213,14 @@ export function navigateTo(rawPath, closeDrawerAfter = false, skipHash = false) 
     }
 
     currentVisibleViewEl = targetViewEl;
-    window.dispatchEvent(new CustomEvent('eh-route-change', { detail: { path } }));
-    if (typeof routeCallbacks.onRouteAfterSwap === 'function') {
-      routeCallbacks.onRouteAfterSwap(path);
-    }
-    if (window.scrollY > 0) {
+    const resolvedTarget = pendingNavTarget;
+    pendingNavTarget = null;
+    if (window.scrollY > 0 && !resolvedTarget) {
       window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    window.dispatchEvent(new CustomEvent('eh-route-change', { detail: { path, navTarget: resolvedTarget } }));
+    if (typeof routeCallbacks.onRouteAfterSwap === 'function') {
+      routeCallbacks.onRouteAfterSwap(path, resolvedTarget);
     }
   };
 

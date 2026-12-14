@@ -2,7 +2,7 @@
  * ElectroHub 3.0 — Faults Book View (Search + Department Filter + Live Count)
  */
 
-import { esc, formatTechnicalMeta } from '../../shared/utils/formatters.js';
+import { esc, formatTechnicalMeta, highlightAndScrollTarget } from '../../shared/utils/formatters.js';
 import { getContent } from '../../core/contentStore.js';
 
 let activeFaultDept = 'all';
@@ -30,6 +30,20 @@ export function renderFaultsCards() {
     countEl.textContent = `מציג ${filtered.length} מתוך ${list.length} תקלות`;
   }
 
+  let resetBtn = document.getElementById('faults-reset-filter');
+  if (!resetBtn && countEl && countEl.parentElement) {
+    resetBtn = document.createElement('button');
+    resetBtn.id = 'faults-reset-filter';
+    resetBtn.type = 'button';
+    resetBtn.className = 'eh-filter-reset-btn hidden';
+    resetBtn.textContent = 'הצג רשימה מלאה';
+    resetBtn.addEventListener('click', resetFaultSearchFilter);
+    countEl.parentElement.appendChild(resetBtn);
+  }
+  if (resetBtn) {
+    resetBtn.classList.toggle('hidden', !q && activeFaultDept === 'all');
+  }
+
   if (!filtered.length) {
     grid.innerHTML = `<div class="col-span-full eh-empty-state text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(content.search?.noResults || 'לא נמצאו תוצאות')}</div>`;
     return;
@@ -38,7 +52,7 @@ export function renderFaultsCards() {
   grid.innerHTML = filtered
     .map(
       (f, idx) => `
-      <article id="fault-item-${idx}" class="eh-card p-5 flex flex-col justify-between gap-4">
+      <article id="fault-item-${idx}" data-fault-id="${esc(f.id ?? idx)}" data-fault-code="${esc(f.code || '')}" class="eh-card eh-search-target p-5 flex flex-col justify-between gap-4">
         <div class="flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="px-2.5 py-1 rounded-[8px] eh-badge-neutral font-label text-tech-sm">${esc(f.deptLabel || '')}</span>
@@ -74,6 +88,29 @@ export function setFaultDept(deptId) {
       : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
   });
   renderFaultsCards();
+}
+
+export function resetFaultSearchFilter() {
+  const searchEl = document.getElementById('fault-search-input');
+  if (searchEl) searchEl.value = '';
+  setFaultDept('all');
+}
+
+export function focusFaultTarget(navTarget) {
+  if (!navTarget) return;
+  const searchEl = document.getElementById('fault-search-input');
+  if (searchEl) {
+    searchEl.value = navTarget.code || navTarget.title || '';
+  }
+  setFaultDept('all');
+
+  const grid = document.getElementById('faults-cards-grid');
+  if (!grid) return;
+  const targetId = navTarget.faultId !== null && navTarget.faultId !== undefined ? String(navTarget.faultId) : '';
+  const el =
+    (targetId && grid.querySelector(`[data-fault-id="${CSS.escape(targetId)}"]`)) ||
+    grid.querySelector('[data-fault-id]');
+  if (el) highlightAndScrollTarget(el);
 }
 
 export function initFaultsView() {

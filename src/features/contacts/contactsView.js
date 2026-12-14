@@ -2,7 +2,7 @@
  * ElectroHub 3.0 — Contacts & Vendors Directory View
  */
 
-import { esc, formatTechnicalMeta } from '../../shared/utils/formatters.js';
+import { esc, formatTechnicalMeta, highlightAndScrollTarget } from '../../shared/utils/formatters.js';
 import { getContent, getCurrentPath } from '../../core/contentStore.js';
 
 const CONTACTS_COPY_ICON =
@@ -97,7 +97,7 @@ export function renderContactsCards() {
         : `<span class="eh-btn-icon is-disabled">${CONTACTS_COPY_ICON}</span>`;
 
       return `
-        <article id="contact-item-${idx}" class="eh-card px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <article id="contact-item-${idx}" data-contact-id="${esc(c.id ?? idx)}" class="eh-card eh-search-target px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex-1 min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-right">
             <span class="text-title-sm font-semibold text-light-on-surface dark:text-dark-on-surface sm:whitespace-nowrap break-words">${esc(c.title)}</span>
             ${detailText ? `<span class="text-racing font-bold select-none" aria-hidden="true">|</span><span class="text-body-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">${formatTechnicalMeta(detailText)}</span>` : ''}
@@ -128,6 +128,25 @@ export function setContactsCat(catId) {
       : 'inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[9px] eh-pill-idle font-label text-label-md whitespace-nowrap cursor-pointer transition-colors';
   });
   renderContactsCards();
+}
+
+export function resetContactsFilter() {
+  setContactsCat('all');
+}
+
+export function focusContactTarget(navTarget) {
+  if (!navTarget) return;
+  setContactsCat('all');
+  const grid = document.getElementById('contacts-cards-grid');
+  if (!grid) return;
+  const targetId =
+    navTarget.contactId !== null && navTarget.contactId !== undefined
+      ? String(navTarget.contactId)
+      : '';
+  const el =
+    (targetId && grid.querySelector(`[data-contact-id="${CSS.escape(targetId)}"]`)) ||
+    grid.querySelector('[data-contact-id]');
+  if (el) highlightAndScrollTarget(el);
 }
 
 export function initContactsView() {
