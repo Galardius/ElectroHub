@@ -103,7 +103,7 @@ function buildDesktopPrintHTML(rec) {
     ${tableHtml}
     <div class="eh-dprint-notes">
       <strong>הערות וממצאים:</strong>
-      <div>${esc(rec.notes || '—')}</div>
+      <div class="eh-dprint-notes-text">${esc(rec.notes || '—')}</div>
     </div>
     <div class="eh-dprint-footer">
       <div>
@@ -115,10 +115,17 @@ function buildDesktopPrintHTML(rec) {
   `;
 }
 
-export function printDesktopInspection(rec) {
+function prepareDesktopInspection(rec) {
   const sheet = document.getElementById('desktop-print-sheet');
+  if (sheet) sheet.innerHTML = buildDesktopPrintHTML(rec);
+  return sheet;
+}
+
+export async function printDesktopInspection(rec) {
+  const sheet = prepareDesktopInspection(rec);
   if (!sheet) return;
-  sheet.innerHTML = buildDesktopPrintHTML(rec);
+  const signature = sheet.querySelector('.eh-dprint-sig-img');
+  if (signature) await signature.decode().catch(() => {});
   window.print();
 }
 
@@ -809,6 +816,7 @@ export function initInspectionsView() {
     }
     window.clearTimeout(draftTimer);
     signedRecord = record;
+    prepareDesktopInspection(record);
     for (const control of [dateInput, notesInput, saveDraftBtn, signFinishBtn]) {
       if (control) control.disabled = true;
     }
