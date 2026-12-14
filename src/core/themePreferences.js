@@ -33,6 +33,13 @@ export function syncThemeUI() {
     dBtn.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
     lBtn.className = `px-3 py-1 rounded-[8px] font-label text-label-md transition-colors ${!isDark ? 'eh-pill-active' : 'eh-pill-idle'}`;
   }
+
+  const headerToggle = document.getElementById('header-theme-toggle');
+  if (headerToggle) {
+    const label = isDark ? 'החלף למצב בהיר' : 'החלף למצב כהה';
+    headerToggle.setAttribute('aria-label', label);
+    headerToggle.setAttribute('title', label);
+  }
 }
 
 export function setThemeMode(mode) {
@@ -153,6 +160,10 @@ export function initThemePreferences() {
 
     document.getElementById('pref-theme-dark')?.addEventListener('click', () => setThemeMode('dark'));
     document.getElementById('pref-theme-light')?.addEventListener('click', () => setThemeMode('light'));
+    document.getElementById('header-theme-toggle')?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setThemeMode(isDark ? 'light' : 'dark');
+    });
     document.getElementById('pref-density-normal')?.addEventListener('click', () => setDensityMode('normal'));
     document.getElementById('pref-density-compact')?.addEventListener('click', () => setDensityMode('compact'));
     document.getElementById('pref-motion-full')?.addEventListener('click', () => setMotionMode(false));
@@ -165,6 +176,7 @@ export function initThemePreferences() {
     });
 
     window.addEventListener('eh-tokens-updated', syncMetaThemeColor);
+    window.addEventListener('eh-theme-mode-change', syncThemeUI);
     window.addEventListener('eh-notifications-updated', syncPreferencesUI);
   }
 

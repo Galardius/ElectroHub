@@ -68,10 +68,15 @@ export function renderDocumentsTable() {
       const isPdf = String(d.fileType || '').toLowerCase() === 'pdf';
       const sizeTxt =
         d.sizeKb >= 1024 ? `${(d.sizeKb / 1024).toFixed(1)} MB` : `${Number(d.sizeKb || 0).toFixed(1)} KB`;
+      const rawTitle = String(d.title || '');
+      const extMatch = rawTitle.match(/^(.+?)(\.[A-Za-z0-9]{2,5})$/);
+      const titleHtml = extMatch
+        ? `<span style="unicode-bidi: isolate">${esc(extMatch[1])}</span><span dir="ltr" class="inline-block font-tech text-tech-sm opacity-75" style="unicode-bidi: isolate">${esc(extMatch[2])}</span>`
+        : `<span style="unicode-bidi: isolate">${esc(rawTitle)}</span>`;
       return `
         <tr data-doc-id="${esc(d.id ?? '')}" class="eh-search-target hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
           <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>
-          <td dir="auto" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="noopener" class="underline decoration-dotted underline-offset-4 hover:text-racing">${esc(d.title)}</a>` : esc(d.title)}</td>
+          <td dir="rtl" class="py-2.5 px-3 font-title text-title-sm text-light-on-surface dark:text-dark-on-surface text-right">${d.href ? `<a href="${esc(d.href)}" target="_blank" rel="noopener" class="underline decoration-dotted underline-offset-4 hover:text-racing">${titleHtml}</a>` : titleHtml}</td>
           <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(d.categoryLabel || '')}</span></td>
           <td class="py-2.5 px-3 whitespace-nowrap"><span dir="ltr" class="px-2 py-0.5 rounded-sm font-tech text-tech-sm uppercase ${isPdf ? 'eh-badge-accent' : 'eh-badge-neutral'}">${esc(d.fileType || '')}</span></td>
           <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right whitespace-nowrap">${esc(sizeTxt)}</td>

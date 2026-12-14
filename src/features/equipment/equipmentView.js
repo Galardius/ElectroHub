@@ -3,6 +3,7 @@
  */
 
 import { esc, highlightAndScrollTarget } from '../../shared/utils/formatters.js';
+import { findMatchingContact, findMatchingDocument } from '../../shared/utils/crossLinks.js';
 import { getContent } from '../../core/contentStore.js';
 
 let activeEquipCat = 'all';
@@ -119,20 +120,34 @@ export function renderEquipmentExplorer() {
     }
 
     tbody.innerHTML = vis
-      .map(
-        (r, idx) => `
+      .map((r, idx) => {
+        const contact = findMatchingContact(`${r.vendor || ''} ${r.name || ''}`, content);
+        const doc = findMatchingDocument(`${r.name || ''} ${r.group || ''} ${r.vendor || ''}`, content);
+        const chips = [];
+        if (contact) {
+          chips.push(
+            `<button type="button" data-jump-contact-id="${esc(contact.id)}" class="eh-cross-link-chip" title="מעבר אל ${esc(contact.title)} באנשי קשר">ספק: ${esc(contact.title)}</button>`
+          );
+        }
+        if (doc) {
+          chips.push(
+            `<button type="button" data-jump-doc-id="${esc(doc.id)}" data-jump-doc-title="${esc(doc.title)}" class="eh-cross-link-chip" title="מעבר אל ${esc(doc.title)} במסמכים">מסמך</button>`
+          );
+        }
+        return `
         <tr data-inv-id="${esc(r.id ?? idx)}" class="eh-search-target hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
           <td class="py-2.5 px-3">
             <div class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(r.name)}</div>
             ${r.notes ? `<div class="text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">${esc(r.notes)}</div>` : ''}
+            ${chips.length ? `<div class="eh-cross-links-row">${chips.join('')}</div>` : ''}
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(r.domain)}</span></td>
           <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(r.dept)}</td>
           <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface dark:text-dark-on-surface font-bold">${esc(r.qty)}</td>
           <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(r.vendor || '—')}</td>
         </tr>
-      `
-      )
+      `;
+      })
       .join('');
   } else if (activeEquipExplorerTab === 'serials') {
     const rows = (ev.serialNumbers || []).filter((r) => {
@@ -370,6 +385,21 @@ export function initEquipmentView({ onNavigate } = {}) {
     subGrid?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-sub-path]');
       if (btn) dispatchNavigate(btn.getAttribute('data-sub-path'));
+    });
+
+    document.getElementById('equipment-explorer-tbody')?.addEventListener('click', (e) => {
+      const contactBtn = e.target.closest('[data-jump-contact-id]');
+      if (contactBtn && typeof window.navigateTo === 'function') {
+        const contactId = Number(contactBtn.getAttribute('data-jump-contact-id'));
+        window.navigateTo('contacts', false, false, { type: 'contacts', contactId });
+        return;
+      }
+      const docBtn = e.target.closest('[data-jump-doc-id]');
+      if (docBtn && typeof window.navigateTo === 'function') {
+        const docId = Number(docBtn.getAttribute('data-jump-doc-id'));
+        const title = docBtn.getAttribute('data-jump-doc-title') || '';
+        window.navigateTo('documents', false, false, { type: 'documents', docId, title });
+      }
     });
   }
 

@@ -154,8 +154,10 @@ export default function ContactsView() {
     };
   }, []);
 
-  const handleAnimatedSelect = useCallback((contact) => {
+  const handleAnimatedSelect = useCallback((contact, _idx, event) => {
     if (!contact) return;
+    // Radix Accordion.Trigger already toggles on pointer/click; only toggle here for keyboard Enter
+    if (event?.target?.closest?.('.eh-contact-trigger')) return;
     const val = String(contact.id ?? '');
     setOpenValue((prev) => (prev === val ? '' : val));
   }, []);

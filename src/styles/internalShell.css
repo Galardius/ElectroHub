@@ -875,3 +875,98 @@ html.dark .eh-card {
 html.eh-reduced-motion .eh-search-highlight {
   animation: none;
 }
+
+/* Unified Hebrew File Upload Control + Disabled Secondary Contrast */
+.eh-btn-secondary:disabled,
+button:disabled.eh-btn-secondary {
+  opacity: 0.65;
+  cursor: not-allowed;
+  color: var(--eh-text-secondary);
+  border-color: var(--eh-border-subtle);
+}
+
+.eh-file-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--eh-radius-control, 12px);
+  border: 1px dashed color-mix(in srgb, var(--eh-accent) 40%, var(--eh-border-subtle));
+  background: color-mix(in srgb, var(--eh-surface-card) 75%, transparent);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.eh-file-upload:focus-within {
+  border-color: var(--eh-accent);
+}
+
+.eh-file-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--eh-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--eh-accent) 12%, transparent);
+  color: var(--eh-accent);
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+
+.eh-file-upload-btn:hover {
+  background: color-mix(in srgb, var(--eh-accent) 20%, transparent);
+}
+
+.eh-file-upload-name {
+  flex: 1 1 120px;
+  min-width: 0;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: 13px;
+  color: var(--eh-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eh-file-upload.has-file .eh-file-upload-name {
+  color: var(--eh-text-primary);
+}
+
+/* Cross-Module Deep Link Chips */
+.eh-cross-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.eh-cross-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--eh-accent) 32%, var(--eh-border-subtle));
+  background: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+  color: var(--eh-accent);
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.eh-cross-link-chip:hover {
+  background: color-mix(in srgb, var(--eh-accent) 16%, transparent);
+  border-color: var(--eh-accent);
+}

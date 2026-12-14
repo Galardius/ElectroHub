@@ -186,7 +186,7 @@ export function navigateTo(rawPath, closeDrawerAfter = false, skipHash = false, 
     targetViewEl = document.getElementById(`view-${path}`);
     if (path === 'inspections') {
       const dateEl = document.getElementById('insp-date');
-      if (dateEl) dateEl.value = formatDateOnly();
+      if (dateEl) dateEl.value = formatDateOnly().split('/').reverse().join('-');
     }
     window.__reactorActiveTab = path;
   } else if (path === 'settings') {

@@ -8,14 +8,20 @@ import {
 } from '../../shared/components/HudVisuals.jsx';
 import './HomeScreen.css';
 import { STANDARD_NAV_LABELS } from '../search/smartSearch.js';
+import {
+  buildNormalizedSchedule,
+  getJerusalemDateParts,
+  getVisibleGroups,
+} from '../schedule/scheduleModel.js';
+import { readStoredRecords } from '../../shared/utils/storage.js';
 
-/** Reactor card order: right column (RTL 01-03) then left column (RTL 04-06). */
-const POD_ORDER = ['schedule', 'equipment', 'inspections', 'faults', 'contacts', 'documents'];
+/** Reactor card order: aligned with top navbar (RTL 01-03 right col, 04-06 left col). */
+const POD_ORDER = ['schedule', 'inspections', 'equipment', 'faults', 'contacts', 'documents'];
 
 const POD_CODES = {
   schedule: '01 · SCHEDULE',
-  equipment: '02 · SYSTEMS',
-  inspections: '03 · INSPECT',
+  inspections: '02 · INSPECT',
+  equipment: '03 · SYSTEMS',
   faults: '04 · FAULTS',
   contacts: '05 · CONTACTS',
   documents: '06 · DOCS',
@@ -102,6 +108,7 @@ export default function HomeScreen() {
     arms: FALLBACK_ARMS,
   });
   const [mobileBridge, setMobileBridge] = useState(null);
+  const [storageTick, setStorageTick] = useState(0);
 
   const rootRef = useRef(null);
   const cockpitRef = useRef(null);
@@ -183,10 +190,54 @@ export default function HomeScreen() {
     };
   }, []);
 
+  useEffect(() => {
+    const bump = () => setStorageTick((t) => t + 1);
+    window.addEventListener('eh-field-storage-sync', bump);
+    window.addEventListener('eh-notifications-updated', bump);
+    return () => {
+      window.removeEventListener('eh-field-storage-sync', bump);
+      window.removeEventListener('eh-notifications-updated', bump);
+    };
+  }, []);
+
   const pods = useMemo(() => {
     const byId = new Map((content.navTree || []).map((n) => [n.id, n]));
     return POD_ORDER.map((id) => byId.get(id)).filter(Boolean);
   }, [content.navTree]);
+
+  const derivedStats = useMemo(() => {
+    const inventory = content.equipmentView?.inventory || [];
+    const totalUnits = inventory.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+    const faultsCount = (content.itemsByPath?.faults || []).length;
+    const contactsCount = (content.itemsByPath?.contacts || []).length;
+    const docsCount = (content.itemsByPath?.documents || []).length;
+
+    let monthScheduledCount = 0;
+    try {
+      const { monthIndex } = getJerusalemDateParts();
+      const model = buildNormalizedSchedule(content);
+      monthScheduledCount = getVisibleGroups(model, {
+        monthIndices: [monthIndex],
+        scheduledOnly: true,
+      }).length;
+    } catch {
+      monthScheduledCount = 0;
+    }
+
+    const signedRes = readStoredRecords('electrohub_inspections');
+    const draftsRes = readStoredRecords('electrohub_drafts');
+    const signedCount = signedRes.status === 'ok' ? signedRes.records.length : 0;
+    const draftsCount = draftsRes.status === 'ok' ? draftsRes.records.length : 0;
+
+    return {
+      schedule: `${monthScheduledCount} טיפולים החודש`,
+      inspections: draftsCount > 0 ? `${signedCount} שמורות · ${draftsCount} טיוטות` : `${signedCount} ביקורות שמורות`,
+      equipment: `${totalUnits} יח׳ ב־${inventory.length} קבוצות`,
+      faults: `${faultsCount} תקלות מתועדות`,
+      contacts: `${contactsCount} ספקים`,
+      documents: `${docsCount} מסמכים`,
+    };
+  }, [content, storageTick]);
 
   // Measure live DOM geometry of the central HUD dial and cards for desktop conduits (>=1024px)
   // and symmetrical mobile/tablet energy branches (<1024px).
@@ -460,6 +511,9 @@ export default function HomeScreen() {
           <span className="rx-pod-title">{displayLabel}</span>
           {(POD_DESCRIPTIONS[node.id] || node.subtitle) && (
             <span className="rx-pod-sub">{POD_DESCRIPTIONS[node.id] || node.subtitle}</span>
+          )}
+          {derivedStats[node.id] && (
+            <span className="rx-pod-stat">{derivedStats[node.id]}</span>
           )}
         </span>
       </button>

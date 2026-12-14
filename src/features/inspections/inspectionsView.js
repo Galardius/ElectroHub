@@ -26,7 +26,8 @@ function getTeamColumns(form) {
 }
 
 function toDateInputValue(date) {
-  return date.includes('.') ? date.split('.').reverse().join('-') : date;
+  const raw = String(date || '').trim();
+  return /[./]/.test(raw) ? raw.split(/[./]/).reverse().join('-') : raw;
 }
 
 function buildDesktopPrintHTML(rec) {
@@ -502,7 +503,7 @@ export function initInspectionsView() {
   }
 
   function collectCurrentDesktopInspection() {
-    const stamp = dateInput ? dateInput.value.split('-').reverse().join('.') : formatDateOnly();
+    const stamp = dateInput && dateInput.value ? dateInput.value.split('-').reverse().join('/') : formatDateOnly();
     const notes = (notesInput?.value || '').trim();
     const items = [];
     checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => {

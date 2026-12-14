@@ -25,6 +25,7 @@ import { initFloatingNav } from './core/navigation.js';
 import { initDrawer } from './core/drawer.js';
 import { initThemePreferences } from './core/themePreferences.js';
 import { initRouter, navigateTo } from './core/router.js';
+import { initHebrewFileUploads } from './shared/utils/hebrewFileUpload.js';
 
 // 4. Feature views & controllers
 import { initSmartSearch } from './features/search/smartSearch.js';
@@ -76,6 +77,7 @@ initDocumentsView();
 initInspectionsView();
 initExternalMaintenance(getContent().externalMaintenance);
 initThemePreferences();
+initHebrewFileUploads();
 initSmartSearch();
 
 // Activate hash router and render initial route before React shell mounts

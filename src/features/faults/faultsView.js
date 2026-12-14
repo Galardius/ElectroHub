@@ -3,6 +3,7 @@
  */
 
 import { esc, formatTechnicalMeta, highlightAndScrollTarget } from '../../shared/utils/formatters.js';
+import { findMatchingContact, findMatchingDocument } from '../../shared/utils/crossLinks.js';
 import { getContent } from '../../core/contentStore.js';
 
 let activeFaultDept = 'all';
@@ -50,8 +51,21 @@ export function renderFaultsCards() {
   }
 
   grid.innerHTML = filtered
-    .map(
-      (f, idx) => `
+    .map((f, idx) => {
+      const contact = findMatchingContact(`${f.title || ''} ${f.deptLabel || ''}`, content);
+      const doc = findMatchingDocument(`${f.title || ''} ${f.code || ''}`, content);
+      const chips = [];
+      if (contact) {
+        chips.push(
+          `<button type="button" data-jump-contact-id="${esc(contact.id)}" class="eh-cross-link-chip">ספק: ${esc(contact.title)}</button>`
+        );
+      }
+      if (doc) {
+        chips.push(
+          `<button type="button" data-jump-doc-id="${esc(doc.id)}" data-jump-doc-title="${esc(doc.title)}" class="eh-cross-link-chip">מסמך / נוהל</button>`
+        );
+      }
+      return `
       <article id="fault-item-${idx}" data-fault-id="${esc(f.id ?? idx)}" data-fault-code="${esc(f.code || '')}" class="eh-card eh-search-target p-5 flex flex-col justify-between gap-4">
         <div class="flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -71,10 +85,11 @@ export function renderFaultsCards() {
               ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold text-light-on-surface dark:text-dark-on-surface">${esc(fv.fixPrefix || '')}</strong>${formatTechnicalMeta(f.fix)}</p>`
               : '<p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>'
           }
+          ${chips.length ? `<div class="eh-cross-links-row">${chips.join('')}</div>` : ''}
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join('');
 }
 
@@ -144,6 +159,21 @@ export function initFaultsView() {
     tabs?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-dept]');
       if (btn) setFaultDept(btn.getAttribute('data-dept'));
+    });
+
+    document.getElementById('faults-cards-grid')?.addEventListener('click', (e) => {
+      const contactBtn = e.target.closest('[data-jump-contact-id]');
+      if (contactBtn && typeof window.navigateTo === 'function') {
+        const contactId = Number(contactBtn.getAttribute('data-jump-contact-id'));
+        window.navigateTo('contacts', false, false, { type: 'contacts', contactId });
+        return;
+      }
+      const docBtn = e.target.closest('[data-jump-doc-id]');
+      if (docBtn && typeof window.navigateTo === 'function') {
+        const docId = Number(docBtn.getAttribute('data-jump-doc-id'));
+        const title = docBtn.getAttribute('data-jump-doc-title') || '';
+        window.navigateTo('documents', false, false, { type: 'documents', docId, title });
+      }
     });
   }
 

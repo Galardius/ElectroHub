@@ -20,8 +20,8 @@ export const AnimatedItem = ({
       data-index={index}
       onMouseEnter={onMouseEnter}
       onClick={onClick}
-      initial={index < 10 ? { scale: 1, opacity: 1 } : { scale: 0.94, opacity: 0 }}
-      animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.94, opacity: 0.45 }}
+      initial={index < 10 ? { scale: 1, opacity: 1 } : { scale: 0.98, opacity: 0.7 }}
+      animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.98, opacity: 0.85 }}
       transition={{ duration: 0.2, delay }}
       className={className}
     >
@@ -64,10 +64,10 @@ const AnimatedList = ({
   }, []);
 
   const handleItemClick = useCallback(
-    (item, index) => {
+    (item, index, event) => {
       setSelectedIndex(index);
       if (onItemSelect) {
-        onItemSelect(item, index);
+        onItemSelect(item, index, event);
       }
     },
     [onItemSelect]
@@ -157,7 +157,7 @@ const AnimatedList = ({
               index={index}
               rootRef={listRef}
               onMouseEnter={() => handleItemMouseEnter(index)}
-              onClick={() => handleItemClick(item, index)}
+              onClick={(e) => handleItemClick(item, index, e)}
               className={itemClassName}
             >
               {renderItem ? (

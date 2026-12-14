@@ -238,7 +238,7 @@ export default function PersistentShellHeader() {
   };
 
   const topSection = currentRoute.split('/')[0] || 'home';
-  const TitleTag = topSection === 'home' ? 'h1' : 'p';
+  const isHomeRoute = topSection === 'home';
 
   const navigateFromMobileNav = (target) => {
     setIsMoreOpen(false);
@@ -249,7 +249,7 @@ export default function PersistentShellHeader() {
 
   return (
     <div className={`rx-root rx-shell-header-root${isTabHidden ? ' rx-anims-paused' : ''}`}>
-      <header className="rx-header">
+      <header className={`rx-header${!isHomeRoute ? ' is-subpage' : ''}`}>
         {/* Compact single-row 56px Mobile Header (<768px only): Profile + Bell on right (RTL start), ElectroHub on left (RTL end) */}
         <div className="rx-mobile-topbar">
           <div className="rx-mobile-topbar-actions">
@@ -303,25 +303,27 @@ export default function PersistentShellHeader() {
           </button>
         </div>
 
-        <div className="rx-heading">
-          <div className="rx-hero-logo-slot">
-            <button
-              type="button"
-              className="rx-logo-home-btn"
-              aria-label="ElectroHub 3.0 — חזרה לדף הבית"
-              onClick={() => {
-                if (typeof window !== 'undefined' && typeof window.navigateTo === 'function') {
-                  window.navigateTo('home');
-                }
-              }}
-            >
-              <ElectroHubLogo />
-            </button>
-          </div>
+        {isHomeRoute && (
+          <div className="rx-heading">
+            <div className="rx-hero-logo-slot">
+              <button
+                type="button"
+                className="rx-logo-home-btn"
+                aria-label="ElectroHub 3.0 — חזרה לדף הבית"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && typeof window.navigateTo === 'function') {
+                    window.navigateTo('home');
+                  }
+                }}
+              >
+                <ElectroHubLogo />
+              </button>
+            </div>
 
-          <TitleTag className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</TitleTag>
-          <p className="rx-subtitle">המחלקה לשירותים טכניים | המרכז הרפואי האוניברסיטאי ברזילי</p>
-        </div>
+            <h1 className="rx-title">פורטל ניהול ציוד ומערכות אלקטרו־מכניות</h1>
+            <p className="rx-subtitle">המחלקה לשירותים טכניים | המרכז הרפואי האוניברסיטאי ברזילי</p>
+          </div>
+        )}
 
         <div ref={searchWrapRef} className="rx-search-wrap">
           <div

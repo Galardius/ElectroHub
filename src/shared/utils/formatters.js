@@ -27,7 +27,7 @@ export function formatDateOnly(d = new Date()) {
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const yyyy = d.getFullYear();
-  return `${dd}.${mm}.${yyyy}`;
+  return `${dd}/${mm}/${yyyy}`;
 }
 
 export function splitBranchTitle(rawTitle) {
@@ -45,8 +45,13 @@ export function formatTechnicalMeta(rawMeta) {
     .map((seg) => {
       if (!seg || (seg.startsWith('&') && seg.endsWith(';'))) return seg;
       return seg.replace(
-        /(?:#\d+|\b\d+\s?[–\-]\s?\d+\b|\b[A-Za-z][A-Za-z0-9\-/]{2,}\b)/g,
-        (token) => `<bdi dir="ltr" class="eh-ltr-token">${token}</bdi>`
+        /(?:#\d+|\b\d+\s?[–\-]\s?\d+\b|[A-Za-z][A-Za-z0-9\-/]*(?:\s+(?:[A-Za-z0-9\-/]+|→|-&gt;))*\s*(?:→|-&gt;)?|[A-Za-z][A-Za-z0-9\-/]{2,})/g,
+        (token) => {
+          const trimmed = token.trim();
+          if (!trimmed) return token;
+          const trailingSpace = token.endsWith(' ') ? ' ' : '';
+          return `<span dir="ltr" class="inline-block font-tech" style="unicode-bidi: isolate">${trimmed}</span>${trailingSpace}`;
+        }
       );
     })
     .join('');

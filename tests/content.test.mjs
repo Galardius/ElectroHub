@@ -691,6 +691,25 @@ test('smartSearch deduplicates single-unit physical equipment, preserves distinc
   assert.equal(formatSearchCount(15), 'נמצאו 15 תוצאות');
 });
 
+test('formatTechnicalMeta isolates LTR sequences and crossLinks resolves verified vendors & documents', async () => {
+  const { formatTechnicalMeta, formatDateOnly } = await import('../src/shared/utils/formatters.js');
+  const { findMatchingContact, findMatchingDocument } = await import('../src/shared/utils/crossLinks.js');
+
+  const metaHtml = formatTechnicalMeta('1. לחץ עד Context menu. 2. Change operation level → תוכנית D');
+  assert.ok(metaHtml.includes('dir="ltr"') && metaHtml.includes('unicode-bidi: isolate'), 'English controller paths must be BiDi-isolated');
+  assert.ok(/^\d{2}\/\d{2}\/\d{4}$/.test(formatDateOnly()), 'formatDateOnly must use dd/mm/yyyy format');
+
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'content.js'), 'utf8'), ctx);
+  const content = ctx.window.ELECTROHUB_CONTENT;
+
+  const mieleContact = findMatchingContact('מכונה לשטיפת כלים Miele', content);
+  assert.equal(mieleContact?.title, 'יגב');
+
+  const autoclaveDoc = findMatchingDocument('אוטוקלב חדר ניתוח', content);
+  assert.ok(autoclaveDoc && autoclaveDoc.title.includes('אוטוקלב'));
+});
+
 test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-trips JSON cleanly', async () => {
   const {
     TOKEN_CATEGORIES,
