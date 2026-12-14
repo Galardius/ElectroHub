@@ -30,6 +30,14 @@ const POD_DESCRIPTIONS = {
   documents: 'נהלים, הוראות יצרן וספרות טכנית',
 };
 
+/** Primary field actions prioritized on mobile (<768px) in RTL 2x2 order. */
+const MOBILE_PRIMARY_ACTIONS = [
+  { id: 'schedule', label: 'משימות', icon: 'schedule', targetTab: 'schedule' },
+  { id: 'inspections', label: 'ביקורות', icon: 'inspections', targetTab: 'inspections' },
+  { id: 'qr-scan', label: 'סריקת ציוד', icon: 'qr-scan', futureFeature: 'qr-equipment-scan' },
+  { id: 'contacts', label: 'אנשי קשר', icon: 'contacts', targetTab: 'contacts' },
+];
+
 const EMPTY_CONTENT = {
   header: {},
   landing: { telemetry: [] },
@@ -573,6 +581,33 @@ export default function HomeScreen() {
           <div className="rx-col rx-col-left">{leftPods.map((n, i) => renderPod(n, i + 3))}</div>
         </div>
       </div>
+
+      {/* MOBILE FIELD COMMAND GRID (<768px ONLY, SHARED SHELL & TOKENS) */}
+      <nav className="rx-mobile-field" aria-label="פעולות שטח ראשיות">
+        {MOBILE_PRIMARY_ACTIONS.map((action) => {
+          const isFuture = Boolean(action.futureFeature);
+          return (
+            <button
+              key={action.id}
+              type="button"
+              className="rx-mobile-card"
+              data-future-feature={action.futureFeature || undefined}
+              aria-label={isFuture ? `${action.label} — זמין בהמשך` : action.label}
+              onClick={() => {
+                if (isFuture || !action.targetTab) return;
+                if (typeof window !== 'undefined') window.__reactorActiveTab = action.targetTab;
+                setActiveTab(action.targetTab);
+                selectTab(action.targetTab);
+              }}
+            >
+              <span className="rx-mobile-card-icon">
+                <CategoryIcon categoryId={action.icon} />
+              </span>
+              <span className="rx-mobile-card-title">{action.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

@@ -65,7 +65,11 @@ async function staleWhileRevalidate(request, cacheKey) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
+  // Precache requests and module requests can differ in Origin headers.
+  // Content-hashed files on this origin always represent the same bytes.
+  const path = new URL(request.url).pathname;
+  const isHashedBundle = /^\/assets\/[^/]+-[\w-]{8,}\.(?:m?js|css)$/.test(path);
+  const cached = await cache.match(request, { ignoreVary: isHashedBundle });
   if (cached) return cached;
 
   try {
@@ -92,6 +96,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
+
+  // API responses can belong to a signed-in user and must stay out of the offline cache.
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
 
   // App navigation (HTML): serve cached shell immediately so DNS/network hiccups never block startup
   const isAppNavigation =

@@ -21,9 +21,9 @@
 
 @media (max-width: 767px) {
   .eh-page {
-    padding-inline: 16px;
-    padding-bottom: 28px;
-    gap: 16px;
+    padding-inline: var(--eh-space-4, 16px);
+    padding-bottom: var(--eh-space-6, 24px);
+    gap: var(--eh-space-4, 16px);
   }
 }
 
@@ -191,23 +191,23 @@
   }
 
   .eh-branch-context-nav {
-    gap: 6px;
+    gap: var(--eh-space-2, 8px);
+  }
+
+  .eh-branch-context-nav .breadcrumb-bar {
+    display: none;
   }
 
   .eh-back-btn {
     min-width: 44px;
     min-height: 44px;
-    padding-inline: 10px;
+    padding-inline: 8px;
+    border: 0;
+    background: transparent;
   }
 
   .eh-back-btn-label {
     display: none;
-  }
-
-  .eh-branch-context-nav .breadcrumb-link,
-  .eh-branch-context-nav .breadcrumb-current {
-    font-size: 12.5px;
-    padding: 8px 6px;
   }
 }
 
@@ -293,20 +293,97 @@
 
 @media (max-width: 767px) {
   .eh-page-header {
-    gap: 12px;
-    padding-bottom: 14px;
+    gap: var(--eh-space-2, 8px);
+    padding-bottom: var(--eh-space-3, 12px);
   }
 
   .eh-page-title {
-    font-size: 21px;
+    font-size: 18px;
+    line-height: 1.3;
   }
 
   .eh-page-subtitle {
-    font-size: 13.5px;
+    font-size: var(--eh-font-size-base, 14px);
   }
 
   .eh-page-actions {
     width: 100%;
+  }
+
+  .eh-btn-primary,
+  .eh-btn-secondary,
+  .eh-input-wrap {
+    min-height: 44px;
+    border-radius: var(--eh-radius-btn, 10px);
+  }
+}
+
+/* Mobile-only 3-tab Inspections switcher (<768px) */
+.eh-insp-mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .eh-insp-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--eh-border-subtle);
+  }
+
+  .eh-insp-mobile-tab {
+    position: relative;
+    min-height: 40px;
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--eh-text-secondary);
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    font-size: var(--eh-font-size-base, 14px);
+    font-weight: 400;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--eh-dur-fast, 140ms) ease;
+  }
+
+  .eh-insp-mobile-tab.is-active {
+    color: var(--eh-accent);
+    font-weight: 700;
+  }
+
+  .eh-insp-mobile-tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--eh-accent);
+  }
+
+  .eh-insp-mobile-hidden {
+    display: none !important;
+  }
+
+  #view-inspections #insp-lock-banner {
+    border: 0;
+    background: transparent;
+    padding: 6px 0;
+    min-height: auto;
+    text-align: start;
+    font-size: 13px;
+  }
+
+  #view-inspections #insp-archive-section,
+  #view-inspections #external-maintenance-section {
+    padding-top: 4px;
+    border-top: 0;
+  }
+
+  #view-inspections input,
+  #view-inspections select,
+  #view-inspections button:not(.insp-cell-btn):not(.eh-insp-mobile-tab) {
+    border-radius: var(--eh-radius-btn, 10px);
   }
 }
 

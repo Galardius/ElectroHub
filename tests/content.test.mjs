@@ -3,8 +3,294 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import { createAccessVerifier, createSessionHandler } from '../server/accessIdentity.js';
+import pilotWorker, { handleStorageStatus } from '../server/pilotWorker.js';
+import { applyInspectionRestore, createInspectionBackup, previewInspectionRestore } from '../src/features/inspections/inspectionBackup.js';
+import { readStoredRecords, saveStore } from '../src/shared/utils/storage.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+
+test('pilot storage status only checks the private bucket after a successful member session', async () => {
+  const request = new Request('https://example.invalid/api/storage');
+  const unauthorized = Response.json({ error: 'authentication_required' }, { status: 401 });
+  const authorized = () => Response.json({ member: { role: 'technician' } });
+  let reads = 0;
+  const bucket = {
+    async head(key) {
+      reads++;
+      assert.equal(key, 'system/pilot-storage-check.txt');
+      return { size: 24 };
+    },
+  };
+  assert.equal(await handleStorageStatus(request, async () => unauthorized, bucket), unauthorized);
+  assert.equal(reads, 0);
+  const status = await handleStorageStatus(request, authorized, bucket);
+  assert.equal(reads, 1);
+  assert.deepEqual(await status.json(), { storage: 'ready' });
+  assert.equal(status.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await handleStorageStatus(request, authorized)).status, 503);
+});
+
+test('the pilot validates signed Access claims and obtains the role only from the member directory', async () => {
+  const issuer = 'https://test-team.cloudflareaccess.com';
+  const audience = 'electrohub-pilot-test';
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const algorithm = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
+  const pair = await crypto.subtle.generateKey(algorithm, true, ['sign', 'verify']);
+  const jwk = { ...await crypto.subtle.exportKey('jwk', pair.publicKey), alg: 'RS256', use: 'sig', kid: 'fixture-key' };
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const claims = {
+    iss: issuer, aud: [audience], exp: now / 1000 + 60, sub: 'fixture-id',
+    email: 'Tech@EXAMPLE.INVALID', role: 'system_admin',
+  };
+  async function mint(value, header = { alg: 'RS256', kid: 'fixture-key' }) {
+    const data = `${encode(header)}.${encode(value)}`;
+    const signature = await crypto.subtle.sign(algorithm, pair.privateKey, new TextEncoder().encode(data));
+    return `${data}.${Buffer.from(signature).toString('base64url')}`;
+  }
+  const request = (jwt, extra = {}) => new Request('https://example.invalid/api/session', {
+    headers: { 'Cf-Access-Jwt-Assertion': jwt, ...extra },
+  });
+  const verifyAccess = createAccessVerifier({
+    issuer, audience, now: () => now,
+    fetchKeys: (url) => {
+      assert.equal(url, `${issuer}/cdn-cgi/access/certs`);
+      return Response.json({ keys: [jwk] });
+    },
+  });
+  const token = await mint(claims);
+  assert.deepEqual(await verifyAccess(request(token)), { issuer, subject: 'fixture-id', email: 'tech@example.invalid' });
+  assert.equal(await verifyAccess(request(await mint({ ...claims, aud: ['other-app'] }))), null);
+  assert.equal(await verifyAccess(request(await mint({ ...claims, exp: now / 1000 }))), null);
+  const [head, , sig] = token.split('.');
+  assert.equal(await verifyAccess(request(`${head}.${encode({ ...claims, sub: 'changed' })}.${sig}`)), null);
+
+  const database = {
+    prepare(sql) {
+      assert.match(sql, /AND\s+active = 1/);
+      return { bind: (...args) => ({ first: async () => {
+        assert.deepEqual(args, [issuer, 'fixture-id']);
+        return { id: 'staff-1', name: 'Technician', role: 'technician' };
+      } }) };
+    },
+  };
+  const handle = createSessionHandler({ verifyAccess, database });
+  const response = await handle(request(token, { 'X-Role': 'system_admin' }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await response.json()).member.role, 'technician');
+  const unauthenticated = await handle(new Request('https://example.invalid/api/session'));
+  assert.equal(unauthenticated.status, 401);
+  assert.equal((await pilotWorker.fetch(request(token), {})).status, 503);
+});
+
+test('a pilot invitation binds only the first verified subject, with its stored role', async (t) => {
+  const sqlite = process.getBuiltinModule?.('node:sqlite');
+  if (!sqlite) {
+    t.skip('The local schema test uses the Node.js SQLite module');
+    return;
+  }
+  const sqliteDb = new sqlite.DatabaseSync(':memory:');
+  t.after(() => sqliteDb.close());
+  for (const migration of ['0001_shared_records.sql', '0002_pilot_invites.sql']) {
+    sqliteDb.exec(fs.readFileSync(path.join(ROOT_DIR, 'migrations', migration), 'utf8'));
+  }
+  const issuer = 'https://fixture.cloudflareaccess.com';
+  const email = 'tech@example.invalid';
+  sqliteDb.prepare('INSERT INTO pilot_invites (identity_issuer,email,display_name,role) VALUES (?,?,?,?)')
+    .run(issuer, email, 'Fixture Technician', 'technician');
+  const database = {
+    prepare(sql) {
+      const query = sqliteDb.prepare(sql);
+      return { bind: (...args) => ({ first: () => query.get(...args), run: () => query.run(...args) }) };
+    },
+  };
+  let identity = { issuer, email: 'outside@example.invalid', subject: 'stranger' };
+  const handle = createSessionHandler({ verifyAccess: async () => identity, database });
+  const request = new Request('https://example.invalid/api/session');
+  assert.equal((await handle(request)).status, 403);
+  identity = { issuer, email, subject: 'first', role: 'system_admin' };
+  const first = await handle(request);
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).member.role, 'technician');
+  identity.subject = 'second';
+  assert.equal((await handle(request)).status, 403);
+  identity.subject = 'first';
+  sqliteDb.prepare('UPDATE team_members SET active = 0 WHERE identity_subject = ?').run('first');
+  assert.equal((await handle(request)).status, 403);
+  assert.equal(sqliteDb.prepare('SELECT count(*) AS count FROM team_members').get().count, 1);
+});
+
+test('the service worker serves hashed build assets from cache when Origin differs', async () => {
+  const handlers = {};
+  let cachedMatch;
+  let fetchCount = 0;
+  const cached = new Response('cached JavaScript');
+  const source = fs.readFileSync(path.join(ROOT_DIR, 'public', 'sw.js'), 'utf8');
+  vm.runInNewContext(source, {
+    URL,
+    Response,
+    __EH_PRECACHE_URLS__: [],
+    self: {
+      location: { origin: 'https://example.test' },
+      addEventListener(type, handler) { handlers[type] = handler; },
+    },
+    caches: {
+      async open() {
+        return {
+          async match(request, options) {
+            cachedMatch = { url: request.url, ignoreVary: options.ignoreVary };
+            return options.ignoreVary ? cached : undefined;
+          },
+        };
+      },
+    },
+    fetch: async () => { fetchCount++; throw new Error('Offline'); },
+  }, { filename: 'sw.js' });
+
+  const respond = (path) => new Promise((resolve) => {
+    handlers.fetch({
+      request: { method: 'GET', mode: 'cors', url: `https://example.test${path}` },
+      respondWith: resolve,
+    });
+  });
+  assert.equal(await respond('/assets/index-aBCDEf_1.js'), cached);
+  assert.equal(cachedMatch.ignoreVary, true);
+  assert.equal(fetchCount, 0);
+  assert.equal((await respond('/assets/manual.css')).status, 503);
+  assert.equal(cachedMatch.ignoreVary, false);
+  let apiIntercepted = false;
+  handlers.fetch({
+    request: { method: 'GET', mode: 'cors', url: 'https://example.test/api/session' },
+    respondWith() { apiIntercepted = true; },
+  });
+  assert.equal(apiIntercepted, false);
+});
+
+test('official templates identify external activities and keep the team checks and exclusions', () => {
+  const content = loadContent();
+  const forms = content.inspectionForms;
+  const autoclave = forms.find((form) => form.id === 'autoclave-annual');
+  const miele = forms.find((form) => form.id === 'miele-annual');
+  const team = autoclave.columns.filter((column) => column.performedBy !== 'external');
+  assert.equal(team.length, 2);
+  assert.equal(team[0].excludeUnits.length, 2);
+  assert.ok(team.every((column) => column.type === 'check'));
+  assert.equal(autoclave.columns.filter((column) => column.performedBy === 'external').length, 1);
+  assert.ok(miele.columns.every((column) => column.performedBy === 'external'));
+  assert.deepEqual(Object.keys(content.externalMaintenance.kinds), [
+    'chemical-cleaning', 'validation', 'certified-inspection', 'external-service',
+  ]);
+});
+
+function mockInspectionStorage(t) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const values = new Map();
+  const mock = { blocked: '', unavailable: false, values };
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem(key) {
+        if (mock.unavailable) throw new Error('Storage unavailable');
+        return values.get(key) ?? null;
+      },
+      setItem(key, value) {
+        if (key === mock.blocked) throw new Error('Storage quota exceeded');
+        values.set(key, value);
+      },
+    },
+  });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  });
+  return mock;
+}
+
+test('inspection storage distinguishes missing, invalid and unavailable data and reports failed writes', (t) => {
+  const storage = mockInspectionStorage(t);
+  const key = 'electrohub_drafts';
+  assert.deepEqual(readStoredRecords(key), { status: 'ok', records: [] });
+  for (const raw of ['{', '{}', '[null]', '[1]']) {
+    storage.values.set(key, raw);
+    assert.equal(readStoredRecords(key).status, 'invalid');
+    assert.equal(storage.values.get(key), raw);
+  }
+  storage.blocked = key;
+  assert.equal(saveStore(key, [{ title: 'draft', date: '' }]), false);
+  assert.equal(storage.values.get(key), '[1]');
+  storage.unavailable = true;
+  assert.equal(readStoredRecords(key).status, 'unavailable');
+});
+
+test('inspection backup previews without writing and restores after a partial write without duplicates', (t) => {
+  const storage = mockInspectionStorage(t);
+  const history = 'electrohub_field_insp_history';
+  const drafts = 'electrohub_drafts';
+  const record = {
+    id: 'inspection-1', title: 'fixture', date: '14.12.2026', units: [], columns: [],
+    items: [], dateValues: [], signatureUrl: 'data:image/png;base64,iVBORw0KGgo=',
+  };
+  const draft = { title: 'draft', date: '14.12.2026' };
+  saveStore(history, [record]);
+  saveStore(drafts, [draft, draft]);
+  const exported = createInspectionBackup();
+  assert.equal(exported.status, 'ok');
+  const file = JSON.parse(JSON.stringify(exported.backup));
+  storage.values.clear();
+  let plan = previewInspectionRestore(file);
+  assert.equal(plan.additions.drafts.length, 2);
+  assert.equal(storage.values.size, 0);
+  storage.blocked = drafts;
+  assert.equal(applyInspectionRestore(file, plan).status, 'importPartial');
+  assert.deepEqual(readStoredRecords(history).records, [record]);
+  storage.blocked = '';
+  plan = previewInspectionRestore(file);
+  assert.equal(plan.duplicates, 1);
+  assert.equal(applyInspectionRestore(file, plan).status, 'ok');
+  assert.deepEqual(readStoredRecords(drafts).records, [draft, draft]);
+  assert.equal(previewInspectionRestore(file).duplicates, 3);
+  const updated = structuredClone(file);
+  updated.records.inspections[0].title = 'different content';
+  assert.equal(previewInspectionRestore(updated).status, 'fileConflict');
+  updated.records.inspections[0].signatureUrl = 'https://example.invalid/signature.png';
+  assert.equal(previewInspectionRestore(updated).status, 'invalidFile');
+  assert.equal(previewInspectionRestore({ ...file, version: 2 }).status, 'invalidFile');
+});
+
+test('inspection restore requires a fresh preview when the local records change', (t) => {
+  mockInspectionStorage(t);
+  const key = 'electrohub_drafts';
+  saveStore(key, [{ title: 'backup draft', date: '' }]);
+  const { backup } = createInspectionBackup();
+  saveStore(key, []);
+  const preview = previewInspectionRestore(backup);
+  saveStore(key, [{ title: 'local draft', date: '' }]);
+  const result = applyInspectionRestore(backup, preview);
+  assert.equal(result.status, 'changed');
+  assert.deepEqual(readStoredRecords(key).records, [{ title: 'local draft', date: '' }]);
+  assert.equal(applyInspectionRestore(backup, result.preview).status, 'ok');
+  assert.equal(readStoredRecords(key).records.length, 2);
+});
+
+test('inspection backup protects newer complete drafts with the same identifier', (t) => {
+  const storage = mockInspectionStorage(t);
+  const key = 'electrohub_drafts';
+  const draft = {
+    id: 'draft-1', title: 'fixture', date: '14.12.2026', units: [], columns: [],
+    items: [], dateValues: [], signatureUrl: '', formId: 'form-1', tech: 'fixture',
+    createdAt: '2026-12-14T00:00:00Z', updatedAt: '2026-12-14T00:00:00Z', schemaVersion: 1,
+  };
+  saveStore(key, [draft]);
+  const { backup } = createInspectionBackup();
+  storage.values.clear();
+  assert.equal(applyInspectionRestore(backup, previewInspectionRestore(backup)).status, 'ok');
+  assert.deepEqual(readStoredRecords(key).records, [draft]);
+  const changed = { ...draft, notes: 'updated in this browser' };
+  saveStore(key, [changed]);
+  assert.equal(previewInspectionRestore(backup).status, 'fileConflict');
+  assert.deepEqual(readStoredRecords(key).records, [changed]);
+});
 
 function loadContent() {
   const contentPath = path.join(ROOT_DIR, 'content.js');

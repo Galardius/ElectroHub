@@ -45,6 +45,7 @@ export default defineConfig(({ command, isPreview }) => ({
             .update(sortedUrls.join('|'))
             .update(readFileSync(resolve(options.dir, 'index.html')))
             .update(readFileSync(resolve(options.dir, 'content.js')))
+            .update(readFileSync(swPath))
             .digest('hex')
             .slice(0, 12);
 
