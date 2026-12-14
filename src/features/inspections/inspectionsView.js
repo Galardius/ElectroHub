@@ -21,6 +21,14 @@ function getFormColumns(form) {
   return cols;
 }
 
+function getTeamColumns(form) {
+  return getFormColumns(form).filter((column) => column.performedBy !== 'external');
+}
+
+function toDateInputValue(date) {
+  return date.includes('.') ? date.split('.').reverse().join('-') : date;
+}
+
 function buildDesktopPrintHTML(rec) {
   const units = Array.isArray(rec.units) ? rec.units : [];
   const cols =
@@ -70,8 +78,12 @@ function buildDesktopPrintHTML(rec) {
   const tableHtml = `<table class="eh-dprint-table"><thead><tr>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
 
   const sigHtml = rec.signatureUrl
-    ? `<img src="${rec.signatureUrl}" alt="חתימת טכנאי" class="eh-dprint-sig-img" />`
+    ? `<img src="${esc(rec.signatureUrl)}" alt="חתימת טכנאי" class="eh-dprint-sig-img" />`
     : '<div class="eh-dprint-sig-line"></div>';
+  const messages = getContent().inspectionPilot || {};
+  const signedAt = rec.signedAt && Number.isFinite(Date.parse(rec.signedAt))
+    ? new Date(rec.signedAt).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' })
+    : '';
 
   return `
     <div class="eh-dprint-header">
@@ -79,11 +91,12 @@ function buildDesktopPrintHTML(rec) {
         <div class="eh-dprint-org">המרכז הרפואי האוניברסיטאי ברזילי · המחלקה לשירותים טכניים · תחום אלקטרו-מכניקה</div>
         <h1>${esc(rec.title || '')}</h1>
       </div>
-      <div class="eh-dprint-meta" dir="ltr">${esc(rec.date || '')}</div>
+      <div class="eh-dprint-meta">${esc(messages.inspectionDateLabel)} <bdi dir="ltr">${esc(rec.date || '')}</bdi></div>
     </div>
     <div class="eh-dprint-info">
       <div><strong>שם הטכנאי המבצע:</strong> ${esc(rec.tech || '—')}</div>
       <div><strong>תדירות:</strong> ${esc(rec.frequency || '—')}</div>
+      ${signedAt ? `<div><strong>${esc(messages.signedAtLabel)}</strong> <bdi dir="ltr">${esc(signedAt)}</bdi></div>` : ''}
       <div><strong>סיכום:</strong> ${defectsCount > 0 ? `${defectsCount} ליקויים` : 'תקין'}</div>
     </div>
     ${rec.note ? `<div class="eh-dprint-note"><strong>הנחיית טופס:</strong> ${esc(rec.note)}</div>` : ''}
@@ -119,7 +132,9 @@ export function initInspectionsView() {
   if (initialized) return;
   initialized = true;
 
-  const forms = Array.isArray(content.inspectionForms) ? content.inspectionForms : [];
+  const forms = Array.isArray(content.inspectionForms)
+    ? content.inspectionForms.filter((form) => getTeamColumns(form).length > 0)
+    : [];
 
   const markAllBtn = document.getElementById('mark-all-ok-btn');
   const dateInput = document.getElementById('insp-date');
@@ -132,7 +147,12 @@ export function initInspectionsView() {
   const printBinderBtn = document.getElementById('print-binder-btn');
 
   if (markAllBtn) markAllBtn.textContent = ip.markAllOkLabel || 'סמן הכל ✓';
-  if (dateInput) dateInput.value = formatDateOnly();
+  if (dateInput) {
+    dateInput.value = toDateInputValue(formatDateOnly());
+    dateInput.max = dateInput.value;
+  }
+  const dateLabel = document.getElementById('insp-date-label');
+  if (dateLabel) dateLabel.textContent = ip.inspectionDateLabel;
   if (notesLabel) notesLabel.textContent = ip.notesLabel || 'הערות וממצאים';
   if (notesInput) notesInput.placeholder = ip.notesPlaceholder || '';
   if (sigLabel) sigLabel.textContent = ip.sigLabel || 'חתימה דיגיטלית';
@@ -159,6 +179,7 @@ export function initInspectionsView() {
   let selectedForm = null;
   let selectedTech = '';
   let activeDraft = null;
+  let signedRecord = null;
   let draftDirty = false;
   let draftTimer;
   try {
@@ -204,7 +225,7 @@ export function initInspectionsView() {
       checklistEl.innerHTML = '';
       return;
     }
-    const cols = getFormColumns(selectedForm);
+    const cols = getTeamColumns(selectedForm);
     const units = Array.isArray(selectedForm.units) ? selectedForm.units : [];
     const unitHeader = selectedForm.unitLabel || "מיקום / מחלקה / מס'";
 
@@ -286,7 +307,7 @@ export function initInspectionsView() {
     const fBtn = e.target.closest('[data-pick-form]');
     if (fBtn) {
       const id = fBtn.getAttribute('data-pick-form');
-      if (id === selectedForm?.id || !flushDraft()) {
+      if ((id === selectedForm?.id && !signedRecord) || !flushDraft()) {
         closePicker();
         return;
       }
@@ -324,7 +345,7 @@ export function initInspectionsView() {
   // 3-state cycle: '' -> 'ok' -> 'defect' -> ''
   checklistEl.addEventListener('click', (e) => {
     const btn = e.target.closest('.insp-cell-btn');
-    if (!btn) return;
+    if (!btn || signedRecord) return;
     const cur = btn.getAttribute('data-status') || '';
     const next = cur === '' ? 'ok' : cur === 'ok' ? 'defect' : '';
     applyCellVisual(btn, next);
@@ -332,13 +353,15 @@ export function initInspectionsView() {
   });
 
   markAllBtn?.addEventListener('click', () => {
-    checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => applyCellVisual(btn, 'ok'));
+    if (signedRecord) return;
+    checklistEl.querySelectorAll('.insp-cell-btn[data-status=""]').forEach((btn) => applyCellVisual(btn, 'ok'));
     scheduleDraftSave();
   });
   checklistEl.addEventListener('input', (e) => {
     if (e.target.matches('.insp-date-input')) scheduleDraftSave();
   });
   notesInput?.addEventListener('input', scheduleDraftSave);
+  dateInput?.addEventListener('input', scheduleDraftSave);
 
   updateLockState();
 
@@ -364,6 +387,7 @@ export function initInspectionsView() {
     };
 
     const startDraw = (e) => {
+      if (signedRecord) return;
       pendingSignature = '';
       drawing = true;
       hasSigStroke = true;
@@ -395,6 +419,7 @@ export function initInspectionsView() {
     sigCanvas.addEventListener('touchcancel', endDraw);
 
     sigClearBtn?.addEventListener('click', () => {
+      if (signedRecord) return;
       ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
       hasSigStroke = false;
       pendingSignature = '';
@@ -425,8 +450,8 @@ export function initInspectionsView() {
     return out.toDataURL('image/png');
   }
 
-  function collectCurrentDesktopInspection(stampOverride) {
-    const stamp = stampOverride || dateInput?.value || formatDateOnly();
+  function collectCurrentDesktopInspection() {
+    const stamp = dateInput ? dateInput.value.split('-').reverse().join('.') : formatDateOnly();
     const notes = (notesInput?.value || '').trim();
     const items = [];
     checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => {
@@ -450,7 +475,7 @@ export function initInspectionsView() {
       });
     });
     const defectsCount = items.filter((it) => it.status === 'defect').length;
-    const cols = selectedForm ? getFormColumns(selectedForm) : [];
+    const cols = selectedForm ? getTeamColumns(selectedForm) : [];
     return {
       id: `insp-${Date.now()}`,
       formId: selectedForm ? selectedForm.id : '',
@@ -570,8 +595,15 @@ export function initInspectionsView() {
   function resetDraftFields() {
     window.clearTimeout(draftTimer);
     activeDraft = null;
+    signedRecord = null;
     draftDirty = false;
-    if (dateInput) dateInput.value = formatDateOnly();
+    for (const control of [dateInput, notesInput, saveDraftBtn, signFinishBtn]) {
+      if (control) control.disabled = false;
+    }
+    if (dateInput) {
+      dateInput.value = toDateInputValue(formatDateOnly());
+      dateInput.max = dateInput.value;
+    }
     if (notesInput) notesInput.value = '';
     if (sigCanvas) sigCanvas.getContext('2d').clearRect(0, 0, sigCanvas.width, sigCanvas.height);
     hasSigStroke = false;
@@ -581,7 +613,7 @@ export function initInspectionsView() {
   }
 
   function saveDraft({ automatic = false } = {}) {
-    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return false;
+    if (!selectedForm || signedRecord || !AUTHORIZED_TECHS.includes(selectedTech)) return false;
     const result = readStoredRecords('electrohub_drafts');
     if (result.status !== 'ok') {
       showFeedback(storageReadMessage(result.status));
@@ -620,7 +652,7 @@ export function initInspectionsView() {
   }
 
   function scheduleDraftSave() {
-    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    if (!selectedForm || signedRecord || !AUTHORIZED_TECHS.includes(selectedTech)) return;
     draftDirty = true;
     window.clearTimeout(draftTimer);
     draftTimer = window.setTimeout(flushDraft, 250);
@@ -643,8 +675,11 @@ export function initInspectionsView() {
       showFeedback(ip.draftUnavailable);
       return;
     }
+    const externalLabels = new Set(getFormColumns(form).filter((column) =>
+      column.performedBy === 'external').map((column) => column.label));
     if (id && (JSON.stringify(form.units || []) !== JSON.stringify(draft.units) ||
-      JSON.stringify(getFormColumns(form)) !== JSON.stringify(draft.columns))) {
+      JSON.stringify(getTeamColumns(form)) !==
+        JSON.stringify(draft.columns?.filter((column) => !externalLabels.has(column.label))))) {
       showFeedback(ip.draftFormChanged);
       return;
     }
@@ -656,7 +691,7 @@ export function initInspectionsView() {
       selectedTech = draft.tech;
       if (techBtnText) techBtnText.textContent = draft.tech;
       activeDraft = draft;
-      if (dateInput) dateInput.value = draft.date;
+      if (dateInput) dateInput.value = toDateInputValue(draft.date || '');
       if (notesInput) notesInput.value = draft.notes || '';
       checklistEl.querySelectorAll('.insp-cell-btn, .insp-date-input').forEach((control) => {
         const { unit, col } = control.dataset;
@@ -702,19 +737,38 @@ export function initInspectionsView() {
   });
 
   signFinishBtn?.addEventListener('click', () => {
-    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    if (!selectedForm || signedRecord || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    if (dateInput && (!dateInput.value || !dateInput.validity.valid)) {
+      showFeedback(ip.missingInspectionDate);
+      return;
+    }
+    const record = { ...collectCurrentDesktopInspection(), signedAt: new Date().toISOString() };
+    if (record.items.some((item) => item.status !== 'ok' && item.status !== 'defect')) {
+      showFeedback(ip.missingInspectionChecks);
+      return;
+    }
+    if (record.dateValues.some((entry) => !entry.value)) {
+      showFeedback(ip.missingInspectionDates);
+      return;
+    }
+    if (!record.signatureUrl) {
+      showFeedback(ip.missingInspectionSignature);
+      return;
+    }
     const history = readStoredRecords('electrohub_field_insp_history');
     if (history.status !== 'ok') {
       showFeedback(storageReadMessage(history.status));
       return;
     }
-    const stamp = formatDateOnly();
-    const record = collectCurrentDesktopInspection(stamp);
     if (!saveStore('electrohub_field_insp_history', [record, ...history.records])) {
       showFeedback(ip.inspectionWriteError);
       return;
     }
     window.clearTimeout(draftTimer);
+    signedRecord = record;
+    for (const control of [dateInput, notesInput, saveDraftBtn, signFinishBtn]) {
+      if (control) control.disabled = true;
+    }
     draftDirty = false;
     const draft = activeDraft;
     activeDraft = null;
@@ -724,12 +778,11 @@ export function initInspectionsView() {
       draftRemoved = current.status === 'ok' && saveStore('electrohub_drafts', current.records
         .filter((entry) => entry.id !== draft.id || entry.updatedAt !== draft.updatedAt));
     }
-    if (dateInput) dateInput.value = stamp;
 
     // The signed record includes every finding even if updating the bell fails.
     const newDefects = record.items
       .filter((item) => item.status === 'defect')
-      .map((item) => ({ item: item.label, date: stamp }));
+      .map((item) => ({ item: item.label, date: record.date }));
     let defectsSaved = true;
     if (newDefects.length) {
       const defects = readStoredRecords('electrohub_defects');
@@ -752,7 +805,7 @@ export function initInspectionsView() {
 
   printBinderBtn?.addEventListener('click', () => {
     if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
-    const record = collectCurrentDesktopInspection();
+    const record = signedRecord || collectCurrentDesktopInspection();
     printDesktopInspection(record);
   });
 }

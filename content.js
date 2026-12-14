@@ -2431,7 +2431,7 @@ window.ELECTROHUB_CONTENT = {
       "columns": [
         { "label": "החלפת פילטר אוויר", "type": "check", "excludeUnits": ["1 · מרפאת שיניים בסיכון", "2 · מרפאת שיניים בסיכון"] },
         { "label": "ניקוז מים וניקוי אלקטרודות", "type": "check" },
-        { "label": "ניקוי כימי ע\"י חברת י. יניר (תאריך ביצוע)", "type": "date" }
+        { "label": "ניקוי כימי ע\"י חברת י. יניר (תאריך ביצוע)", "type": "date", "performedBy": "external" }
       ]
     },
     {
@@ -2546,7 +2546,7 @@ window.ELECTROHUB_CONTENT = {
         "תאריך טיפול מונע ע\"י חברת יגב"
       ],
       "columns": [
-        { "label": "תאריך טיפול מונע ע\"י חברת יגב", "type": "date" }
+        { "label": "תאריך טיפול מונע ע\"י חברת יגב", "type": "date", "performedBy": "external" }
       ]
     },
     {
@@ -2581,6 +2581,37 @@ window.ELECTROHUB_CONTENT = {
       ]
     }
   ],
+  "externalMaintenance": {
+    "heading": "טיפולים ובדיקות חיצוניים",
+    "kindLabel": "סוג פעילות",
+    "kinds": {
+      "chemical-cleaning": "ניקוי כימי",
+      "validation": "ולידציה",
+      "certified-inspection": "בדיקת בודק מוסמך",
+      "external-service": "טיפול ספק"
+    },
+    "equipmentLabel": "ציוד או מספר נכס",
+    "dateLabel": "תאריך ביצוע",
+    "approvalLabel": "צילום או סריקה של האישור",
+    "saveLabel": "שמור תיעוד חיצוני",
+    "downloadLabel": "הורד אישור",
+    "none": "אין עדיין תיעוד חיצוני במכשיר.",
+    "missingInput": "יש להשלים סוג פעילות, ציוד, תאריך ביצוע וקובץ אישור.",
+    "unsupportedFile": "יש לצרף אישור בפורמט PDF, JPEG, PNG או WebP.",
+    "writeError": "התיעוד החיצוני לא נשמר. הקובץ שנבחר עדיין זמין בטופס.",
+    "readError": "לא ניתן לקרוא את התיעוד החיצוני במכשיר.",
+    "saved": "התיעוד והאישור נשמרו במכשיר.",
+    "exportLabel": "יצוא גיבוי תיעוד חיצוני",
+    "importLabel": "בחר גיבוי תיעוד חיצוני",
+    "applyLabel": "ייבא תיעוד חיצוני למכשיר",
+    "exportReady": "גיבוי התיעוד החיצוני הוכן להורדה.",
+    "preview": "להוספה במכשיר זה · {count} אישורים. {duplicates} רשומות זהות יידלגו.",
+    "importReady": "ייבוא התיעוד החיצוני הושלם.",
+    "importChanged": "התיעוד במכשיר השתנה. בדוק את הסיכום המעודכן.",
+    "importError": "התיעוד החיצוני לא יובא.",
+    "invalidBackup": "גיבוי התיעוד החיצוני אינו תקין או שגרסתו אינה נתמכת.",
+    "conflict": "לתיעוד במכשיר ובקובץ יש אותו מזהה ותוכן שונה."
+  },
   "inspectionPilot": {
     "badge": "PILOT · MONTHLY INSPECTION",
     "formLabel": "בחר טופס ביקורת",
@@ -2612,6 +2643,12 @@ window.ELECTROHUB_CONTENT = {
     "draftFormChanged": "תבנית הטופס השתנתה. הטיוטה נשמרה במכשיר.",
     "draftChangedElsewhere": "הטיוטה עודכנה בחלון אחר. השינויים בחלון זה עדיין פתוחים.",
     "signedDraftCleanupWarning": "הביקורת נשמרה. הסרת הטיוטה נכשלה.",
+    "missingInspectionDate": "יש להזין תאריך ביצוע תקין.",
+    "missingInspectionChecks": "יש להשלים את כל סעיפי הביקורת החלים על הציוד.",
+    "missingInspectionDates": "יש למלא את שדות התאריך הנדרשים בביקורת.",
+    "missingInspectionSignature": "יש לחתום לפני שמירת הביקורת בארכיון.",
+    "inspectionDateLabel": "תאריך ביצוע",
+    "signedAtLabel": "מועד חתימה",
     "inspectionWriteError": "שמירת הביקורת נכשלה. השאר את הטופס פתוח ונסה שוב.",
     "archiveDeleteError": "מחיקת הביקורת נכשלה.",
     "defectsWriteWarning": "הביקורת נשמרה בארכיון עם הליקויים. עדכון ההתראות נכשל. אין צורך לחתום שוב.",
