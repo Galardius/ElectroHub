@@ -65,7 +65,11 @@ async function staleWhileRevalidate(request, cacheKey) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
+  // Precache requests and module requests can differ in Origin headers.
+  // Content-hashed files on this origin always represent the same bytes.
+  const path = new URL(request.url).pathname;
+  const isHashedBundle = /^\/assets\/[^/]+-[\w-]{8,}\.(?:m?js|css)$/.test(path);
+  const cached = await cache.match(request, { ignoreVary: isHashedBundle });
   if (cached) return cached;
 
   try {
