@@ -70,9 +70,14 @@ export function renderDocumentsTable() {
         d.sizeKb >= 1024 ? `${(d.sizeKb / 1024).toFixed(1)} MB` : `${Number(d.sizeKb || 0).toFixed(1)} KB`;
       const rawTitle = String(d.title || '');
       const extMatch = rawTitle.match(/^(.+?)(\.[A-Za-z0-9]{2,5})$/);
+      const isLatinFilename = /^[A-Za-z0-9]/.test(rawTitle) && !/[\u0590-\u05FF]/.test(rawTitle);
       const titleHtml = extMatch
-        ? `<span style="unicode-bidi: isolate">${esc(extMatch[1])}</span><span dir="ltr" class="inline-block font-tech text-tech-sm opacity-75" style="unicode-bidi: isolate">${esc(extMatch[2])}</span>`
-        : `<span style="unicode-bidi: isolate">${esc(rawTitle)}</span>`;
+        ? isLatinFilename
+          ? `<span dir="ltr" class="inline-block" style="unicode-bidi: isolate">${esc(extMatch[1])}<span class="font-tech text-tech-sm opacity-75">${esc(extMatch[2])}</span></span>`
+          : `<span style="unicode-bidi: isolate">${esc(extMatch[1])}</span> <span dir="ltr" class="inline-block px-1.5 py-0.5 rounded eh-badge-neutral font-tech text-[11px] uppercase" style="unicode-bidi: isolate">${esc(extMatch[2].slice(1))}</span>`
+        : isLatinFilename
+          ? `<span dir="ltr" class="inline-block" style="unicode-bidi: isolate">${esc(rawTitle)}</span>`
+          : `<span style="unicode-bidi: isolate">${esc(rawTitle)}</span>`;
       return `
         <tr data-doc-id="${esc(d.id ?? '')}" class="eh-search-target hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
           <td dir="ltr" class="py-2.5 px-3 font-tech text-tech-sm tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(d.id)}</td>

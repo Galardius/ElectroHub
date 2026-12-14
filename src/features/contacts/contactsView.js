@@ -33,8 +33,13 @@ export function initContactsView() {
 
   const titleEl = document.getElementById('contacts-title');
   const subEl = document.getElementById('contacts-subtitle');
+  const pillEl = document.getElementById('contacts-total-pill');
   if (titleEl) titleEl.textContent = cv.title || '';
   if (subEl) subEl.textContent = cv.subtitle || '';
+  if (pillEl) {
+    const total = (content.itemsByPath && content.itemsByPath.contacts) ? content.itemsByPath.contacts.length : 0;
+    pillEl.textContent = total > 0 ? String(total) : '';
+  }
 
   if (!initialized) {
     initialized = true;

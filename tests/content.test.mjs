@@ -736,7 +736,7 @@ test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-t
   ]);
 
   const defaults = createDefaultTokenState();
-  assert.equal(buildTokenCssText(defaults, 'core'), '', 'unmodified defaults must produce empty CSS override');
+  assert.equal(buildTokenCssText(defaults, 'cyan'), '', 'unmodified defaults must produce empty CSS override');
 
   // Verify sanitization blocks CSS injection
   assert.equal(sanitizeTokenValue(TOKEN_MAP['--eh-accent'], '#ff0000; body { display: none }'), null);
@@ -749,15 +749,15 @@ test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-t
   custom.light['--eh-bg-primary'] = '#FFFFFF';
   custom.dark['--eh-bg-primary'] = '#05080F';
 
-  const css = buildTokenCssText(custom, 'core');
+  const css = buildTokenCssText(custom, 'cyan');
   assert.ok(css.includes('--eh-radius-inner: 18px;'), 'CSS must include global override');
   assert.ok(css.includes('--eh-bg-primary: #FFFFFF;'), 'CSS must include light override');
   assert.ok(css.includes('--eh-light-bg: #FFFFFF;'), 'CSS must sync light Tailwind alias');
   assert.ok(css.includes('html.dark') && css.includes('--eh-bg-primary: #05080F;'), 'CSS must include dark override');
   assert.ok(css.includes('--eh-dark-bg: #05080F;'), 'CSS must sync dark Tailwind alias');
 
-  const json = exportTokenStateToJson(custom, 'core');
-  const imported = parseImportedTokenJson(json, 'core');
+  const json = exportTokenStateToJson(custom, 'cyan');
+  const imported = parseImportedTokenJson(json, 'cyan');
   assert.equal(imported.ok, true);
   assert.equal(imported.state.global['--eh-radius-inner'], '18px');
   assert.equal(imported.state.light['--eh-bg-primary'], '#FFFFFF');
@@ -782,16 +782,16 @@ test('modular stylesheets, theme presets, and clean index.html shell stay synchr
     assert.ok(combinedTokenCss.includes(`${def.id}:`), `tokens.css/themes.css must declare default for ${def.id}`);
   }
 
-  // All 6 Reactor presets, dark core override, and dynamic --eh-energy binding exist in themes.css
+  // All 4 Accent-Only presets, dark cyan override, and dynamic --eh-energy binding exist in themes.css
   for (const presetId of Object.keys(REACTOR_THEME_PRESETS)) {
     assert.ok(
-      themesCss.includes(`[data-eh-theme="${presetId}"]`),
+      themesCss.includes(`[data-accent="${presetId}"]`),
       `themes.css must define preset "${presetId}"`
     );
   }
   assert.ok(
-    themesCss.includes('html.dark[data-eh-theme="core"]'),
-    'themes.css must explicitly define html.dark[data-eh-theme="core"]'
+    themesCss.includes('html.dark[data-accent="cyan"]'),
+    'themes.css must explicitly define html.dark[data-accent="cyan"]'
   );
   assert.ok(
     themesCss.includes('--eh-energy: var(--eh-external)'),
@@ -802,9 +802,9 @@ test('modular stylesheets, theme presets, and clean index.html shell stay synchr
   const sample = createDefaultTokenState();
   sample.light['--eh-accent'] = '#004488';
   sample.dark['--eh-accent'] = '#33CCFF';
-  const overrideCss = buildTokenCssText(sample, 'core');
-  assert.ok(overrideCss.includes('html:root, html:root[data-eh-theme]'), 'light accent overrides must target html:root[data-eh-theme]');
-  assert.ok(overrideCss.includes('html.dark:root, html.dark:root[data-eh-theme]'), 'dark accent overrides must target html.dark:root[data-eh-theme]');
+  const overrideCss = buildTokenCssText(sample, 'cyan');
+  assert.ok(overrideCss.includes('html:root, html:root[data-accent]'), 'light accent overrides must target html:root[data-accent]');
+  assert.ok(overrideCss.includes('html.dark:root, html.dark:root[data-accent]'), 'dark accent overrides must target html.dark:root[data-accent]');
 });
 
 

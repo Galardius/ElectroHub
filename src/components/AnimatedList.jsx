@@ -52,7 +52,7 @@ const AnimatedList = ({
   const updateGradients = useCallback((el) => {
     if (!el) return;
     const { scrollTop, scrollHeight, clientHeight } = el;
-    setTopGradientOpacity(scrollTop <= 2 ? 0 : Math.min(scrollTop / 50, 1));
+    setTopGradientOpacity(scrollTop <= 2 || scrollHeight <= clientHeight ? 0 : Math.min(scrollTop / 50, 1));
     const bottomDistance = scrollHeight - (scrollTop + clientHeight);
     setBottomGradientOpacity(
       scrollHeight <= clientHeight ? 0 : Math.min(bottomDistance / 50, 1)

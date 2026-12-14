@@ -215,11 +215,27 @@
    03. UNIFIED INTERNAL PAGE HEADER & TOOLBAR
    -------------------------------------------------------------------------- */
 .eh-page-header {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--eh-border);
+  border-bottom: 0;
+}
+
+.eh-page-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--accent) 48%, var(--eh-border)),
+    var(--eh-border) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .eh-page-header-row {
@@ -235,7 +251,42 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  flex: 0 0 auto;
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 12px;
+}
+
+.eh-page-header-row > .eh-page-heading {
   flex: 1 1 280px;
+}
+
+.eh-page-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.eh-hud-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--eh-font-tech, 'Play', sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.eh-hud-count-pill:empty {
+  display: none;
 }
 
 .eh-page-title {
@@ -738,10 +789,38 @@ html.dark .eh-card {
   border-bottom: var(--eh-border-width, 1px) solid var(--eh-border);
 }
 
+.eh-btn-primary.hidden,
+.eh-btn-secondary.hidden,
+.eh-contacts-scroll-top.hidden {
+  display: none !important;
+}
+
+.eh-card.eh-search-target {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.eh-card.eh-search-target:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--eh-shadow-card), 0 0 0 1px var(--accent-soft);
+}
+
+tbody tr.eh-search-target {
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+tbody tr.eh-search-target:hover {
+  background-color: var(--accent-soft) !important;
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+
 .eh-contacts-scroll-top {
   position: fixed;
   bottom: 20px;
-  left: 20px;
+  right: 20px;
+  left: auto;
   z-index: 35;
   min-height: 44px;
   padding-inline: 16px;
@@ -887,15 +966,16 @@ button:disabled.eh-btn-secondary {
 
 .eh-file-upload {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
   min-height: 44px;
+  max-width: 100%;
   padding: 6px 10px;
   border-radius: var(--eh-radius-control, 12px);
   border: 1px dashed color-mix(in srgb, var(--eh-accent) 40%, var(--eh-border-subtle));
   background: color-mix(in srgb, var(--eh-surface-card) 75%, transparent);
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .eh-file-upload:focus-within {
@@ -925,9 +1005,9 @@ button:disabled.eh-btn-secondary {
 }
 
 .eh-file-upload-name {
-  flex: 1 1 120px;
+  flex: 1 1 0%;
   min-width: 0;
-  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-family: var(--eh-font-sans, 'Rubik', 'Heebo', sans-serif);
   font-size: 13px;
   color: var(--eh-text-secondary);
   white-space: nowrap;

@@ -9,7 +9,7 @@ import { getContent } from './contentStore.js';
 import { renderBell } from './notifications.js';
 import { initInspectionBackup } from '../features/inspections/inspectionBackup.js';
 
-export const COLOR_THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
+export const COLOR_THEME_IDS = ['cyan', 'orange', 'green', 'crimson'];
 
 let initialized = false;
 
@@ -20,7 +20,7 @@ export function syncMetaThemeColor() {
   const computed = getComputedStyle(document.documentElement)
     .getPropertyValue('--eh-bg-primary')
     .trim();
-  metaTheme.setAttribute('content', computed || (isDark ? '#080C14' : '#F2F5FA'));
+  metaTheme.setAttribute('content', computed || (isDark ? '#080C14' : '#EEF2F6'));
 }
 
 export function syncThemeUI() {
@@ -126,16 +126,18 @@ export function clearLocalInspectionData() {
 }
 
 export function syncThemeCards() {
-  const current = document.documentElement.getAttribute('data-eh-theme') || 'core';
+  const current = document.documentElement.getAttribute('data-accent') || 'cyan';
   document.querySelectorAll('[data-theme-card]').forEach((card) => {
     card.setAttribute('aria-pressed', String(card.getAttribute('data-theme-card') === current));
   });
 }
 
 export function applyColorTheme(id) {
-  const themeId = COLOR_THEME_IDS.includes(id) ? id : 'core';
+  const themeId = COLOR_THEME_IDS.includes(id) ? id : 'cyan';
+  document.documentElement.setAttribute('data-accent', themeId);
   document.documentElement.setAttribute('data-eh-theme', themeId);
   try {
+    localStorage.setItem('electrohub_accent_preset', themeId);
     localStorage.setItem('electrohub_color_theme', themeId);
   } catch {}
   syncThemeCards();

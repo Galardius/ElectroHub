@@ -68,7 +68,8 @@ export const TOKEN_CATEGORIES = [
 ];
 
 export const FONT_FAMILY_OPTIONS = [
-  { label: 'Heebo (ברירת מחדל)', value: "'Heebo', sans-serif" },
+  { label: 'Rubik (ברירת מחדל)', value: "'Rubik', 'Heebo', sans-serif" },
+  { label: 'Heebo (עברי קלאסי)', value: "'Heebo', sans-serif" },
   { label: 'Play (טכני)', value: "'Play', sans-serif" },
   { label: 'JetBrains Mono (מונוספייס)', value: "'JetBrains Mono', ui-monospace, monospace" },
   { label: 'System UI (מערכת)', value: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
@@ -125,112 +126,76 @@ export const SHADOW_PRESETS = {
 };
 
 export const REACTOR_THEME_PRESETS = {
-  core: {
-    label: 'ליבת ברזילי',
-    code: 'BARZILAI CORE',
+  cyan: {
+    label: 'ציאן ברזילי (ברירת מחדל)',
+    code: 'BARZILAI CYAN',
     light: {
-      '--eh-accent': '#005B9F',
-      '--eh-accent-bright': '#0077C8',
+      '--eh-accent': '#0077A8',
+      '--eh-accent-bright': '#0093C9',
       '--eh-external': '#0284C7',
       '--eh-external-bright': '#0EA5E9',
       '--eh-on-accent': '#FFFFFF',
     },
     dark: {
-      '--eh-accent': '#56B4FF',
-      '--eh-accent-bright': '#88CCFF',
+      '--eh-accent': '#0093C9',
+      '--eh-accent-bright': '#38BDF8',
       '--eh-external': '#22D3EE',
       '--eh-external-bright': '#67E8F9',
       '--eh-on-accent': '#080C14',
     },
   },
-  plasma: {
-    label: 'פלזמה',
-    code: 'MAGENTA PLASMA',
+  orange: {
+    label: 'גרפיט וכתום בוהק',
+    code: 'INDUSTRIAL ORANGE',
     light: {
-      '--eh-accent': '#B51E7B',
-      '--eh-accent-bright': '#B51E7B',
-      '--eh-external': '#006E9C',
-      '--eh-external-bright': '#0093C9',
+      '--eh-accent': '#D95300',
+      '--eh-accent-bright': '#EA580C',
+      '--eh-external': '#C2410C',
+      '--eh-external-bright': '#F97316',
       '--eh-on-accent': '#FFFFFF',
     },
     dark: {
-      '--eh-accent': '#F06AB8',
-      '--eh-accent-bright': '#F6A0D2',
-      '--eh-external': '#38B6E8',
-      '--eh-external-bright': '#7FD0F0',
-      '--eh-on-accent': '#09090B',
+      '--eh-accent': '#FF6B00',
+      '--eh-accent-bright': '#FF9233',
+      '--eh-external': '#FB923C',
+      '--eh-external-bright': '#FDBA74',
+      '--eh-on-accent': '#080C14',
     },
   },
-  nebula: {
-    label: 'ערפילית',
-    code: 'NEBULA DRIFT',
+  green: {
+    label: 'שחור וירוק ניאון',
+    code: 'NEON TELEMETRY',
     light: {
-      '--eh-accent': '#7E287D',
-      '--eh-accent-bright': '#7E287D',
-      '--eh-external': '#B51E7B',
-      '--eh-external-bright': '#B51E7B',
+      '--eh-accent': '#047857',
+      '--eh-accent-bright': '#059669',
+      '--eh-external': '#0D9488',
+      '--eh-external-bright': '#14B8A6',
       '--eh-on-accent': '#FFFFFF',
     },
     dark: {
-      '--eh-accent': '#D08BD0',
-      '--eh-accent-bright': '#E2B2E2',
-      '--eh-external': '#F06AB8',
-      '--eh-external-bright': '#F6A0D2',
-      '--eh-on-accent': '#09090B',
+      '--eh-accent': '#00E676',
+      '--eh-accent-bright': '#69F0AE',
+      '--eh-external': '#2DD4BF',
+      '--eh-external-bright': '#5EEAD4',
+      '--eh-on-accent': '#080C14',
     },
   },
-  orbit: {
-    label: 'מסלול עמוק',
-    code: 'DEEP ORBIT',
+  crimson: {
+    label: 'אדום לייזר תעשייתי',
+    code: 'LASER CRIMSON',
     light: {
-      '--eh-accent': '#1C2F85',
-      '--eh-accent-bright': '#1C2F85',
-      '--eh-external': '#006E9C',
-      '--eh-external-bright': '#0093C9',
+      '--eh-accent': '#BE123C',
+      '--eh-accent-bright': '#E11D48',
+      '--eh-external': '#E11D48',
+      '--eh-external-bright': '#F43F5E',
       '--eh-on-accent': '#FFFFFF',
     },
     dark: {
-      '--eh-accent': '#8C9BF0',
-      '--eh-accent-bright': '#B4BEF6',
-      '--eh-external': '#38B6E8',
-      '--eh-external-bright': '#7FD0F0',
-      '--eh-on-accent': '#09090B',
-    },
-  },
-  quantum: {
-    label: 'שדה קוונטי',
-    code: 'QUANTUM FIELD',
-    light: {
-      '--eh-accent': '#006E9C',
-      '--eh-accent-bright': '#0093C9',
-      '--eh-external': '#7E287D',
-      '--eh-external-bright': '#7E287D',
-      '--eh-on-accent': '#FFFFFF',
-    },
-    dark: {
-      '--eh-accent': '#38B6E8',
-      '--eh-accent-bright': '#7FD0F0',
-      '--eh-external': '#D08BD0',
-      '--eh-external-bright': '#E2B2E2',
-      '--eh-on-accent': '#09090B',
-    },
-  },
-  fusion: {
-    label: 'היתוך',
-    code: 'FUSION CORE',
-    light: {
-      '--eh-accent': '#B51E7B',
-      '--eh-accent-bright': '#B51E7B',
-      '--eh-external': '#005B9F',
-      '--eh-external-bright': '#005B9F',
-      '--eh-on-accent': '#FFFFFF',
-    },
-    dark: {
-      '--eh-accent': '#F06AB8',
-      '--eh-accent-bright': '#F6A0D2',
-      '--eh-external': '#5AA9E6',
-      '--eh-external-bright': '#8FC6F0',
-      '--eh-on-accent': '#09090B',
+      '--eh-accent': '#F43F5E',
+      '--eh-accent-bright': '#FB7185',
+      '--eh-external': '#FB7185',
+      '--eh-external-bright': '#FDA4AF',
+      '--eh-on-accent': '#080C14',
     },
   },
 };
@@ -254,7 +219,7 @@ export const DESIGN_TOKEN_SCHEMA = [
       light: ['--eh-accent-deep'],
       dark: ['--eh-accent-deep'],
     },
-    defaults: { light: '#005B9F', dark: '#56B4FF' },
+    defaults: { light: '#0077A8', dark: '#0093C9' },
   },
   {
     id: '--eh-accent-bright',
@@ -264,7 +229,7 @@ export const DESIGN_TOKEN_SCHEMA = [
     label: 'הדגשה ראשית בהירה',
     description: 'מצבי ריחוף, הילה והדגשות מודגשות',
     control: 'color',
-    defaults: { light: '#0077C8', dark: '#88CCFF' },
+    defaults: { light: '#0093C9', dark: '#38BDF8' },
   },
   {
     id: '--eh-external',
@@ -1050,7 +1015,7 @@ export function createDefaultTokenState() {
  * Returns the effective default value for a token, taking the active Reactor color preset
  * into account for accent tokens so defaults mirror what's actually rendered on screen.
  */
-export function getEffectiveDefaultValue(tokenId, scope = 'global', activeColorTheme = 'core') {
+export function getEffectiveDefaultValue(tokenId, scope = 'global', activeColorTheme = 'cyan') {
   const def = TOKEN_MAP[tokenId];
   if (!def) return '';
   if (def.scoped === 'global') return def.defaultValue;
@@ -1127,10 +1092,10 @@ export function sanitizeTokenValue(tokenDef, rawValue) {
  * Normalizes a partial or full token state into a clean overrides-only payload
  * (storing only values that differ from defaults, or full state merged with defaults).
  */
-export function mergeWithDefaults(partialState, activeColorTheme = 'core') {
+export function mergeWithDefaults(partialState, activeColorTheme = 'cyan') {
   const base = createDefaultTokenState();
   // Apply active preset defaults to base light/dark accent tokens
-  const preset = REACTOR_THEME_PRESETS[activeColorTheme] || REACTOR_THEME_PRESETS.core;
+  const preset = REACTOR_THEME_PRESETS[activeColorTheme] || REACTOR_THEME_PRESETS.cyan;
   Object.assign(base.light, preset.light);
   Object.assign(base.dark, preset.dark);
 
@@ -1157,7 +1122,7 @@ export function mergeWithDefaults(partialState, activeColorTheme = 'core') {
 /**
  * Extracts only the custom overrides relative to the active color theme defaults.
  */
-export function extractOverrides(state, activeColorTheme = 'core') {
+export function extractOverrides(state, activeColorTheme = 'cyan') {
   const overrides = {
     version: DESIGN_TOKENS_VERSION,
     global: {},
@@ -1184,7 +1149,7 @@ export function extractOverrides(state, activeColorTheme = 'core') {
   return overrides;
 }
 
-export function countModifiedTokens(state, activeColorTheme = 'core') {
+export function countModifiedTokens(state, activeColorTheme = 'cyan') {
   const ov = extractOverrides(state, activeColorTheme);
   return (
     Object.keys(ov.global).length +
@@ -1198,7 +1163,7 @@ export function countModifiedTokens(state, activeColorTheme = 'core') {
  * Emits CSS Custom Properties only for overridden tokens (plus their synchronized aliases)
  * so default theme presets work natively while custom overrides win globally with zero duplication.
  */
-export function buildTokenCssText(state, activeColorTheme = 'core') {
+export function buildTokenCssText(state, activeColorTheme = 'cyan') {
   const ov = extractOverrides(state, activeColorTheme);
   const globalLines = [];
   const lightLines = [];
@@ -1240,21 +1205,21 @@ export function buildTokenCssText(state, activeColorTheme = 'core') {
     blocks.push(`html:root {\n${[...globalLines, ...lightLines].join('\n')}\n}`);
   }
   if (lightAccentLines.length) {
-    blocks.push(`html:root, html:root[data-eh-theme] {\n${lightAccentLines.join('\n')}\n}`);
+    blocks.push(`html:root, html:root[data-accent] {\n${lightAccentLines.join('\n')}\n}`);
   }
   if (darkLines.length) {
     blocks.push(`html.dark:root {\n${darkLines.join('\n')}\n}`);
   }
   if (darkAccentLines.length) {
-    blocks.push(`html.dark:root, html.dark:root[data-eh-theme] {\n${darkAccentLines.join('\n')}\n}`);
+    blocks.push(`html.dark:root, html.dark:root[data-accent] {\n${darkAccentLines.join('\n')}\n}`);
   }
 
   return blocks.join('\n\n');
 }
 
 export function getActiveColorThemeId() {
-  if (typeof document === 'undefined') return 'core';
-  return document.documentElement.getAttribute('data-eh-theme') || 'core';
+  if (typeof document === 'undefined') return 'cyan';
+  return document.documentElement.getAttribute('data-accent') || 'cyan';
 }
 
 export function loadStoredTokenOverrides() {

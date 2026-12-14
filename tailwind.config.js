@@ -39,9 +39,9 @@ export default {
         'full': 'var(--eh-radius-pill, 9999px)',
       },
       fontFamily: {
-        'title': ['var(--eh-font-sans, "Heebo", sans-serif)'],
-        'body': ['var(--eh-font-sans, "Heebo", sans-serif)'],
-        'label': ['var(--eh-font-sans, "Heebo", sans-serif)'],
+        'title': ['var(--eh-font-sans, "Rubik", "Heebo", sans-serif)'],
+        'body': ['var(--eh-font-sans, "Rubik", "Heebo", sans-serif)'],
+        'label': ['var(--eh-font-sans, "Rubik", "Heebo", sans-serif)'],
         'tech': ['var(--eh-font-tech, "Play", sans-serif)'],
         'mono': ['var(--eh-font-mono, "JetBrains Mono", ui-monospace, monospace)'],
       },
@@ -51,7 +51,7 @@ export default {
         'title-sm': ['15px', { lineHeight: '21px', fontWeight: '700' }],
         'body-md': ['14px', { lineHeight: '22px', fontWeight: '500' }],
         'label-md': ['13px', { lineHeight: '18px', fontWeight: '600' }],
-        'tech-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'tech-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
       },
       transitionDuration: {
         'fast': 'var(--eh-dur-fast, 140ms)',

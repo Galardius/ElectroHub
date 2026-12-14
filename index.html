@@ -19,14 +19,13 @@
       var isDark = savedMode !== 'light';
       document.documentElement.classList.toggle('dark', isDark);
       var metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#080C14' : '#F2F5FA');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#080C14' : '#EEF2F6');
       try {
-        var THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
-        var savedTheme = localStorage.getItem('electrohub_color_theme');
-        document.documentElement.setAttribute(
-          'data-eh-theme',
-          THEME_IDS.includes(savedTheme) ? savedTheme : 'core'
-        );
+        var ACCENT_IDS = ['cyan', 'orange', 'green', 'crimson'];
+        var savedAccent = localStorage.getItem('electrohub_accent_preset');
+        var activeAccent = ACCENT_IDS.includes(savedAccent) ? savedAccent : 'cyan';
+        document.documentElement.setAttribute('data-accent', activeAccent);
+        document.documentElement.setAttribute('data-eh-theme', activeAccent);
         ['electrohub_accent', 'electrohub_secondary', 'electrohub_color_tokens', 'electrohub_saved_swatches'].forEach(
           function (k) { localStorage.removeItem(k); }
         );
@@ -101,13 +100,13 @@
               blocks.push('html:root {\n' + gLines.concat(lLines).join('\n') + '\n}');
             }
             if (laLines.length) {
-              blocks.push('html:root, html:root[data-eh-theme] {\n' + laLines.join('\n') + '\n}');
+              blocks.push('html:root, html:root[data-accent] {\n' + laLines.join('\n') + '\n}');
             }
             if (dLines.length) {
               blocks.push('html.dark:root {\n' + dLines.join('\n') + '\n}');
             }
             if (daLines.length) {
-              blocks.push('html.dark:root, html.dark:root[data-eh-theme] {\n' + daLines.join('\n') + '\n}');
+              blocks.push('html.dark:root, html.dark:root[data-accent] {\n' + daLines.join('\n') + '\n}');
             }
             if (blocks.length) {
               var s = document.createElement('style');
@@ -126,7 +125,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Play:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Play:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change ease-state-change overflow-x-clip">
@@ -368,9 +367,14 @@
           <!-- CONTACTS VIEW (Sticky Category Bar + 44px Touch Action Rows) -->
           <section id="view-contacts" class="eh-page hidden flex-col flex-1">
             <header class="eh-page-header">
-              <div class="eh-page-heading">
-                <h1 id="contacts-title" class="eh-page-title"></h1>
-                <p id="contacts-subtitle" class="eh-page-subtitle"></p>
+              <div class="eh-page-header-row">
+                <div class="eh-page-heading">
+                  <div class="eh-page-title-row">
+                    <h1 id="contacts-title" class="eh-page-title"></h1>
+                    <span id="contacts-total-pill" dir="ltr" class="eh-hud-count-pill"></span>
+                  </div>
+                  <p id="contacts-subtitle" class="eh-page-subtitle"></p>
+                </div>
               </div>
             </header>
 
@@ -588,63 +592,41 @@
 
             <div class="eh-section-block">
               <div class="flex flex-col gap-0.5">
-                <h2 class="eh-section-title">ערכות נושא לריאקטור</h2>
-                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כל הערכות מבוססות על צבעי המותג של ברזילי ומכוונות לניגודיות AA במצב כהה ובהיר.</span>
+                <h2 class="eh-section-title">צבע הדגשה (Accent)</h2>
+                <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">שינוי צבע ההדגשה בלבד ברחבי המערכת — ללא שינוי מבנה הדף או הריאקטור, עם התאמת ניגודיות אוטומטית למצב בהיר וכהה.</span>
               </div>
-              <div id="theme-grid" role="group" aria-label="בחירת ערכת נושא" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                <button type="button" data-eh-theme="core" data-theme-card="core" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ליבת ברזילי</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">BARZILAI CORE</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">כחול המותג וציאן — ערכת הבית הרשמית</span>
+              <div id="theme-grid" role="group" aria-label="בחירת צבע הדגשה" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                <button type="button" data-accent="cyan" data-theme-card="cyan" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-3.5 min-h-[82px] text-right">
+                  <span class="eh-accent-swatch" aria-hidden="true"></span>
+                  <span class="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ציאן ברזילי (ברירת מחדל)</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">BARZILAI CYAN</span>
+                    <span class="font-body text-[12.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">ציאן רשמי · ניגודיות גבוהה</span>
                   </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
-                <button type="button" data-eh-theme="plasma" data-theme-card="plasma" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">פלזמה</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">MAGENTA PLASMA</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה חמה מול ציאן קר — אנרגיה גבוהה</span>
+                <button type="button" data-accent="orange" data-theme-card="orange" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-3.5 min-h-[82px] text-right">
+                  <span class="eh-accent-swatch" aria-hidden="true"></span>
+                  <span class="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">גרפיט וכתום בוהק</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">INDUSTRIAL ORANGE</span>
+                    <span class="font-body text-[12.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">כתום טכני חד · גרפיט תעשייתי</span>
                   </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
-                <button type="button" data-eh-theme="nebula" data-theme-card="nebula" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ערפילית</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">NEBULA DRIFT</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">סגול ומג׳נטה — עומק קוסמי רך</span>
+                <button type="button" data-accent="green" data-theme-card="green" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-3.5 min-h-[82px] text-right">
+                  <span class="eh-accent-swatch" aria-hidden="true"></span>
+                  <span class="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">שחור וירוק ניאון</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">NEON TELEMETRY</span>
+                    <span class="font-body text-[12.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">ירוק טלמטריה · מצב שטח</span>
                   </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
-                <button type="button" data-eh-theme="orbit" data-theme-card="orbit" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">מסלול עמוק</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">DEEP ORBIT</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">נייבי וציאן — שקט ומבצעי</span>
+                <button type="button" data-accent="crimson" data-theme-card="crimson" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-3.5 min-h-[82px] text-right">
+                  <span class="eh-accent-swatch" aria-hidden="true"></span>
+                  <span class="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">אדום לייזר תעשייתי</span>
+                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">LASER CRIMSON</span>
+                    <span class="font-body text-[12.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">קרימזון חד · הדגשה ממוקדת</span>
                   </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="quantum" data-theme-card="quantum" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">שדה קוונטי</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">QUANTUM FIELD</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ציאן מוביל עם הילה סגולה</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
-                </button>
-                <button type="button" data-eh-theme="fusion" data-theme-card="fusion" aria-pressed="false" class="eh-theme-card eh-card eh-card-interactive p-4 flex items-center gap-4 min-h-[88px] text-right">
-                  <span class="eh-theme-reactor" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span></span>
-                  <span class="flex flex-col gap-1 min-w-0 flex-1">
-                    <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">היתוך</span>
-                    <span dir="ltr" class="font-tech text-tech-sm text-racing text-right">FUSION CORE</span>
-                    <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">מג׳נטה וכחול — ליבת היתוך</span>
-                  </span>
-                  <span class="flex flex-col gap-1.5 shrink-0" aria-hidden="true"><span class="eh-theme-chip bg-racing"></span><span class="eh-theme-chip bg-external"></span></span>
                 </button>
               </div>
             </div>

@@ -146,13 +146,23 @@ export default function ContactsView() {
       setSearchQuery('');
       setOpenValue('');
     };
+    const onRouteChange = () => {
+      setOpenValue('');
+    };
     window.addEventListener('eh-contacts-focus', onFocusTarget);
     window.addEventListener('eh-contacts-reset', onReset);
+    window.addEventListener('eh-route-change', onRouteChange);
     return () => {
       window.removeEventListener('eh-contacts-focus', onFocusTarget);
       window.removeEventListener('eh-contacts-reset', onReset);
+      window.removeEventListener('eh-route-change', onRouteChange);
     };
   }, []);
+
+  // Reset expanded row whenever category filter or search query changes
+  useEffect(() => {
+    setOpenValue('');
+  }, [activeCat, searchQuery]);
 
   const handleAnimatedSelect = useCallback((contact, _idx, event) => {
     if (!contact) return;
@@ -236,9 +246,10 @@ export default function ContactsView() {
             items={filtered}
             getItemKey={(c, idx) => c.id ?? idx}
             onItemSelect={handleAnimatedSelect}
-            showGradients={true}
+            showGradients={false}
             enableArrowNavigation={true}
-            displayScrollbar={true}
+            displayScrollbar={false}
+            scrollContainerClassName="eh-contacts-list-flow"
             initialSelectedIndex={-1}
             renderItem={(c, idx, isSelected) => {
               const itemId = String(c.id ?? idx);

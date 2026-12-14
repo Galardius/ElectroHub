@@ -136,7 +136,15 @@ export function initExternalMaintenance(labels) {
         const row = document.createElement('li');
         row.className = 'flex flex-wrap items-center justify-between gap-2 py-2';
         const label = document.createElement('span');
-        label.textContent = `${labels.kinds[report.kind]} · ${report.equipment} · ${report.date}`;
+        const displayDate = /^\d{4}-\d{2}-\d{2}$/.test(report.date)
+          ? report.date.split('-').reverse().join('/')
+          : report.date;
+        const textPrefix = document.createTextNode(`${labels.kinds[report.kind]} · ${report.equipment} · `);
+        const dateSpan = document.createElement('span');
+        dateSpan.setAttribute('dir', 'ltr');
+        dateSpan.className = 'inline-block font-tech tabular-nums';
+        dateSpan.textContent = displayDate;
+        label.append(textPrefix, dateSpan);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'eh-btn-secondary';

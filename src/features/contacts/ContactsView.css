@@ -12,7 +12,7 @@
 /* Open HUD Sticky Category Filter Bar + Inline Search */
 .eh-contacts-sticky-bar {
   position: sticky;
-  top: 0;
+  top: calc(var(--eh-nav-height, 44px) + 17px);
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
@@ -21,9 +21,14 @@
   gap: 10px;
   padding: 10px 4px;
   border-bottom: 1px solid var(--eh-border-subtle);
-  background: color-mix(in srgb, var(--eh-bg-primary) 88%, transparent);
+  background: color-mix(in srgb, var(--eh-bg-primary) 92%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+.eh-contacts-list-flow {
+  max-height: none !important;
+  overflow-y: visible !important;
 }
 
 .eh-contacts-cat-list {
@@ -56,14 +61,14 @@
 
 .eh-contacts-cat-pill:hover {
   color: var(--eh-text-primary);
-  background: rgba(0, 147, 201, 0.08);
-  border-color: color-mix(in srgb, var(--eh-accent) 40%, var(--eh-border-subtle));
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .eh-contacts-cat-pill.is-active {
-  background: rgba(0, 147, 201, 0.14);
-  border-color: color-mix(in srgb, var(--eh-accent) 55%, transparent);
-  color: var(--eh-accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -147,16 +152,18 @@
 
 .eh-contact-row {
   border-bottom: 1px solid var(--eh-border-subtle);
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .eh-contact-row:hover,
 .eh-contact-row.is-hovered {
-  background: rgba(0, 147, 201, 0.08);
+  background: var(--accent-soft);
+  box-shadow: inset -2px 0 0 var(--accent);
 }
 
 .eh-contact-row.is-open {
-  background: rgba(0, 147, 201, 0.14);
+  background: var(--accent-soft);
+  box-shadow: inset -2px 0 0 var(--accent);
 }
 
 .eh-contact-header {

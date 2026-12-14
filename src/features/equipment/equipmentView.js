@@ -143,7 +143,7 @@ export function renderEquipmentExplorer() {
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-sm eh-badge-neutral font-label text-tech-sm">${esc(r.domain)}</span></td>
           <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(r.dept)}</td>
-          <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface dark:text-dark-on-surface font-bold">${esc(r.qty)}</td>
+          <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface dark:text-dark-on-surface">${esc(r.qty)}</td>
           <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(r.vendor || '—')}</td>
         </tr>
       `;
@@ -180,7 +180,7 @@ export function renderEquipmentExplorer() {
           <td class="py-2 px-1.5 sm:py-2.5 sm:px-3 font-title text-[12px] sm:text-title-sm text-light-on-surface dark:text-dark-on-surface">${esc(row.name)}</td>
           <td class="py-2.5 px-3 text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(row.location)}</td>
           <td class="py-2.5 px-3 text-light-on-surface dark:text-dark-on-surface">${esc(row.capacity)}</td>
-          <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right ${row.highlight ? 'text-racing font-bold' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(row.serial)}</td>
+          <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right ${row.highlight ? 'text-racing' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(row.serial)}</td>
         </tr>
       `
       )
@@ -218,7 +218,7 @@ export function renderEquipmentExplorer() {
           <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right">${esc(b.elec ?? 0)}</td>
           <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.exam ?? 0)}</td>
           <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.cribs ?? 0)}</td>
-          <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right font-bold ${b.highlight ? 'text-racing' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(b.total)}</td>
+          <td dir="ltr" class="py-2.5 px-3 font-tech tabular-nums text-right ${b.highlight ? 'text-racing' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(b.total)}</td>
           <td class="py-2.5 px-3 text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(b.note || '—')}</td>
         </tr>
       `

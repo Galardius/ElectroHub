@@ -95,9 +95,7 @@ function shouldRunStartupSequence() {
 }
 
 export default function HomeScreen() {
-  const [activeTab, setActiveTab] = useState(() =>
-    typeof window !== 'undefined' && window.__reactorActiveTab ? window.__reactorActiveTab : 'schedule'
-  );
+  const [activeTab, setActiveTab] = useState(null);
   const [hoveredCardId, setHoveredCardId] = useState(null);
   const [previewCategoryId, setPreviewCategoryId] = useState(null);
   const [isBooting, setIsBooting] = useState(shouldRunStartupSequence);
@@ -183,7 +181,6 @@ export default function HomeScreen() {
     };
     window.addEventListener('eh-reactor-tab-change', onTabChange);
     window.addEventListener('hashchange', onHashReset);
-    if (window.__reactorActiveTab) setActiveTab(window.__reactorActiveTab);
     return () => {
       window.removeEventListener('eh-reactor-tab-change', onTabChange);
       window.removeEventListener('hashchange', onHashReset);

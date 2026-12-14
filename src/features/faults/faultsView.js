@@ -9,6 +9,33 @@ import { getContent } from '../../core/contentStore.js';
 let activeFaultDept = 'all';
 let initialized = false;
 
+function renderFaultFixHtml(rawFix, fixPrefix = '') {
+  const text = String(rawFix || '').trim();
+  if (!text) {
+    return '<p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>';
+  }
+  const hasSteps = /(?:^|\s)1\.\s+/.test(text) && /\s2\.\s+/.test(text);
+  if (!hasSteps) {
+    return `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-semibold text-light-on-surface dark:text-dark-on-surface">${esc(fixPrefix)}</strong>${formatTechnicalMeta(text)}</p>`;
+  }
+  const firstStepIdx = text.search(/(?:^|\s)1\.\s+/);
+  const intro = text.slice(0, firstStepIdx).trim();
+  const stepsStr = text.slice(firstStepIdx).trim();
+  const steps = stepsStr
+    .split(/(?:^|\s)\d+\.\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return `
+    <div class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+      <p><strong class="font-semibold text-light-on-surface dark:text-dark-on-surface">${esc(fixPrefix)}</strong>${intro ? formatTechnicalMeta(intro) : ''}</p>
+      <ol class="list-decimal list-inside space-y-1.5 mt-1.5 pr-1 text-body-md text-light-on-surface dark:text-dark-on-surface">
+        ${steps.map((step) => `<li>${formatTechnicalMeta(step)}</li>`).join('')}
+      </ol>
+    </div>
+  `;
+}
+
 export function renderFaultsCards() {
   const content = getContent();
   const fv = content.faultsView || {};
@@ -80,11 +107,7 @@ export function renderFaultsCards() {
           ${f.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${formatTechnicalMeta(f.meta)}</p>` : ''}
         </div>
         <div class="border-t border-[var(--eh-border)] pt-3">
-          ${
-            f.fix
-              ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold text-light-on-surface dark:text-dark-on-surface">${esc(fv.fixPrefix || '')}</strong>${formatTechnicalMeta(f.fix)}</p>`
-              : '<p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>'
-          }
+          ${renderFaultFixHtml(f.fix, fv.fixPrefix || '')}
           ${chips.length ? `<div class="eh-cross-links-row">${chips.join('')}</div>` : ''}
         </div>
       </article>
