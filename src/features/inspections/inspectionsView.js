@@ -158,6 +158,9 @@ export function initInspectionsView() {
 
   let selectedForm = null;
   let selectedTech = '';
+  let activeDraft = null;
+  let draftDirty = false;
+  let draftTimer;
   try {
     const savedTech = localStorage.getItem('electrohub_tech_name') || '';
     if (AUTHORIZED_TECHS.includes(savedTech)) {
@@ -283,6 +286,11 @@ export function initInspectionsView() {
     const fBtn = e.target.closest('[data-pick-form]');
     if (fBtn) {
       const id = fBtn.getAttribute('data-pick-form');
+      if (id === selectedForm?.id || !flushDraft()) {
+        closePicker();
+        return;
+      }
+      resetDraftFields();
       selectedForm = forms.find((f) => f.id === id) || null;
       if (selectedForm) {
         if (formBtnText) formBtnText.textContent = selectedForm.title;
@@ -296,8 +304,14 @@ export function initInspectionsView() {
     if (tBtn) {
       const name = tBtn.getAttribute('data-pick-tech');
       if (AUTHORIZED_TECHS.includes(name)) {
+        if (name === selectedTech || !flushDraft()) {
+          closePicker();
+          return;
+        }
+        resetDraftFields();
         selectedTech = name;
         if (techBtnText) techBtnText.textContent = name;
+        renderInspectionTable();
         try {
           localStorage.setItem('electrohub_tech_name', name);
         } catch {}
@@ -314,11 +328,17 @@ export function initInspectionsView() {
     const cur = btn.getAttribute('data-status') || '';
     const next = cur === '' ? 'ok' : cur === 'ok' ? 'defect' : '';
     applyCellVisual(btn, next);
+    scheduleDraftSave();
   });
 
   markAllBtn?.addEventListener('click', () => {
     checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => applyCellVisual(btn, 'ok'));
+    scheduleDraftSave();
   });
+  checklistEl.addEventListener('input', (e) => {
+    if (e.target.matches('.insp-date-input')) scheduleDraftSave();
+  });
+  notesInput?.addEventListener('input', scheduleDraftSave);
 
   updateLockState();
 
@@ -326,6 +346,7 @@ export function initInspectionsView() {
   const sigCanvas = document.getElementById('sig-canvas');
   let drawing = false;
   let hasSigStroke = false;
+  let pendingSignature = '';
 
   if (sigCanvas) {
     const ctx = sigCanvas.getContext('2d');
@@ -343,6 +364,7 @@ export function initInspectionsView() {
     };
 
     const startDraw = (e) => {
+      pendingSignature = '';
       drawing = true;
       hasSigStroke = true;
       ctx.strokeStyle = '#111111';
@@ -360,6 +382,7 @@ export function initInspectionsView() {
     };
 
     const endDraw = () => {
+      if (drawing) scheduleDraftSave();
       drawing = false;
     };
 
@@ -374,6 +397,8 @@ export function initInspectionsView() {
     sigClearBtn?.addEventListener('click', () => {
       ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
       hasSigStroke = false;
+      pendingSignature = '';
+      scheduleDraftSave();
     });
   }
 
@@ -441,7 +466,7 @@ export function initInspectionsView() {
       dateValues,
       notes,
       defectsCount,
-      signatureUrl: exportCleanBlackSignature(sigCanvas),
+      signatureUrl: exportCleanBlackSignature(sigCanvas) || pendingSignature,
     };
   }
 
@@ -542,20 +567,138 @@ export function initInspectionsView() {
     feedbackEl.classList.remove('hidden');
   }
 
-  saveDraftBtn?.addEventListener('click', () => {
+  function resetDraftFields() {
+    window.clearTimeout(draftTimer);
+    activeDraft = null;
+    draftDirty = false;
+    if (dateInput) dateInput.value = formatDateOnly();
+    if (notesInput) notesInput.value = '';
+    if (sigCanvas) sigCanvas.getContext('2d').clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    hasSigStroke = false;
+    pendingSignature = '';
+    drawing = false;
+    if (feedbackEl) feedbackEl.classList.add('hidden');
+  }
+
+  function saveDraft({ automatic = false } = {}) {
+    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return false;
+    const result = readStoredRecords('electrohub_drafts');
+    if (result.status !== 'ok') {
+      showFeedback(storageReadMessage(result.status));
+      return false;
+    }
+    const prior = activeDraft && result.records.find((record) => record.id === activeDraft.id);
+    if (activeDraft && prior?.updatedAt !== activeDraft.updatedAt) {
+      showFeedback(ip.draftChangedElsewhere);
+      return false;
+    }
+    const now = new Date().toISOString();
+    const draft = {
+      ...collectCurrentDesktopInspection(),
+      id: activeDraft?.id || crypto.randomUUID(),
+      schemaVersion: 1,
+      createdAt: activeDraft?.createdAt || now,
+      updatedAt: now,
+    };
+    const drafts = prior
+      ? result.records.map((record) => record === prior ? draft : record)
+      : [...result.records, draft];
+    if (!saveStore('electrohub_drafts', drafts)) {
+      showFeedback(ip.draftWriteError);
+      return false;
+    }
+    activeDraft = draft;
+    draftDirty = false;
+    renderBell();
+    showFeedback(automatic ? ip.draftAutoSaved : ip.draftSavedMessage);
+    return true;
+  }
+
+  function flushDraft() {
+    window.clearTimeout(draftTimer);
+    return !draftDirty || saveDraft({ automatic: true });
+  }
+
+  function scheduleDraftSave() {
     if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    draftDirty = true;
+    window.clearTimeout(draftTimer);
+    draftTimer = window.setTimeout(flushDraft, 250);
+  }
+
+  function resumeDraft({ id, index }) {
+    if (!flushDraft()) return;
     const result = readStoredRecords('electrohub_drafts');
     if (result.status !== 'ok') {
       showFeedback(storageReadMessage(result.status));
       return;
     }
-    const drafts = [...result.records, { title: selectedForm.title, date: formatDateOnly() }];
-    if (!saveStore('electrohub_drafts', drafts)) {
-      showFeedback(ip.draftWriteError);
+    const draft = id
+      ? result.records.find((record) => record.id === id)
+      : result.records[index];
+    const form = draft && forms.find((candidate) =>
+      id ? candidate.id === draft.formId : !draft.id && candidate.title === draft.title);
+    if (!form || (id && (!AUTHORIZED_TECHS.includes(draft.tech) || draft.schemaVersion !== 1 ||
+      !Array.isArray(draft.items) || !Array.isArray(draft.dateValues)))) {
+      showFeedback(ip.draftUnavailable);
       return;
     }
-    renderBell();
-    showFeedback(ip.draftSavedMessage || 'הטיוטה נשמרה בהצלחה');
+    if (id && (JSON.stringify(form.units || []) !== JSON.stringify(draft.units) ||
+      JSON.stringify(getFormColumns(form)) !== JSON.stringify(draft.columns))) {
+      showFeedback(ip.draftFormChanged);
+      return;
+    }
+    resetDraftFields();
+    selectedForm = form;
+    if (formBtnText) formBtnText.textContent = form.title;
+    renderInspectionTable();
+    if (id) {
+      selectedTech = draft.tech;
+      if (techBtnText) techBtnText.textContent = draft.tech;
+      activeDraft = draft;
+      if (dateInput) dateInput.value = draft.date;
+      if (notesInput) notesInput.value = draft.notes || '';
+      checklistEl.querySelectorAll('.insp-cell-btn, .insp-date-input').forEach((control) => {
+        const { unit, col } = control.dataset;
+        if (control.matches('.insp-cell-btn')) {
+          const item = draft.items.find((entry) => entry?.unit === unit && entry.check === col);
+          applyCellVisual(control, item?.status || '');
+        } else {
+          const entry = draft.dateValues.find((value) => value?.unit === unit && value.label === col);
+          control.value = entry?.value || '';
+        }
+      });
+      restoreDraftSignature(draft);
+    }
+    updateLockState();
+    showFeedback(id ? ip.draftRestored : ip.draftLegacy);
+  }
+
+  function restoreDraftSignature(draft) {
+    if (!sigCanvas || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(draft.signatureUrl || '')) return;
+    const signature = draft.signatureUrl;
+    pendingSignature = signature;
+    const image = new Image();
+    image.addEventListener('load', () => {
+      if (activeDraft?.id !== draft.id || pendingSignature !== signature || drawing || hasSigStroke) return;
+      sigCanvas.getContext('2d').drawImage(image, 0, 0, sigCanvas.width, sigCanvas.height);
+      hasSigStroke = true;
+      pendingSignature = '';
+    });
+    image.src = signature;
+  }
+
+  saveDraftBtn?.addEventListener('click', () => {
+    window.clearTimeout(draftTimer);
+    saveDraft();
+  });
+  window.addEventListener('eh-continue-inspection-draft', (event) => resumeDraft(event.detail));
+  window.addEventListener('eh-route-change', (event) => {
+    if (event.detail.path !== 'inspections') flushDraft();
+  });
+  window.addEventListener('pagehide', flushDraft);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushDraft();
   });
 
   signFinishBtn?.addEventListener('click', () => {
@@ -570,6 +713,16 @@ export function initInspectionsView() {
     if (!saveStore('electrohub_field_insp_history', [record, ...history.records])) {
       showFeedback(ip.inspectionWriteError);
       return;
+    }
+    window.clearTimeout(draftTimer);
+    draftDirty = false;
+    const draft = activeDraft;
+    activeDraft = null;
+    let draftRemoved = true;
+    if (draft) {
+      const current = readStoredRecords('electrohub_drafts');
+      draftRemoved = current.status === 'ok' && saveStore('electrohub_drafts', current.records
+        .filter((entry) => entry.id !== draft.id || entry.updatedAt !== draft.updatedAt));
     }
     if (dateInput) dateInput.value = stamp;
 
@@ -588,6 +741,8 @@ export function initInspectionsView() {
 
     if (!defectsSaved) {
       showFeedback(ip.defectsWriteWarning);
+    } else if (!draftRemoved) {
+      showFeedback(ip.signedDraftCleanupWarning);
     } else if (newDefects.length) {
       showFeedback((ip.signedDefectsTemplate || '').replace('{count}', String(newDefects.length)));
     } else {

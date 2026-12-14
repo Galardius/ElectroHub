@@ -43,10 +43,10 @@ export function renderBell(defectWriteError = '') {
     } else {
       draftsEl.innerHTML = drafts
         .map(
-          (d) => `
+          (d, index) => `
           <div class="flex items-center justify-between gap-2 p-2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
             <span class="text-label-md text-light-on-surface dark:text-dark-on-surface">${esc(d.title)} <span dir="ltr" class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">(${esc(d.date)})</span></span>
-            <button type="button" data-bell-action="continue-draft" class="text-racing text-label-md shrink-0 hover:underline">${esc(notif.continueLabel || '')}</button>
+            <button type="button" data-bell-action="continue-draft" data-draft-id="${esc(d.id || '')}" data-draft-index="${index}" class="text-racing text-label-md shrink-0 hover:underline">${esc(notif.continueLabel || '')}</button>
           </div>
         `
         )
@@ -121,6 +121,9 @@ export function initNotifications({ onNavigate } = {}) {
           } else if (typeof window.navigateTo === 'function') {
             window.navigateTo('inspections');
           }
+          window.dispatchEvent(new CustomEvent('eh-continue-inspection-draft', {
+            detail: { id: contBtn.dataset.draftId, index: Number(contBtn.dataset.draftIndex) },
+          }));
           return;
         }
         const defBtn = e.target.closest('[data-bell-close-defect]');
