@@ -3,10 +3,65 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import { createAccessVerifier, createSessionHandler } from '../server/accessIdentity.js';
+import pilotWorker from '../server/pilotWorker.js';
 import { applyInspectionRestore, createInspectionBackup, previewInspectionRestore } from '../src/features/inspections/inspectionBackup.js';
 import { readStoredRecords, saveStore } from '../src/shared/utils/storage.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+
+test('the pilot validates signed Access claims and obtains the role only from the member directory', async () => {
+  const issuer = 'https://test-team.cloudflareaccess.com';
+  const audience = 'electrohub-pilot-test';
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const algorithm = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
+  const pair = await crypto.subtle.generateKey(algorithm, true, ['sign', 'verify']);
+  const jwk = { ...await crypto.subtle.exportKey('jwk', pair.publicKey), alg: 'RS256', use: 'sig', kid: 'fixture-key' };
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const claims = {
+    iss: issuer, aud: [audience], exp: now / 1000 + 60, sub: 'fixture-id',
+    email: 'Tech@EXAMPLE.INVALID', role: 'system_admin',
+  };
+  async function mint(value, header = { alg: 'RS256', kid: 'fixture-key' }) {
+    const data = `${encode(header)}.${encode(value)}`;
+    const signature = await crypto.subtle.sign(algorithm, pair.privateKey, new TextEncoder().encode(data));
+    return `${data}.${Buffer.from(signature).toString('base64url')}`;
+  }
+  const request = (jwt, extra = {}) => new Request('https://example.invalid/api/session', {
+    headers: { 'Cf-Access-Jwt-Assertion': jwt, ...extra },
+  });
+  const verifyAccess = createAccessVerifier({
+    issuer, audience, now: () => now,
+    fetchKeys: (url) => {
+      assert.equal(url, `${issuer}/cdn-cgi/access/certs`);
+      return Response.json({ keys: [jwk] });
+    },
+  });
+  const token = await mint(claims);
+  assert.deepEqual(await verifyAccess(request(token)), { issuer, subject: 'fixture-id', email: 'tech@example.invalid' });
+  assert.equal(await verifyAccess(request(await mint({ ...claims, aud: ['other-app'] }))), null);
+  assert.equal(await verifyAccess(request(await mint({ ...claims, exp: now / 1000 }))), null);
+  const [head, , sig] = token.split('.');
+  assert.equal(await verifyAccess(request(`${head}.${encode({ ...claims, sub: 'changed' })}.${sig}`)), null);
+
+  const database = {
+    prepare(sql) {
+      assert.match(sql, /AND\s+active = 1/);
+      return { bind: (...args) => ({ first: async () => {
+        assert.deepEqual(args, [issuer, 'fixture-id']);
+        return { id: 'staff-1', name: 'Technician', role: 'technician' };
+      } }) };
+    },
+  };
+  const handle = createSessionHandler({ verifyAccess, database });
+  const response = await handle(request(token, { 'X-Role': 'system_admin' }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await response.json()).member.role, 'technician');
+  const unauthenticated = await handle(new Request('https://example.invalid/api/session'));
+  assert.equal(unauthenticated.status, 401);
+  assert.equal((await pilotWorker.fetch(request(token), {})).status, 503);
+});
 
 test('the service worker serves hashed build assets from cache when Origin differs', async () => {
   const handlers = {};
