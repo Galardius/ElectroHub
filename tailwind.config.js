@@ -54,12 +54,14 @@ export default {
         'tech-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
       },
       transitionDuration: {
-        'state-change': '180ms',
-        'pill-glide': '300ms',
+        'fast': 'var(--eh-dur-fast, 140ms)',
+        'state-change': 'var(--eh-dur-hover, 220ms)',
+        'pill-glide': 'var(--eh-dur-transition, 320ms)',
       },
       transitionTimingFunction: {
         'state-change': 'ease-out',
-        'pill-glide': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'pill-glide': 'var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1))',
+        'premium': 'var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1))',
       },
     },
   },

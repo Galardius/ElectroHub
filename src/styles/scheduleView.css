@@ -6,43 +6,12 @@
    Isolated A4 Landscape institutional black-and-white print sheet preserved.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   01. SEMANTIC MAINTENANCE COLOR TOKENS (Consistent across all 6 themes)
-   -------------------------------------------------------------------------- */
-:root {
-  --eh-cal-dot-monthly: #10B981;
-  --eh-cal-dot-quarterly: #F97316;
-  --eh-cal-dot-annual: #3B82F6;
-  --eh-cal-dot-external: #A855F7;
-  --eh-cal-dot-neutral: #64748B;
-
-  --eh-cal-glow-monthly: rgba(16, 185, 129, 0.35);
-  --eh-cal-glow-quarterly: rgba(249, 115, 22, 0.35);
-  --eh-cal-glow-annual: rgba(59, 130, 246, 0.35);
-  --eh-cal-glow-external: rgba(168, 85, 247, 0.35);
-  --eh-cal-glow-neutral: rgba(100, 116, 139, 0.25);
-
-  --eh-cal-external-text: #7E22CE;
-}
-
-html.dark {
-  --eh-cal-dot-monthly: #34D399;
-  --eh-cal-dot-quarterly: #FB923C;
-  --eh-cal-dot-annual: #60A5FA;
-  --eh-cal-dot-external: #C084FC;
-  --eh-cal-dot-neutral: #94A3B8;
-
-  --eh-cal-glow-monthly: rgba(52, 211, 153, 0.55);
-  --eh-cal-glow-quarterly: rgba(251, 146, 60, 0.55);
-  --eh-cal-glow-annual: rgba(96, 165, 250, 0.55);
-  --eh-cal-glow-external: rgba(192, 132, 252, 0.58);
-  --eh-cal-glow-neutral: rgba(148, 163, 184, 0.35);
-
-  --eh-cal-external-text: #D8B4FE;
-}
+/* Semantic calendar tokens (--eh-cal-dot-*, --eh-cal-glow-*, --eh-cal-external-text)
+   are defined centrally in src/styles/tokens.css so Settings Design Tokens Studio
+   controls them uniformly across Light and Dark modes. */
 
 /* --------------------------------------------------------------------------
-   02. WORKSPACE SHELL & CENTERED HEADER
+   01. WORKSPACE SHELL & CENTERED HEADER
    -------------------------------------------------------------------------- */
 #view-schedule.eh-cal-page {
   gap: 16px;
@@ -60,10 +29,10 @@ html.dark {
 
 .eh-cal-page-title {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
-  font-size: clamp(20px, 1.8vw, 24px);
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: clamp(20px, 1.8vw, var(--eh-font-size-title, 24px));
+  font-weight: var(--eh-font-weight-bold, 600);
+  line-height: var(--eh-line-height-heading, 1.25);
   letter-spacing: -0.015em;
   color: var(--eh-text-primary);
   text-align: center;
@@ -85,8 +54,8 @@ html.dark {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--eh-border);
+  border-radius: var(--eh-radius-btn, 10px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border);
   background: color-mix(in srgb, var(--eh-surface-card) 82%, transparent);
   color: var(--eh-text-secondary);
   cursor: pointer;
@@ -109,8 +78,8 @@ html.dark {
   left: 0;
   min-width: 196px;
   padding: 5px;
-  border-radius: 12px;
-  border: 1px solid var(--eh-border-subtle);
+  border-radius: var(--eh-radius-control, 12px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
   background: var(--eh-surface-card);
   box-shadow: var(--eh-shadow-elevated);
   display: flex;
@@ -120,9 +89,9 @@ html.dark {
   visibility: hidden;
   transform: translateY(-4px) scale(0.98);
   transition:
-    opacity 150ms ease,
-    transform 180ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
-    visibility 150ms ease;
+    opacity var(--eh-dur-fast, 150ms) ease,
+    transform var(--eh-dur-hover, 180ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1)),
+    visibility var(--eh-dur-fast, 150ms) ease;
 }
 
 .eh-cal-print-menu.is-open {
@@ -142,12 +111,14 @@ html.dark {
   border-radius: 8px;
   background: transparent;
   color: var(--eh-text-primary);
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 13px;
   font-weight: 500;
   text-align: right;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color var(--eh-dur-fast, 140ms) ease,
+    color var(--eh-dur-fast, 140ms) ease;
 }
 
 .eh-cal-print-opt:hover {
@@ -156,7 +127,7 @@ html.dark {
 }
 
 /* --------------------------------------------------------------------------
-   03. COMPACT CENTERED QUARTER SEGMENTED CONTROL (Animated Sliding Thumb)
+   02. COMPACT CENTERED QUARTER SEGMENTED CONTROL (Animated Sliding Thumb)
    -------------------------------------------------------------------------- */
 .eh-cal-qbar-wrap {
   display: flex;
@@ -168,14 +139,14 @@ html.dark {
   width: 100%;
   max-width: 660px;
   padding: 4px;
-  border-radius: 13px;
-  border: 1px solid var(--eh-border);
+  border-radius: var(--eh-radius-control, 13px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border);
   background: color-mix(in srgb, var(--eh-bg-secondary) 86%, var(--eh-surface-card));
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 html.dark .eh-cal-qbar {
-  background: rgba(13, 19, 30, 0.84);
+  background: color-mix(in srgb, var(--eh-bg-secondary) 84%, transparent);
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.45),
     0 1px 0 rgba(255, 255, 255, 0.04);
@@ -225,12 +196,12 @@ html.dark .eh-cal-qbar-thumb {
   border-radius: 9px;
   background: transparent;
   color: var(--eh-text-secondary);
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 13.5px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 180ms ease;
+  transition: color var(--eh-dur-hover, 180ms) ease;
 }
 
 .eh-cal-qbtn:hover {
@@ -316,8 +287,8 @@ html.dark .eh-cal-qbtn.is-active {
   display: grid;
   grid-row: span 5;
   grid-template-rows: subgrid;
-  border-radius: 15px;
-  border: 1px solid var(--eh-border-subtle);
+  border-radius: var(--eh-radius-inner, 15px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--eh-surface-elevated) 72%, var(--eh-surface-card)) 0%,
@@ -339,11 +310,11 @@ html.dark .eh-cal-month {
   border-color: var(--eh-border);
   background: linear-gradient(
     180deg,
-    rgba(22, 31, 46, 0.82) 0%,
-    rgba(15, 22, 34, 0.9) 100%
+    color-mix(in srgb, var(--eh-surface-elevated) 82%, transparent) 0%,
+    color-mix(in srgb, var(--eh-surface-card) 90%, transparent) 100%
   );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--eh-glass-blur, 10px));
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 10px));
   box-shadow:
     var(--eh-shadow-card),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -429,7 +400,7 @@ html.dark .eh-cal-month.is-current-month {
 
 .eh-cal-month-title {
   margin: 0;
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 21px;
   font-weight: 600;
   line-height: 1.25;
@@ -473,7 +444,7 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
 }
 
 .eh-cal-week-label {
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -487,7 +458,7 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
 }
 
 .eh-cal-week-num {
-  font-family: 'JetBrains Mono', 'Heebo', monospace;
+  font-family: var(--eh-font-mono, 'JetBrains Mono', monospace);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
@@ -512,9 +483,9 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
   text-align: right;
   cursor: pointer;
   transition:
-    background-color 140ms ease,
-    border-color 160ms ease,
-    transform 120ms ease;
+    background-color var(--eh-dur-fast, 140ms) ease,
+    border-color var(--eh-dur-fast, 160ms) ease,
+    transform var(--eh-dur-fast, 120ms) ease;
 }
 
 .eh-cal-row:hover {
@@ -537,7 +508,7 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
 }
 
 .eh-cal-row-name {
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 14.5px;
   font-weight: 500;
   line-height: 1.35;
@@ -545,7 +516,7 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
 }
 
 .eh-cal-row-note {
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
@@ -622,7 +593,7 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   font-size: 13.5px;
   font-weight: 500;
   color: var(--eh-text-secondary);
@@ -655,36 +626,36 @@ html.dark .eh-cal-month.is-current-month .eh-cal-month-title {
   background: rgba(6, 10, 18, 0.56);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  animation: ehCalFadeIn 180ms ease;
+  animation: ehCalFadeIn var(--eh-dur-hover, 180ms) ease;
 }
 
 .eh-cal-detail-panel {
   position: fixed;
   z-index: 81;
   background: var(--eh-surface-card);
-  border: 1px solid var(--eh-border-subtle);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
   box-shadow: var(--eh-shadow-elevated);
   color: var(--eh-text-primary);
-  font-family: 'Heebo', sans-serif;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 html.dark .eh-cal-detail-panel {
-  background: rgba(17, 25, 37, 0.96);
+  background: color-mix(in srgb, var(--eh-surface-card) 96%, transparent);
   border-color: color-mix(in srgb, var(--eh-accent) 26%, var(--eh-border));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(var(--eh-glass-blur, 18px));
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 18px));
 }
 
 .eh-cal-detail-panel.is-popover {
   width: min(360px, calc(100vw - 28px));
   max-height: calc(100vh - 28px);
   overflow-y: auto;
-  border-radius: 15px;
+  border-radius: var(--eh-radius-inner, 15px);
   padding: 16px 18px;
-  animation: ehCalPopIn 170ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+  animation: ehCalPopIn var(--eh-dur-fast, 170ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .eh-cal-detail-panel.is-sheet {
@@ -939,7 +910,7 @@ html.dark .eh-cal-detail-panel {
 
   .eh-cal-mobile-month {
     margin: 0;
-    font-family: 'Heebo', sans-serif;
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
     font-size: 20px;
     font-weight: 600;
     color: var(--eh-text-primary);
@@ -952,11 +923,11 @@ html.dark .eh-cal-detail-panel {
   }
 
   .eh-cal-mobile-stage.is-anim-next {
-    animation: ehCalSlideNext 220ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+    animation: ehCalSlideNext var(--eh-dur-hover, 220ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .eh-cal-mobile-stage.is-anim-prev {
-    animation: ehCalSlidePrev 220ms var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
+    animation: ehCalSlidePrev var(--eh-dur-hover, 220ms) var(--eh-ease-premium, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .eh-cal-mobile .eh-cal-month {
@@ -995,19 +966,7 @@ html.dark .eh-cal-detail-panel {
 }
 
 /* --------------------------------------------------------------------------
-   10. EMBEDDED HOMEPAGE COMPATIBILITY (.rx-embedded-tab on #home Desktop)
-   -------------------------------------------------------------------------- */
-.rx-embedded-tab.eh-cal-page {
-  gap: 12px;
-  padding-top: 2px;
-}
-
-.rx-embedded-tab .eh-cal-page-title {
-  font-size: 18px;
-}
-
-/* --------------------------------------------------------------------------
-   11. ISOLATED A4 LANDSCAPE INSTITUTIONAL PRINT SHEET (#schedule-print-sheet)
+   10. ISOLATED A4 LANDSCAPE INSTITUTIONAL PRINT SHEET (#schedule-print-sheet)
    -------------------------------------------------------------------------- */
 #schedule-print-sheet {
   display: none;

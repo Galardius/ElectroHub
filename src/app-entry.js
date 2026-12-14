@@ -1,11 +1,74 @@
+/**
+ * ElectroHub 3.0 — Main Application Bootstrapper
+ * Loads modular stylesheets in strict cascade order, applies committed design
+ * token overrides, initializes core services + feature views, and mounts the
+ * persistent React shell & HomeScreen islands.
+ */
+
+// 1. Stylesheets in strict CSS cascade order
 import './styles/tailwind.css';
+import './styles/tokens.css';
+import './styles/themes.css';
+import './styles/base.css';
+import './styles/navigation.css';
 import './styles/internalShell.css';
 import './styles/scheduleView.css';
-import { initSmartSearch } from './search/smartSearch.js';
-import { initScheduleController } from './schedule/scheduleController.js';
+import './styles/print.css';
 
-initSmartSearch();
+// 2. Design token override re-sync (keeps #eh-design-tokens-override last in <head>)
+import { applyCommittedTokensOnBoot } from './features/settings/tokens/designTokens.js';
+
+// 3. Core shell modules
+import { initContentStore } from './core/contentStore.js';
+import { initNotifications } from './core/notifications.js';
+import { initFloatingNav } from './core/navigation.js';
+import { initDrawer } from './core/drawer.js';
+import { initThemePreferences } from './core/themePreferences.js';
+import { initRouter, navigateTo } from './core/router.js';
+
+// 4. Feature views & controllers
+import { initSmartSearch } from './features/search/smartSearch.js';
+import { initScheduleController } from './features/schedule/scheduleController.js';
+import {
+  initEquipmentView,
+  focusEquipmentInventorySearch,
+} from './features/equipment/equipmentView.js';
+import { initFaultsView } from './features/faults/faultsView.js';
+import {
+  initContactsView,
+  handleContactsWindowScroll,
+} from './features/contacts/contactsView.js';
+import { initDocumentsView } from './features/documents/documentsView.js';
+import { initInspectionsView } from './features/inspections/inspectionsView.js';
+
+// Ensure saved Design Tokens Studio overrides sit after bundled stylesheets
+applyCommittedTokensOnBoot();
+
+// Bootstrap single source of truth from window.ELECTROHUB_CONTENT
+initContentStore();
+
+// Initialize core navigation, notifications, preferences, and feature views
+initNotifications({ onNavigate: navigateTo });
+initFloatingNav({ onNavigate: navigateTo });
+initDrawer({
+  onNavigate: navigateTo,
+  onEquipmentSearch: focusEquipmentInventorySearch,
+});
 initScheduleController();
+initEquipmentView({ onNavigate: navigateTo });
+initFaultsView();
+initContactsView();
+initDocumentsView();
+initInspectionsView();
+initThemePreferences();
+initSmartSearch();
+
+// Activate hash router and render initial route before React shell mounts
+initRouter({
+  onRouteAfterSwap: () => {
+    handleContactsWindowScroll();
+  },
+});
 
 let shellIslandLoaded = false;
 
@@ -15,8 +78,8 @@ window.__loadHomeIsland = () => {
   import('./home-entry.jsx');
 };
 
-// Always mount the persistent application shell (logo, title, subtitle, search)
-// and route-aware HomeScreen host immediately on every route and viewport.
+// Always mount the persistent application shell (logo, title, subtitle, search),
+// route-aware HomeScreen host, and Settings DesignTokensStudio immediately.
 window.__loadHomeIsland();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

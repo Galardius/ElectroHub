@@ -1,0 +1,154 @@
+/* ==========================================================================
+   ElectroHub 3.0 — Desktop Inspection A4 Portrait Print Sheet
+   Institutional black-and-white print styling (intentionally fixed for paper).
+   ========================================================================== */
+
+#desktop-print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #121318 !important;
+    direction: rtl !important;
+  }
+
+  #side-drawer,
+  #drawer-backdrop,
+  #persistent-shell-header-root,
+  #branch-context-nav,
+  header,
+  .eh-ambient-backdrop,
+  .no-print {
+    display: none !important;
+  }
+
+  #main-workspace-content {
+    padding: 0 !important;
+    filter: none !important;
+  }
+
+  #main-workspace-content > *:not(#desktop-print-sheet) {
+    display: none !important;
+  }
+
+  #desktop-print-sheet {
+    display: block !important;
+    background: #ffffff !important;
+    color: #121318 !important;
+    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+    direction: rtl;
+    width: 100%;
+  }
+
+  .eh-dprint-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 2px solid #121318;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .eh-dprint-org {
+    font-size: 11px;
+    color: #575b68;
+    margin-bottom: 4px;
+  }
+
+  .eh-dprint-header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+    color: #121318;
+  }
+
+  .eh-dprint-meta {
+    font-family: var(--eh-font-tech, 'Play', sans-serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #121318;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .eh-dprint-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    border: 1px solid #cfd4dc;
+    padding: 8px 10px;
+    background: #f9fafb;
+  }
+
+  .eh-dprint-note {
+    border: 1px solid #cfd4dc;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #121318;
+  }
+
+  .eh-dprint-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+    font-size: 11.5px;
+  }
+
+  .eh-dprint-table th,
+  .eh-dprint-table td {
+    border: 1px solid #9ca3af;
+    padding: 6px 8px;
+    text-align: right;
+    color: #121318;
+  }
+
+  .eh-dprint-table th {
+    background: #f2f3f6;
+    font-weight: 700;
+  }
+
+  .eh-dprint-notes {
+    border: 1px solid #9ca3af;
+    padding: 8px 10px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    min-height: 44px;
+  }
+
+  .eh-dprint-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid #cfd4dc;
+  }
+
+  .eh-dprint-sig-img {
+    display: block;
+    max-height: 70px;
+    max-width: 240px;
+    margin-top: 6px;
+    border-bottom: 1px solid #121318;
+  }
+
+  .eh-dprint-sig-line {
+    width: 220px;
+    height: 44px;
+    border-bottom: 1px solid #121318;
+  }
+}

@@ -1,0 +1,557 @@
+/**
+ * ElectroHub 3.0 — Digital Periodic Inspections View
+ * Supports all 10 official forms from content.js, 3-state matrix,
+ * black-ink touch signature on light paper surface, local binder archive,
+ * and institutional A4 portrait print sheet (#desktop-print-sheet).
+ */
+
+import { esc, formatDateOnly } from '../../shared/utils/formatters.js';
+import { loadStore, saveStore } from '../../shared/utils/storage.js';
+import { getContent } from '../../core/contentStore.js';
+import { renderBell } from '../../core/notifications.js';
+
+const AUTHORIZED_TECHS = ['יוסי אלבז', 'שמעון בן חמו', 'אדיר דנדקר'];
+
+let initialized = false;
+
+function getFormColumns(form) {
+  if (Array.isArray(form.columns) && form.columns.length) return form.columns;
+  const cols = (form.checks || []).map((label) => ({ label, type: 'check' }));
+  (form.dateFields || []).forEach((label) => cols.push({ label, type: 'date' }));
+  return cols;
+}
+
+function buildDesktopPrintHTML(rec) {
+  const units = Array.isArray(rec.units) ? rec.units : [];
+  const cols =
+    Array.isArray(rec.columns) && rec.columns.length
+      ? rec.columns
+      : [
+          ...(Array.isArray(rec.checks) ? rec.checks.map((label) => ({ label, type: 'check' })) : []),
+          ...(Array.isArray(rec.dateFields)
+            ? rec.dateFields.map((label) => ({ label, type: 'date' }))
+            : []),
+        ];
+  const items = Array.isArray(rec.items) ? rec.items : [];
+  const dateValues = Array.isArray(rec.dateValues) ? rec.dateValues : [];
+  const defectsCount = items.filter((it) => it.status === 'defect').length;
+
+  const headCols = [
+    '<th>#</th>',
+    `<th>${esc(rec.unitLabel || "מיקום / מחלקה / מס'")}</th>`,
+    ...cols.map((c) => `<th>${esc(c.label)}</th>`),
+  ].join('');
+
+  const bodyRows = units
+    .map((unit, uIdx) => {
+      const cells = cols
+        .map((col) => {
+          if (Array.isArray(col.excludeUnits) && col.excludeUnits.includes(unit)) {
+            return '<td>—</td>';
+          }
+          if (col.type === 'date') {
+            const dv = dateValues.find((d) => d.unit === unit && d.label === col.label);
+            return `<td dir="ltr">${esc((dv && dv.value) || '—')}</td>`;
+          }
+          const m = items.find(
+            (it) =>
+              it.unit === unit && (it.check === col.label || it.label === `${unit} · ${col.label}`)
+          );
+          const st = m ? m.status : '';
+          if (st === 'defect') return '<td>✕ ליקוי</td>';
+          if (st === 'ok') return '<td>✓ תקין</td>';
+          return '<td>☐</td>';
+        })
+        .join('');
+      return `<tr><td dir="ltr">${uIdx + 1}</td><td><strong>${esc(unit)}</strong></td>${cells}</tr>`;
+    })
+    .join('');
+
+  const tableHtml = `<table class="eh-dprint-table"><thead><tr>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+
+  const sigHtml = rec.signatureUrl
+    ? `<img src="${rec.signatureUrl}" alt="חתימת טכנאי" class="eh-dprint-sig-img" />`
+    : '<div class="eh-dprint-sig-line"></div>';
+
+  return `
+    <div class="eh-dprint-header">
+      <div>
+        <div class="eh-dprint-org">המרכז הרפואי האוניברסיטאי ברזילי · המחלקה לשירותים טכניים · תחום אלקטרו-מכניקה</div>
+        <h1>${esc(rec.title || '')}</h1>
+      </div>
+      <div class="eh-dprint-meta" dir="ltr">${esc(rec.date || '')}</div>
+    </div>
+    <div class="eh-dprint-info">
+      <div><strong>שם הטכנאי המבצע:</strong> ${esc(rec.tech || '—')}</div>
+      <div><strong>תדירות:</strong> ${esc(rec.frequency || '—')}</div>
+      <div><strong>סיכום:</strong> ${defectsCount > 0 ? `${defectsCount} ליקויים` : 'תקין'}</div>
+    </div>
+    ${rec.note ? `<div class="eh-dprint-note"><strong>הנחיית טופס:</strong> ${esc(rec.note)}</div>` : ''}
+    ${tableHtml}
+    <div class="eh-dprint-notes">
+      <strong>הערות וממצאים:</strong>
+      <div>${esc(rec.notes || '—')}</div>
+    </div>
+    <div class="eh-dprint-footer">
+      <div>
+        <strong>חתימת הטכנאי:</strong>
+        ${sigHtml}
+      </div>
+      <div class="eh-dprint-org">תורן אלקטרו-מכניקה: 4507 · המחלקה לשירותים טכניים, ביה״ח ברזילי</div>
+    </div>
+  `;
+}
+
+export function printDesktopInspection(rec) {
+  const sheet = document.getElementById('desktop-print-sheet');
+  if (!sheet) return;
+  sheet.innerHTML = buildDesktopPrintHTML(rec);
+  window.print();
+}
+
+export function initInspectionsView() {
+  const content = getContent();
+  const ip = content.inspectionPilot;
+  if (!ip) return;
+
+  window.printDesktopInspection = printDesktopInspection;
+
+  if (initialized) return;
+  initialized = true;
+
+  const forms = Array.isArray(content.inspectionForms) ? content.inspectionForms : [];
+
+  const markAllBtn = document.getElementById('mark-all-ok-btn');
+  const dateInput = document.getElementById('insp-date');
+  const notesLabel = document.getElementById('insp-notes-label');
+  const notesInput = document.getElementById('insp-notes');
+  const sigLabel = document.getElementById('insp-sig-label');
+  const sigClearBtn = document.getElementById('sig-clear-btn');
+  const saveDraftBtn = document.getElementById('save-draft-btn');
+  const signFinishBtn = document.getElementById('sign-finish-btn');
+  const printBinderBtn = document.getElementById('print-binder-btn');
+
+  if (markAllBtn) markAllBtn.textContent = ip.markAllOkLabel || 'סמן הכל ✓';
+  if (dateInput) dateInput.value = formatDateOnly();
+  if (notesLabel) notesLabel.textContent = ip.notesLabel || 'הערות וממצאים';
+  if (notesInput) notesInput.placeholder = ip.notesPlaceholder || '';
+  if (sigLabel) sigLabel.textContent = ip.sigLabel || 'חתימה דיגיטלית';
+  if (sigClearBtn) sigClearBtn.textContent = ip.sigClearLabel || 'נקה חתימה';
+  if (saveDraftBtn) saveDraftBtn.textContent = ip.saveDraftLabel || 'שמור טיוטה';
+  if (signFinishBtn) signFinishBtn.textContent = ip.signFinishLabel || 'חתום וסיים';
+  if (printBinderBtn) printBinderBtn.textContent = ip.printBinderLabel || 'הדפס A4';
+
+  const formBtn = document.getElementById('insp-form-btn');
+  const formBtnText = document.getElementById('insp-form-btn-text');
+  const techBtn = document.getElementById('insp-tech-btn');
+  const techBtnText = document.getElementById('insp-tech-btn-text');
+  const lockBanner = document.getElementById('insp-lock-banner');
+  const bodyWrap = document.getElementById('insp-body-wrap');
+  const noteEl = document.getElementById('insp-form-note');
+  const checklistEl = document.getElementById('insp-checklist');
+  const pickerModal = document.getElementById('insp-picker-modal');
+  const pickerTitle = document.getElementById('insp-picker-title');
+  const pickerList = document.getElementById('insp-picker-list');
+  const pickerClose = document.getElementById('insp-picker-close');
+
+  if (!formBtn || !techBtn || !lockBanner || !bodyWrap || !checklistEl) return;
+
+  let selectedForm = null;
+  let selectedTech = '';
+  try {
+    const savedTech = localStorage.getItem('electrohub_tech_name') || '';
+    if (AUTHORIZED_TECHS.includes(savedTech)) {
+      selectedTech = savedTech;
+      if (techBtnText) techBtnText.textContent = savedTech;
+    }
+  } catch {}
+
+  function updateLockState() {
+    const isReady = Boolean(selectedForm && AUTHORIZED_TECHS.includes(selectedTech));
+    lockBanner.classList.toggle('hidden', isReady);
+    bodyWrap.classList.toggle('hidden', !isReady);
+    bodyWrap.classList.toggle('flex', isReady);
+    if (markAllBtn) markAllBtn.disabled = !isReady;
+    if (noteEl) {
+      const showNote = isReady && Boolean(selectedForm.note);
+      noteEl.textContent = showNote ? selectedForm.note : '';
+      noteEl.classList.toggle('hidden', !showNote);
+    }
+  }
+
+  function applyCellVisual(btn, status) {
+    btn.setAttribute('data-status', status);
+    if (status === 'ok') {
+      btn.textContent = '✓';
+      btn.className =
+        'insp-cell-btn min-h-[40px] min-w-[40px] px-2 rounded-[8px] bg-[var(--eh-accent)] text-on-racing font-title text-[16px] font-bold inline-flex items-center justify-center transition-colors';
+    } else if (status === 'defect') {
+      btn.textContent = '✕';
+      btn.className =
+        'insp-cell-btn min-h-[40px] min-w-[40px] px-2 rounded-[8px] bg-[var(--eh-external)] text-on-racing font-title text-[16px] font-bold inline-flex items-center justify-center transition-colors';
+    } else {
+      btn.textContent = '☐';
+      btn.className =
+        'insp-cell-btn min-h-[40px] min-w-[40px] px-2 rounded-[8px] border border-[var(--eh-border)] bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-[var(--eh-accent)] font-title text-[16px] inline-flex items-center justify-center transition-colors';
+    }
+  }
+
+  function renderInspectionTable() {
+    if (!selectedForm) {
+      checklistEl.innerHTML = '';
+      return;
+    }
+    const cols = getFormColumns(selectedForm);
+    const units = Array.isArray(selectedForm.units) ? selectedForm.units : [];
+    const unitHeader = selectedForm.unitLabel || "מיקום / מחלקה / מס'";
+
+    const thead = `
+      <thead class="bg-[color-mix(in_srgb,var(--eh-accent)_8%,transparent)] border-b border-[var(--eh-border)]">
+        <tr>
+          <th class="px-3 py-2.5 text-right font-title text-[13px] font-bold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">${esc(unitHeader)}</th>
+          ${cols.map((c) => `<th class="px-2.5 py-2.5 text-center font-label text-[12px] font-semibold text-light-on-surface dark:text-dark-on-surface min-w-[96px]">${esc(c.label)}</th>`).join('')}
+        </tr>
+      </thead>`;
+
+    const tbody = units
+      .map((unit) => {
+        const cells = cols
+          .map((col, cIdx) => {
+            const excluded = Array.isArray(col.excludeUnits) && col.excludeUnits.includes(unit);
+            if (excluded) {
+              return '<td class="px-2 py-2 text-center font-tech text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">—</td>';
+            }
+            if (col.type === 'date') {
+              return `<td class="px-2 py-2 text-center"><input type="date" dir="ltr" data-unit="${esc(unit)}" data-col="${esc(col.label)}" class="insp-date-input h-10 rounded-[8px] bg-light-surface dark:bg-dark-surface border border-[var(--eh-border)] text-light-on-surface dark:text-dark-on-surface px-2 font-tech text-[12px] tabular-nums"></td>`;
+            }
+            return `<td class="px-2 py-2 text-center"><button type="button" class="insp-cell-btn" data-unit="${esc(unit)}" data-col="${esc(col.label)}" data-col-idx="${cIdx}" data-status="" aria-label="${esc(unit)} — ${esc(col.label)}">☐</button></td>`;
+          })
+          .join('');
+        return `<tr class="border-b border-[var(--eh-border)] last:border-b-0"><td class="px-3 py-2.5 font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">${esc(unit)}</td>${cells}</tr>`;
+      })
+      .join('');
+
+    checklistEl.innerHTML = `<table class="w-full border-collapse text-right">${thead}<tbody>${tbody}</tbody></table>`;
+    checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => applyCellVisual(btn, ''));
+  }
+
+  let lastPickerTrigger = null;
+
+  function openPicker(type, triggerEl) {
+    if (!pickerModal || !pickerTitle || !pickerList) return;
+    lastPickerTrigger = triggerEl || document.activeElement;
+    if (type === 'form') {
+      pickerTitle.textContent = 'בחר טופס ביקורת';
+      pickerList.innerHTML = forms
+        .map((f) => {
+          const active = selectedForm && selectedForm.id === f.id;
+          return `<button type="button" data-pick-form="${esc(f.id)}" class="w-full text-right px-3.5 py-2.5 rounded-[8px] font-body text-body-md transition-colors ${active ? 'bg-[var(--eh-accent)] text-on-racing font-bold' : 'text-light-on-surface dark:text-dark-on-surface hover:bg-[color-mix(in_srgb,var(--eh-accent)_12%,transparent)]'}">${esc(f.title)}</button>`;
+        })
+        .join('');
+    } else {
+      pickerTitle.textContent = 'בחר שם טכנאי';
+      pickerList.innerHTML = AUTHORIZED_TECHS.map((name) => {
+        const active = selectedTech === name;
+        return `<button type="button" data-pick-tech="${esc(name)}" class="w-full text-right px-3.5 py-2.5 rounded-[8px] font-body text-body-md transition-colors ${active ? 'bg-[var(--eh-accent)] text-on-racing font-bold' : 'text-light-on-surface dark:text-dark-on-surface hover:bg-[color-mix(in_srgb,var(--eh-accent)_12%,transparent)]'}">${esc(name)}</button>`;
+      }).join('');
+    }
+    pickerModal.classList.remove('hidden');
+    pickerClose?.focus();
+  }
+
+  function closePicker() {
+    pickerModal?.classList.add('hidden');
+    if (lastPickerTrigger && typeof lastPickerTrigger.focus === 'function') {
+      lastPickerTrigger.focus();
+      lastPickerTrigger = null;
+    }
+  }
+
+  formBtn.addEventListener('click', () => openPicker('form', formBtn));
+  techBtn.addEventListener('click', () => openPicker('tech', techBtn));
+  pickerClose?.addEventListener('click', closePicker);
+  pickerModal?.addEventListener('click', (e) => {
+    if (e.target === pickerModal) closePicker();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pickerModal && !pickerModal.classList.contains('hidden')) {
+      closePicker();
+    }
+  });
+
+  pickerList?.addEventListener('click', (e) => {
+    const fBtn = e.target.closest('[data-pick-form]');
+    if (fBtn) {
+      const id = fBtn.getAttribute('data-pick-form');
+      selectedForm = forms.find((f) => f.id === id) || null;
+      if (selectedForm) {
+        if (formBtnText) formBtnText.textContent = selectedForm.title;
+        renderInspectionTable();
+      }
+      updateLockState();
+      closePicker();
+      return;
+    }
+    const tBtn = e.target.closest('[data-pick-tech]');
+    if (tBtn) {
+      const name = tBtn.getAttribute('data-pick-tech');
+      if (AUTHORIZED_TECHS.includes(name)) {
+        selectedTech = name;
+        if (techBtnText) techBtnText.textContent = name;
+        try {
+          localStorage.setItem('electrohub_tech_name', name);
+        } catch {}
+      }
+      updateLockState();
+      closePicker();
+    }
+  });
+
+  // 3-state cycle: '' -> 'ok' -> 'defect' -> ''
+  checklistEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.insp-cell-btn');
+    if (!btn) return;
+    const cur = btn.getAttribute('data-status') || '';
+    const next = cur === '' ? 'ok' : cur === 'ok' ? 'defect' : '';
+    applyCellVisual(btn, next);
+  });
+
+  markAllBtn?.addEventListener('click', () => {
+    checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => applyCellVisual(btn, 'ok'));
+  });
+
+  updateLockState();
+
+  // Touch & Mouse Signature Canvas (always black ink on light paper background)
+  const sigCanvas = document.getElementById('sig-canvas');
+  let drawing = false;
+  let hasSigStroke = false;
+
+  if (sigCanvas) {
+    const ctx = sigCanvas.getContext('2d');
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+
+    const getPos = (e) => {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (sigCanvas.width / rect.width),
+        y: (clientY - rect.top) * (sigCanvas.height / rect.height),
+      };
+    };
+
+    const startDraw = (e) => {
+      drawing = true;
+      hasSigStroke = true;
+      ctx.strokeStyle = '#111111';
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    };
+
+    const moveDraw = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+
+    const endDraw = () => {
+      drawing = false;
+    };
+
+    sigCanvas.addEventListener('mousedown', startDraw);
+    sigCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    sigCanvas.addEventListener('touchstart', startDraw, { passive: true });
+    sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    sigCanvas.addEventListener('touchend', endDraw);
+    sigCanvas.addEventListener('touchcancel', endDraw);
+
+    sigClearBtn?.addEventListener('click', () => {
+      ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasSigStroke = false;
+    });
+  }
+
+  function exportCleanBlackSignature(canvas) {
+    if (!canvas || !hasSigStroke) return '';
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const octx = out.getContext('2d');
+    octx.drawImage(canvas, 0, 0);
+    const imgData = octx.getImageData(0, 0, out.width, out.height);
+    const d = imgData.data;
+    let nonEmpty = false;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] > 10) {
+        nonEmpty = true;
+        d[i] = 18;
+        d[i + 1] = 19;
+        d[i + 2] = 24;
+      }
+    }
+    if (!nonEmpty) return '';
+    octx.putImageData(imgData, 0, 0);
+    return out.toDataURL('image/png');
+  }
+
+  function collectCurrentDesktopInspection(stampOverride) {
+    const stamp = stampOverride || dateInput?.value || formatDateOnly();
+    const notes = (notesInput?.value || '').trim();
+    const items = [];
+    checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => {
+      const unit = btn.getAttribute('data-unit') || '';
+      const check = btn.getAttribute('data-col') || '';
+      const status = btn.getAttribute('data-status') || '';
+      items.push({
+        unit,
+        check,
+        label: unit ? `${unit} · ${check}` : check,
+        status,
+        note: '',
+      });
+    });
+    const dateValues = [];
+    checklistEl.querySelectorAll('.insp-date-input').forEach((inp) => {
+      dateValues.push({
+        unit: inp.getAttribute('data-unit') || '',
+        label: inp.getAttribute('data-col') || '',
+        value: inp.value || '',
+      });
+    });
+    const defectsCount = items.filter((it) => it.status === 'defect').length;
+    const cols = selectedForm ? getFormColumns(selectedForm) : [];
+    return {
+      id: `insp-${Date.now()}`,
+      formId: selectedForm ? selectedForm.id : '',
+      title: selectedForm ? selectedForm.title : '',
+      frequency: selectedForm ? selectedForm.frequency || '' : '',
+      unitLabel: selectedForm ? selectedForm.unitLabel || "מיקום / מחלקה / מס'" : "מיקום / מחלקה / מס'",
+      note: selectedForm ? selectedForm.note || '' : '',
+      tech: selectedTech,
+      date: stamp,
+      units: selectedForm && Array.isArray(selectedForm.units) ? selectedForm.units : [],
+      columns: cols,
+      items,
+      dateValues,
+      notes,
+      defectsCount,
+      signatureUrl: exportCleanBlackSignature(sigCanvas),
+    };
+  }
+
+  function renderInspectionArchive() {
+    const listEl = document.getElementById('insp-archive-list');
+    const countEl = document.getElementById('insp-archive-count');
+    if (!listEl) return;
+    const history = loadStore('electrohub_field_insp_history');
+    if (countEl) countEl.textContent = String(history.length);
+    if (!history.length) {
+      listEl.innerHTML =
+        '<p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant px-1 py-2">טרם נחתמו ביקורות בארכיון הקלסר המקומי. חתום על טופס למעלה כדי לשמור ולהדפיס מחדש ב-A4.</p>';
+      return;
+    }
+    listEl.innerHTML = history
+      .slice(0, 12)
+      .map(
+        (rec, idx) => `
+        <div class="soft-card rounded-[12px] border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">${esc(rec.title || 'ביקורת')}</span>
+            <span class="font-tech text-tech-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">
+              ${esc(rec.date || '')} · ${esc(rec.tech || 'ללא שם')} · ${rec.defectsCount > 0 ? `${rec.defectsCount} ליקויים` : 'תקין'}
+            </span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-arch-print="${idx}" class="h-8 px-3 rounded-[8px] eh-pill-active font-label text-tech-sm inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
+              <span>הדפס A4</span>
+            </button>
+            <button type="button" data-arch-del="${idx}" aria-label="מחק רשומה מהארכיון" class="h-8 w-8 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-racing hover:text-racing inline-flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  const archiveListEl = document.getElementById('insp-archive-list');
+  archiveListEl?.addEventListener('click', (e) => {
+    const printBtn = e.target.closest('[data-arch-print]');
+    if (printBtn) {
+      const idx = Number(printBtn.getAttribute('data-arch-print'));
+      const history = loadStore('electrohub_field_insp_history');
+      if (history[idx]) printDesktopInspection(history[idx]);
+      return;
+    }
+    const delBtn = e.target.closest('[data-arch-del]');
+    if (delBtn) {
+      const idx = Number(delBtn.getAttribute('data-arch-del'));
+      const history = loadStore('electrohub_field_insp_history').filter((_, i) => i !== idx);
+      saveStore('electrohub_field_insp_history', history);
+      renderInspectionArchive();
+    }
+  });
+
+  renderInspectionArchive();
+  window.addEventListener('eh-field-storage-sync', renderInspectionArchive);
+
+  const feedbackEl = document.getElementById('insp-feedback');
+  function showFeedback(msg) {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.remove('hidden');
+  }
+
+  saveDraftBtn?.addEventListener('click', () => {
+    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    const drafts = loadStore('electrohub_drafts');
+    drafts.push({ title: selectedForm.title, date: formatDateOnly() });
+    saveStore('electrohub_drafts', drafts);
+    renderBell();
+    showFeedback(ip.draftSavedMessage || 'הטיוטה נשמרה בהצלחה');
+  });
+
+  signFinishBtn?.addEventListener('click', () => {
+    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    const stamp = formatDateOnly();
+    if (dateInput) dateInput.value = stamp;
+    const defects = loadStore('electrohub_defects');
+    let defectCount = 0;
+    checklistEl.querySelectorAll('.insp-cell-btn').forEach((btn) => {
+      if (btn.getAttribute('data-status') === 'defect') {
+        defectCount++;
+        const unit = btn.getAttribute('data-unit') || '';
+        const col = btn.getAttribute('data-col') || '';
+        defects.push({ item: unit ? `${unit} · ${col}` : col, date: stamp });
+      }
+    });
+    saveStore('electrohub_defects', defects);
+
+    const record = collectCurrentDesktopInspection(stamp);
+    const history = loadStore('electrohub_field_insp_history');
+    history.unshift(record);
+    saveStore('electrohub_field_insp_history', history);
+    renderInspectionArchive();
+    renderBell();
+
+    if (defectCount > 0) {
+      showFeedback((ip.signedDefectsTemplate || '').replace('{count}', String(defectCount)));
+    } else {
+      showFeedback(ip.signedOkMessage || 'הביקורת נחתמה ונשמרה בהצלחה');
+    }
+  });
+
+  printBinderBtn?.addEventListener('click', () => {
+    if (!selectedForm || !AUTHORIZED_TECHS.includes(selectedTech)) return;
+    const record = collectCurrentDesktopInspection();
+    printDesktopInspection(record);
+  });
+}

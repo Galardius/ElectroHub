@@ -150,7 +150,7 @@ test('structured real hospital datasets exist and forbidden Stitch artifacts are
   assert.equal(content.inspectionPilot?.checklist?.length, 5, 'inspectionPilot.checklist must have 5 items');
 
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  const homeJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'HomeScreen.jsx'), 'utf8');
+  const homeJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'features', 'home', 'HomeScreen.jsx'), 'utf8');
   for (const forbidden of ['lh3.googleusercontent.com', 'Orbitron', 'Space Mono', 'SYS-UPTIME', 'data-stitch-vh']) {
     assert.ok(!html.includes(forbidden), `index.html must not contain forbidden Stitch artifact "${forbidden}"`);
     assert.ok(!homeJsx.includes(forbidden), `HomeScreen.jsx must not contain forbidden Stitch artifact "${forbidden}"`);
@@ -180,7 +180,7 @@ test('scheduleModel normalizes all 12 groups x 12 months and separates frequency
     filterCellByWeek,
     getJerusalemDateParts,
     getVisibleGroups,
-  } = await import('../src/schedule/scheduleModel.js');
+  } = await import('../src/features/schedule/scheduleModel.js');
 
   const model = buildNormalizedSchedule(content);
   assert.ok(model, 'normalized schedule model must build from content.js');
@@ -237,7 +237,7 @@ test('quarterly calendar maps every non-empty activity across all 4 quarters and
     QUARTER_ORDER,
     buildNormalizedSchedule,
     buildQuarterCalendar,
-  } = await import('../src/schedule/scheduleModel.js');
+  } = await import('../src/features/schedule/scheduleModel.js');
 
   const model = buildNormalizedSchedule(content);
   let totalSourceEvents = 0;
@@ -314,8 +314,8 @@ test('quarterly calendar maps every non-empty activity across all 4 quarters and
 
 test('persistent application shell and single dynamic content area are wired cleanly without duplication', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  const headerJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'PersistentShellHeader.jsx'), 'utf8');
-  const homeJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'HomeScreen.jsx'), 'utf8');
+  const headerJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'shared', 'components', 'PersistentShellHeader.jsx'), 'utf8');
+  const homeJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'features', 'home', 'HomeScreen.jsx'), 'utf8');
   const entryJsx = fs.readFileSync(path.join(ROOT_DIR, 'src', 'home-entry.jsx'), 'utf8');
 
   // Shared persistent header sits once above the single dynamic content region
@@ -357,6 +357,7 @@ test('persistent application shell and single dynamic content area are wired cle
 
 test('floating central navigation bar exposes exact 7 text-only pages without icons', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const navJs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'core', 'navigation.js'), 'utf8');
   for (const label of [
     'בית',
     'לוח טיפולים',
@@ -366,9 +367,9 @@ test('floating central navigation bar exposes exact 7 text-only pages without ic
     'אנשי קשר',
     'הגדרות',
   ]) {
-    assert.ok(html.includes(`label: '${label}'`), `PRIMARY_NAV_PAGES must include "${label}"`);
+    assert.ok(navJs.includes(`label: '${label}'`), `PRIMARY_NAV_PAGES must include "${label}"`);
   }
-  assert.ok(!html.includes('HUD_NAV_ICONS'), 'floating nav tabs must be text-only without HUD_NAV_ICONS');
+  assert.ok(!navJs.includes('HUD_NAV_ICONS'), 'floating nav tabs must be text-only without HUD_NAV_ICONS');
   assert.ok(html.includes('id="activePill"'), 'floating nav bar must include sliding #activePill indicator');
 });
 
@@ -382,7 +383,7 @@ test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-t
     sanitizeTokenValue,
     exportTokenStateToJson,
     parseImportedTokenJson,
-  } = await import('../src/tokens/designTokens.js');
+  } = await import('../src/features/settings/tokens/designTokens.js');
 
   const categoryIds = TOKEN_CATEGORIES.map((c) => c.id);
   assert.deepEqual(categoryIds, [
@@ -425,6 +426,48 @@ test('Design Tokens registry covers all 9 categories, sanitizes CSS, and round-t
   assert.equal(imported.state.light['--eh-bg-primary'], '#FFFFFF');
   assert.equal(imported.state.dark['--eh-bg-primary'], '#05080F');
   assert.ok(DESIGN_TOKEN_SCHEMA.length >= 40, 'schema must expose comprehensive design tokens');
+});
+
+test('modular stylesheets, theme presets, and clean index.html shell stay synchronized', async () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const tokensCss = fs.readFileSync(path.join(ROOT_DIR, 'src', 'styles', 'tokens.css'), 'utf8');
+  const themesCss = fs.readFileSync(path.join(ROOT_DIR, 'src', 'styles', 'themes.css'), 'utf8');
+  const { DESIGN_TOKEN_SCHEMA, REACTOR_THEME_PRESETS, createDefaultTokenState, buildTokenCssText } =
+    await import('../src/features/settings/tokens/designTokens.js');
+
+  // index.html stays a lean shell without inline <style> blocks
+  assert.ok(!html.includes('<style>'), 'index.html must not contain monolithic inline <style> blocks');
+  assert.ok(html.includes('src/app-entry.js'), 'index.html must load src/app-entry.js');
+
+  // Every canonical token in schema is declared across the modular token layer (tokens.css + themes.css)
+  const combinedTokenCss = `${tokensCss}\n${themesCss}`;
+  for (const def of DESIGN_TOKEN_SCHEMA) {
+    assert.ok(combinedTokenCss.includes(`${def.id}:`), `tokens.css/themes.css must declare default for ${def.id}`);
+  }
+
+  // All 6 Reactor presets, dark core override, and dynamic --eh-energy binding exist in themes.css
+  for (const presetId of Object.keys(REACTOR_THEME_PRESETS)) {
+    assert.ok(
+      themesCss.includes(`[data-eh-theme="${presetId}"]`),
+      `themes.css must define preset "${presetId}"`
+    );
+  }
+  assert.ok(
+    themesCss.includes('html.dark[data-eh-theme="core"]'),
+    'themes.css must explicitly define html.dark[data-eh-theme="core"]'
+  );
+  assert.ok(
+    themesCss.includes('--eh-energy: var(--eh-external)'),
+    'themes.css must keep --eh-energy dynamically synced with --eh-external'
+  );
+
+  // Studio CSS overrides use html:root / html.dark:root selectors to beat base/theme defaults
+  const sample = createDefaultTokenState();
+  sample.light['--eh-accent'] = '#004488';
+  sample.dark['--eh-accent'] = '#33CCFF';
+  const overrideCss = buildTokenCssText(sample, 'core');
+  assert.ok(overrideCss.includes('html:root, html:root[data-eh-theme]'), 'light accent overrides must target html:root[data-eh-theme]');
+  assert.ok(overrideCss.includes('html.dark:root, html.dark:root[data-eh-theme]'), 'dark accent overrides must target html.dark:root[data-eh-theme]');
 });
 
 

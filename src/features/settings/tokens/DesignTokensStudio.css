@@ -230,7 +230,7 @@
 }
 
 .eh-dts-status-banner.is-error {
-  background: color-mix(in srgb, #ef4444 12%, var(--eh-surface-card));
+  background: color-mix(in srgb, var(--eh-danger, #EF4444) 12%, var(--eh-surface-card));
   color: var(--eh-text-primary);
 }
 
@@ -679,4 +679,56 @@ html.dark .eh-dts-tab.is-active {
   .eh-dts-theme-col {
     padding: 12px;
   }
+}
+
+/* Semantic preview & helper classes (zero JSX inline styles) */
+.eh-dts-auth-error {
+  color: var(--eh-external);
+}
+
+.eh-dts-muted {
+  color: var(--eh-text-secondary);
+}
+
+.eh-dts-preview-title {
+  font-weight: var(--eh-font-weight-bold, 600);
+  font-size: var(--eh-font-size-section, 17.5px);
+}
+
+.eh-dts-preview-code {
+  color: var(--eh-accent);
+}
+
+.eh-dts-preview-desc {
+  margin: 0;
+  font-size: var(--eh-font-size-base, 14px);
+  line-height: var(--eh-line-height-body, 1.5);
+  color: var(--eh-text-secondary);
+}
+
+.eh-dts-preview-btn {
+  pointer-events: none;
+}
+
+.eh-dts-sem-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--eh-radius-pill, 9999px);
+  display: inline-block;
+}
+
+.eh-dts-sem-dot.is-monthly {
+  background: var(--eh-cal-dot-monthly);
+}
+
+.eh-dts-sem-dot.is-quarterly {
+  background: var(--eh-cal-dot-quarterly);
+}
+
+.eh-dts-sem-dot.is-annual {
+  background: var(--eh-cal-dot-annual);
+}
+
+.eh-dts-sem-dot.is-external {
+  background: var(--eh-cal-dot-external);
 }

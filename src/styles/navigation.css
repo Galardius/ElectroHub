@@ -1,0 +1,508 @@
+/* ==========================================================================
+   ElectroHub 3.0 — Navigation Styles
+   1. Floating 7-Page Rounded Navbar & Sliding Pills (RTL)
+   2. Slide-Out Side Drawer Branched Menu (SVG Line Trace)
+   3. Compact Contextual Breadcrumbs
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   01. FLOATING ROUNDED MINIMALIST 7-PAGE NAVBAR (RTL)
+   -------------------------------------------------------------------------- */
+.eh-floating-header {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--eh-page-gutter, 24px) 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.eh-floating-header-row {
+  position: relative;
+  width: 100%;
+  max-width: var(--eh-max-width, 1600px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.floating-hud-bar {
+  --hud-nav-bg: var(--eh-glass-bg);
+  --hud-border: var(--eh-border-subtle);
+  --hud-text-active: var(--eh-accent);
+  --hud-text-inactive: var(--eh-text-secondary);
+  --hud-text-hover: var(--eh-text-primary);
+  --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 9%, transparent);
+
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: var(--eh-nav-height, 44px);
+  padding: 4px;
+  border-radius: var(--eh-radius-pill, 9999px);
+  background-color: var(--hud-nav-bg);
+  border: var(--eh-border-width, 1px) solid var(--hud-border);
+  box-shadow: var(--eh-shadow-elevated), var(--eh-glass-highlight);
+  backdrop-filter: blur(var(--eh-glass-blur, 14px)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 14px)) saturate(145%);
+  transition:
+    background-color var(--eh-dur-ui) var(--eh-ease-premium),
+    border-color var(--eh-dur-ui) var(--eh-ease-premium),
+    box-shadow var(--eh-dur-ui) var(--eh-ease-premium);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+html.dark .floating-hud-bar {
+  --hud-text-active: var(--eh-text-primary);
+  --hud-hover-pill: color-mix(in srgb, var(--eh-accent) 12%, transparent);
+}
+
+.eh-floating-nav-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-inline: 1px;
+}
+
+.eh-floating-nav-track::-webkit-scrollbar {
+  display: none;
+}
+
+.hud-text-tab {
+  position: relative;
+  z-index: 2;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: var(--eh-font-size-label, 14px);
+  font-weight: var(--eh-font-weight-medium, 500);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--hud-text-inactive);
+  background: transparent;
+  border: 0;
+  border-radius: var(--eh-radius-pill, 9999px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 100%;
+  padding-inline: 14px;
+  transition:
+    color var(--eh-dur-hover) var(--eh-ease-premium),
+    transform var(--eh-dur-fast) ease;
+}
+
+.hud-text-tab:hover {
+  color: var(--hud-text-hover);
+}
+
+.hud-text-tab:active {
+  transform: scale(0.97);
+}
+
+.hud-text-tab.is-active {
+  color: var(--hud-text-active);
+  font-weight: var(--eh-font-weight-bold, 600);
+}
+
+.hud-text-tab:focus-visible,
+.hud-icon-btn:focus-visible {
+  outline: 2px solid var(--eh-accent);
+  outline-offset: 2px;
+}
+
+#hoverPill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--eh-radius-pill, 9999px);
+  background-color: var(--hud-hover-pill);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    left var(--eh-dur-hover) var(--eh-ease-premium),
+    width var(--eh-dur-hover) var(--eh-ease-premium),
+    opacity var(--eh-dur-fast) ease;
+}
+
+#activePill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--eh-radius-pill, 9999px);
+  background: color-mix(in srgb, var(--eh-accent) 15%, var(--eh-surface-card));
+  border: var(--eh-border-width, 1px) solid color-mix(in srgb, var(--eh-accent) 44%, transparent);
+  box-shadow:
+    0 2px 10px -4px color-mix(in srgb, var(--eh-accent) 34%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  transition:
+    left var(--eh-dur-ui) var(--eh-ease-premium),
+    width var(--eh-dur-ui) var(--eh-ease-premium),
+    opacity var(--eh-dur-hover) ease;
+  box-sizing: border-box;
+}
+
+html.dark #activePill {
+  background: color-mix(in srgb, var(--eh-accent) 22%, var(--eh-surface-elevated));
+  border-color: color-mix(in srgb, var(--eh-accent) 56%, transparent);
+  box-shadow:
+    0 4px 16px -6px color-mix(in srgb, var(--eh-accent) 56%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Discreet Floating Utility Anchor (Notifications Bell) */
+.eh-floating-utility {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 5;
+}
+
+.hud-icon-btn {
+  width: var(--eh-nav-height, 44px);
+  height: var(--eh-nav-height, 44px);
+  border-radius: var(--eh-radius-pill, 9999px);
+  color: var(--eh-text-secondary);
+  background-color: var(--eh-glass-bg);
+  border: var(--eh-border-width, 1px) solid var(--eh-border-subtle);
+  box-shadow: var(--eh-shadow-card), var(--eh-glass-highlight);
+  backdrop-filter: blur(var(--eh-glass-blur, 14px));
+  -webkit-backdrop-filter: blur(var(--eh-glass-blur, 14px));
+  transition:
+    color var(--eh-dur-hover) ease,
+    background-color var(--eh-dur-hover) ease,
+    border-color var(--eh-dur-hover) ease,
+    transform var(--eh-dur-fast) ease;
+}
+
+.hud-icon-btn:hover {
+  color: var(--eh-accent);
+  border-color: color-mix(in srgb, var(--eh-accent) 44%, var(--eh-border-subtle));
+  background-color: var(--eh-surface-elevated);
+}
+
+.hud-icon-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 1023px) {
+  .hud-text-tab {
+    font-size: calc(var(--eh-font-size-label, 14px) - 0.5px);
+    padding-inline: 11px;
+  }
+  .eh-floating-header-row {
+    justify-content: space-between;
+  }
+  .eh-floating-utility {
+    position: static;
+    transform: none;
+    flex-shrink: 0;
+  }
+  .floating-hud-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .eh-floating-header {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 4px;
+  }
+  .eh-floating-header-row {
+    gap: var(--eh-space-2, 8px);
+  }
+  .floating-hud-bar {
+    height: max(42px, var(--eh-nav-height, 44px));
+    padding: 3px;
+  }
+  .hud-text-tab {
+    font-size: calc(var(--eh-font-size-label, 14px) - 1px);
+    padding-inline: 11px;
+  }
+  .hud-icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   02. SIDE DRAWER SEARCH & RTL BRANCHED MENU (SVG LINE TRACE)
+   -------------------------------------------------------------------------- */
+.tactile-search {
+  border-radius: var(--eh-radius-control);
+  border: var(--eh-border-width, 1px) solid var(--eh-border);
+  background: var(--eh-bg-primary);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: border-color var(--eh-dur-hover, 220ms) ease, box-shadow var(--eh-dur-hover, 220ms) ease;
+}
+
+html.dark .tactile-search {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.tactile-search:focus-within {
+  border-color: color-mix(in srgb, var(--eh-accent) 45%, var(--eh-border));
+}
+
+.bm-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.bm-header-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--eh-space-1, 4px);
+}
+
+.bm-trigger {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 26px 0 8px;
+  border-radius: calc(var(--eh-radius-btn, 10px) - 2px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eh-space-2, 8px);
+  color: var(--eh-text-primary);
+  transition:
+    color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease;
+}
+
+.bm-trigger:hover {
+  background-color: color-mix(in srgb, var(--eh-border-subtle) 35%, transparent);
+}
+
+.bm-trigger.is-active {
+  color: var(--eh-accent);
+  font-weight: var(--eh-font-weight-bold, 600);
+}
+
+.bm-trunk-stub {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 1.5px;
+  height: 14px;
+  transform: translateY(-50%);
+  border-radius: var(--eh-radius-pill, 9999px);
+  background-color: transparent;
+  transition:
+    background-color var(--eh-dur-hover, 220ms) ease,
+    height var(--eh-dur-hover, 220ms) ease,
+    box-shadow var(--eh-dur-hover, 220ms) ease;
+}
+
+html.dark .bm-trunk-stub {
+  background-color: var(--eh-border-subtle);
+}
+
+.bm-trigger.is-expanded .bm-trunk-stub,
+.bm-trigger.is-active .bm-trunk-stub {
+  background-color: var(--eh-accent);
+  height: 18px;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--eh-accent) 55%, transparent);
+}
+
+.bm-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--eh-dur-ui, 300ms) var(--eh-ease-premium),
+    opacity var(--eh-dur-hover, 220ms) ease;
+}
+
+.bm-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.bm-fold-inner {
+  overflow: hidden;
+}
+
+.bm-children {
+  position: relative;
+  padding-right: 34px;
+  padding-top: 2px;
+  padding-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bm-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.bm-svg-base {
+  fill: none;
+  stroke: var(--eh-border-subtle);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bm-svg-trace {
+  fill: none;
+  stroke: var(--eh-accent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--eh-accent) 55%, transparent));
+  transition:
+    stroke-dashoffset var(--eh-dur-hud, 420ms) var(--eh-ease-premium),
+    opacity var(--eh-dur-hover, 220ms) ease;
+}
+
+.bm-item {
+  position: relative;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: calc(var(--eh-radius-btn, 10px) - 3px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eh-space-2, 8px);
+  text-align: right;
+  color: var(--eh-text-secondary);
+  transition:
+    color var(--eh-dur-hover, 220ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease;
+}
+
+.bm-item:hover {
+  color: var(--eh-text-primary);
+  background-color: color-mix(in srgb, var(--eh-border-subtle) 30%, transparent);
+}
+
+.bm-item.is-active {
+  color: var(--eh-accent);
+  font-weight: var(--eh-font-weight-bold, 600);
+}
+
+html.dark .bm-item.is-active {
+  color: var(--eh-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-fold,
+  .bm-svg-trace,
+  .bm-trunk-stub {
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   03. RTL BREADCRUMBS (Unified Single Definition)
+   -------------------------------------------------------------------------- */
+.breadcrumb-bar {
+  direction: rtl;
+  padding: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  font-family: var(--eh-font-sans, 'Heebo', sans-serif);
+  font-size: calc(var(--eh-font-size-label, 14px) - 1px);
+}
+
+.breadcrumb-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: calc(var(--eh-radius-btn, 10px) - 2px);
+  color: var(--eh-text-secondary);
+  text-decoration: none;
+  font-weight: var(--eh-font-weight-medium, 500);
+  transition:
+    color var(--eh-dur-fast, 140ms) ease,
+    background-color var(--eh-dur-hover, 220ms) ease;
+}
+
+.breadcrumb-link:hover {
+  color: var(--eh-text-primary);
+  background-color: color-mix(in srgb, var(--eh-accent) 8%, transparent);
+}
+
+.breadcrumb-link:focus-visible {
+  outline: 2px solid var(--eh-accent);
+  outline-offset: 2px;
+}
+
+.breadcrumb-sep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--eh-text-secondary);
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.breadcrumb-current {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  font-weight: var(--eh-font-weight-bold, 600);
+  color: var(--eh-accent);
+}

@@ -5,7 +5,7 @@ import {
   CentralHudRings,
   HudCategorySchematic,
   HudEnergyCore,
-} from './HudVisuals';
+} from '../../shared/components/HudVisuals.jsx';
 import './HomeScreen.css';
 
 /** Reactor card order: right column (RTL 01-03) then left column (RTL 04-06). */

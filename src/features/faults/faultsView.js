@@ -1,0 +1,114 @@
+/**
+ * ElectroHub 3.0 — Faults Book View (Search + Department Filter + Live Count)
+ */
+
+import { esc, formatTechnicalMeta } from '../../shared/utils/formatters.js';
+import { getContent } from '../../core/contentStore.js';
+
+let activeFaultDept = 'all';
+let initialized = false;
+
+export function renderFaultsCards() {
+  const content = getContent();
+  const fv = content.faultsView || {};
+  const list = (content.itemsByPath && content.itemsByPath.faults) || [];
+  const searchEl = document.getElementById('fault-search-input');
+  const q = ((searchEl && searchEl.value) || '').trim().toLowerCase();
+  const grid = document.getElementById('faults-cards-grid');
+  const countEl = document.getElementById('faults-count');
+  if (!grid) return;
+
+  const filtered = list.filter((item) => {
+    const deptOk = activeFaultDept === 'all' || item.dept === activeFaultDept;
+    if (!deptOk) return false;
+    if (!q) return true;
+    const hay = `${item.title || ''} ${item.code || ''} ${item.deptLabel || ''} ${item.meta || ''} ${item.fix || ''}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (countEl) {
+    countEl.textContent = `מציג ${filtered.length} מתוך ${list.length} תקלות`;
+  }
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="col-span-full eh-empty-state text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(content.search?.noResults || 'לא נמצאו תוצאות')}</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (f, idx) => `
+      <article id="fault-item-${idx}" class="eh-card p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-[8px] eh-badge-neutral font-label text-tech-sm">${esc(f.deptLabel || '')}</span>
+            ${
+              f.code
+                ? `<bdi dir="ltr" class="px-2.5 py-1 rounded-[8px] eh-badge-accent font-tech text-tech-sm tabular-nums">${esc(f.code)}</bdi>`
+                : `<bdi dir="ltr" class="font-tech text-tech-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">#${esc(f.id ?? idx + 1)}</bdi>`
+            }
+          </div>
+          <h2 class="font-title text-headline-md text-light-on-surface dark:text-dark-on-surface pt-1">${esc(f.title)}</h2>
+          ${f.meta ? `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${formatTechnicalMeta(f.meta)}</p>` : ''}
+        </div>
+        <div class="border-t border-[var(--eh-border)] pt-3">
+          ${
+            f.fix
+              ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong class="font-bold text-light-on-surface dark:text-dark-on-surface">${esc(fv.fixPrefix || '')}</strong>${formatTechnicalMeta(f.fix)}</p>`
+              : '<p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ממתין להשלמת נוהל טיפול</p>'
+          }
+        </div>
+      </article>
+    `
+    )
+    .join('');
+}
+
+export function setFaultDept(deptId) {
+  activeFaultDept = deptId;
+  document.querySelectorAll('#faults-dept-tabs [data-dept]').forEach((btn) => {
+    const active = btn.getAttribute('data-dept') === deptId;
+    btn.setAttribute('aria-selected', String(active));
+    btn.className = active
+      ? 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-active font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors'
+      : 'px-2 sm:px-3.5 py-1.5 rounded-[9px] eh-pill-idle font-label text-[12px] sm:text-label-md whitespace-nowrap transition-colors';
+  });
+  renderFaultsCards();
+}
+
+export function initFaultsView() {
+  const content = getContent();
+  const fv = content.faultsView;
+  if (!fv) return;
+
+  const titleEl = document.getElementById('faults-title');
+  const subEl = document.getElementById('faults-subtitle');
+  if (titleEl) titleEl.textContent = fv.title || '';
+  if (subEl) subEl.textContent = fv.subtitle || '';
+
+  const searchEl = document.getElementById('fault-search-input');
+  if (searchEl) {
+    searchEl.placeholder = fv.searchPlaceholder || content.search?.placeholder || 'חפש...';
+  }
+
+  const tabs = document.getElementById('faults-dept-tabs');
+  if (tabs) {
+    tabs.innerHTML = (fv.departments || [])
+      .map(
+        (d) =>
+          `<button type="button" role="tab" data-dept="${esc(d.id)}" aria-selected="${d.id === activeFaultDept}">${esc(d.label)}</button>`
+      )
+      .join('');
+  }
+
+  if (!initialized) {
+    initialized = true;
+    searchEl?.addEventListener('input', renderFaultsCards);
+    tabs?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dept]');
+      if (btn) setFaultDept(btn.getAttribute('data-dept'));
+    });
+  }
+
+  setFaultDept('all');
+}

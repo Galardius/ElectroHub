@@ -1,9 +1,11 @@
 /**
- * ElectroHub Smart Global Search Module (src/search/smartSearch.js)
+ * ElectroHub Smart Global Search Module (src/features/search/smartSearch.js)
  * Indexes all data from window.ELECTROHUB_CONTENT (navTree, contacts, equipment,
  * serialNumbers, faults, documents, schedule) and provides an accessible Ctrl+K
  * command-palette modal with multi-term ranking, category filters, and keyboard navigation.
  */
+
+import { esc as escHtml, normalizeText } from '../../shared/utils/formatters.js';
 
 const RECENT_KEY = 'electrohub_recent_searches';
 
@@ -15,22 +17,6 @@ const CATEGORY_META = [
   { id: 'documents', label: 'מסמכים' },
   { id: 'nav', label: 'ניווט וענפים' },
 ];
-
-function escHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function normalizeText(str) {
-  return String(str ?? '')
-    .toLowerCase()
-    .replace(/[\u0591-\u05C7"׳״'`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 function buildSearchIndex() {
   const content = window.ELECTROHUB_CONTENT;
@@ -326,7 +312,7 @@ export function initSmartSearch() {
         </div>
         <div class="shrink-0 flex items-center gap-2">
           ${it.badge ? `<span class="font-tech text-tech-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${escHtml(it.badge)}</span>` : ''}
-          ${firstPhone ? `<a href="tel:${escHtml(firstPhone)}" onclick="event.stopPropagation()" title="חיוג" class="grid h-7 w-7 place-items-center rounded-[7px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">call</span></a>` : ''}
+          ${firstPhone ? `<a href="tel:${escHtml(firstPhone)}" data-sphone="true" title="חיוג" class="grid h-7 w-7 place-items-center rounded-[7px] border border-[var(--eh-hairline-light)] dark:border-[var(--eh-hairline-dark)] eh-btn-tactile text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-racing"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">call</span></a>` : ''}
           <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_left</span>
         </div>
       </div>
@@ -343,7 +329,8 @@ export function initSmartSearch() {
       });
     });
     innerEl.querySelectorAll('[data-sidx]').forEach(row => {
-      row.addEventListener('click', () => {
+      row.addEventListener('click', e => {
+        if (e.target.closest('[data-sphone]')) return;
         const idx = Number(row.getAttribute('data-sidx'));
         selectResult(currentMatches[idx]);
       });

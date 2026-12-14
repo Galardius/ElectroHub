@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DESIGN_TOKEN_SCHEMA,
   REACTOR_THEME_PRESETS,
-  SHADOW_PRESETS,
   TOKEN_CATEGORIES,
   TOKEN_MAP,
   applyTokenStateToDom,
@@ -11,22 +10,23 @@ import {
   exportTokenStateToJson,
   getActiveColorThemeId,
   getEffectiveDefaultValue,
-  hexAndAlphaToRgba,
   loadCommittedTokenState,
   mergeWithDefaults,
   parseImportedTokenJson,
-  parseNumericUnit,
-  parseRgbaString,
   sanitizeTokenValue,
   saveTokenState,
-} from '../tokens/designTokens.js';
+} from './designTokens.js';
 import {
   changeAdminPasscode,
   isAdminUnlocked,
   isUsingDefaultPasscode,
   lockAdminSession,
   verifyAndUnlockAdmin,
-} from '../tokens/adminAuth.js';
+} from './adminAuth.js';
+import AdminLockGate from './AdminLockGate.jsx';
+import TokenControl from './TokenControl.jsx';
+import TokenPreviewStrip from './TokenPreviewStrip.jsx';
+import ThemeMatrixPanel from './ThemeMatrixPanel.jsx';
 import './DesignTokensStudio.css';
 
 function statesEqual(a, b) {
@@ -53,303 +53,15 @@ function setSiteThemeMode(mode) {
   }
 }
 
-function TokenControl({ def, value, scopeMode, onChange }) {
-  const [motionShifted, setMotionShifted] = useState(false);
-
-  if (def.control === 'color') {
-    const { hex } = parseRgbaString(value);
-    return (
-      <div className="eh-dts-control-row">
-        <input
-          type="color"
-          className="eh-dts-color-swatch"
-          aria-label={`בחירת צבע עבור ${def.label}`}
-          value={hex}
-          onChange={(e) => onChange(e.target.value.toUpperCase())}
-        />
-        <input
-          type="text"
-          className="eh-dts-input eh-dts-input-mono flex-1 min-w-[120px]"
-          aria-label={`ערך צבע עבור ${def.label}`}
-          value={value}
-          onChange={(e) => {
-            const raw = e.target.value;
-            onChange(raw, true);
-          }}
-          onBlur={(e) => {
-            const clean = sanitizeTokenValue(def, e.target.value);
-            if (clean) onChange(clean);
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (def.control === 'color-alpha') {
-    const { hex, alpha } = parseRgbaString(value);
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="eh-dts-control-row">
-          <input
-            type="color"
-            className="eh-dts-color-swatch"
-            aria-label={`בחירת צבע עבור ${def.label}`}
-            value={hex}
-            onChange={(e) => onChange(hexAndAlphaToRgba(e.target.value, alpha))}
-          />
-          <input
-            type="range"
-            className="eh-dts-range"
-            aria-label={`שקיפות עבור ${def.label}`}
-            min="0"
-            max="1"
-            step="0.02"
-            value={alpha}
-            onChange={(e) => onChange(hexAndAlphaToRgba(hex, Number(e.target.value)))}
-          />
-          <span className="eh-dts-unit-tag">{Math.round(alpha * 100)}%</span>
-        </div>
-        <input
-          type="text"
-          className="eh-dts-input eh-dts-input-mono w-full"
-          aria-label={`ערך RGBA עבור ${def.label}`}
-          value={value}
-          onChange={(e) => onChange(e.target.value, true)}
-          onBlur={(e) => {
-            const clean = sanitizeTokenValue(def, e.target.value);
-            if (clean) onChange(clean);
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (def.control === 'length' || def.control === 'duration') {
-    const { num, unit } = parseNumericUnit(value, def.unit || 'px');
-    const sliderMax = def.sliderMax ?? def.max ?? 100;
-    const clampedSlider = Math.min(sliderMax, Math.max(def.min ?? 0, num));
-    const isPillToken = def.id === '--eh-radius-pill';
-
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="eh-dts-control-row">
-          <input
-            type="range"
-            className="eh-dts-range"
-            aria-label={`מחוון עבור ${def.label}`}
-            min={def.min ?? 0}
-            max={sliderMax}
-            step={def.step ?? 1}
-            value={clampedSlider}
-            onChange={(e) => onChange(`${e.target.value}${def.unit || unit}`)}
-          />
-          <input
-            type="number"
-            className="eh-dts-num-input"
-            aria-label={`ערך מספרי עבור ${def.label}`}
-            min={def.min ?? 0}
-            max={def.max ?? 9999}
-            step={def.step ?? 1}
-            value={num}
-            onChange={(e) => {
-              const nextNum = e.target.value;
-              if (nextNum === '') return;
-              onChange(`${nextNum}${def.unit || unit}`);
-            }}
-          />
-          <span className="eh-dts-unit-tag">{def.unit || unit}</span>
-        </div>
-        {isPillToken && (
-          <div className="eh-dts-chip-row">
-            <button
-              type="button"
-              className={`eh-dts-mini-chip${num >= 999 ? ' is-active' : ''}`}
-              onClick={() => onChange('9999px')}
-            >
-              כמוסה מלאה (9999px)
-            </button>
-            <button
-              type="button"
-              className={`eh-dts-mini-chip${num === 16 ? ' is-active' : ''}`}
-              onClick={() => onChange('16px')}
-            >
-              מעוגל (16px)
-            </button>
-            <button
-              type="button"
-              className={`eh-dts-mini-chip${num === 10 ? ' is-active' : ''}`}
-              onClick={() => onChange('10px')}
-            >
-              טכני (10px)
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (def.control === 'number') {
-    const num = Number(value);
-    const safeNum = Number.isFinite(num) ? num : Number(def.defaultValue) || 1;
-    return (
-      <div className="eh-dts-control-row">
-        <input
-          type="range"
-          className="eh-dts-range"
-          aria-label={`מחוון עבור ${def.label}`}
-          min={def.min ?? 0}
-          max={def.max ?? 2}
-          step={def.step ?? 0.05}
-          value={safeNum}
-          onChange={(e) => onChange(String(e.target.value))}
-        />
-        <input
-          type="number"
-          className="eh-dts-num-input"
-          aria-label={`ערך מספרי עבור ${def.label}`}
-          min={def.min ?? 0}
-          max={def.max ?? 5}
-          step={def.step ?? 0.05}
-          value={safeNum}
-          onChange={(e) => {
-            if (e.target.value !== '') onChange(String(e.target.value));
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (def.control === 'font' || def.control === 'weight') {
-    const opts = def.options || [];
-    const matched = opts.some((o) => o.value === value);
-    return (
-      <div className="flex flex-col gap-2">
-        <select
-          className="eh-dts-select w-full"
-          aria-label={`בחירה עבור ${def.label}`}
-          value={matched ? value : '__custom__'}
-          onChange={(e) => {
-            if (e.target.value !== '__custom__') onChange(e.target.value);
-          }}
-        >
-          {opts.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-          {!matched && <option value="__custom__">מותאם אישית</option>}
-        </select>
-        {def.control === 'font' && (
-          <input
-            type="text"
-            className="eh-dts-input eh-dts-input-mono w-full"
-            aria-label={`ערך פונט מותאם עבור ${def.label}`}
-            value={value}
-            onChange={(e) => onChange(e.target.value, true)}
-            onBlur={(e) => {
-              const clean = sanitizeTokenValue(def, e.target.value);
-              if (clean) onChange(clean);
-            }}
-          />
-        )}
-      </div>
-    );
-  }
-
-  if (def.control === 'easing') {
-    const opts = def.options || [];
-    const matched = opts.some((o) => o.value === value);
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="eh-dts-control-row">
-          <select
-            className="eh-dts-select flex-1 min-w-[160px]"
-            aria-label={`בחירת עקומת הנפשה`}
-            value={matched ? value : '__custom__'}
-            onChange={(e) => {
-              if (e.target.value !== '__custom__') onChange(e.target.value);
-            }}
-          >
-            {opts.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-            {!matched && <option value="__custom__">עקומה מותאמת</option>}
-          </select>
-          <button
-            type="button"
-            className="eh-dts-mini-chip"
-            onClick={() => setMotionShifted((s) => !s)}
-          >
-            בדוק תנועה
-          </button>
-        </div>
-        <div className="eh-dts-motion-track" aria-hidden="true">
-          <div className={`eh-dts-motion-dot${motionShifted ? ' is-shifted' : ''}`} />
-        </div>
-        <input
-          type="text"
-          className="eh-dts-input eh-dts-input-mono w-full"
-          aria-label="ערך cubic-bezier"
-          value={value}
-          onChange={(e) => onChange(e.target.value, true)}
-          onBlur={(e) => {
-            const clean = sanitizeTokenValue(def, e.target.value);
-            if (clean) onChange(clean);
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (def.control === 'shadow') {
-    const mode = scopeMode === 'light' ? 'light' : 'dark';
-    const presets = SHADOW_PRESETS[def.presetKey]?.[mode] || [];
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="eh-dts-chip-row">
-          {presets.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className={`eh-dts-mini-chip${value === p.value ? ' is-active' : ''}`}
-              onClick={() => onChange(p.value)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        <input
-          type="text"
-          className="eh-dts-input eh-dts-input-mono w-full"
-          aria-label={`ערך צל CSS עבור ${def.label}`}
-          value={value}
-          onChange={(e) => onChange(e.target.value, true)}
-          onBlur={(e) => {
-            const clean = sanitizeTokenValue(def, e.target.value);
-            if (clean) onChange(clean);
-          }}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <input
-      type="text"
-      className="eh-dts-input eh-dts-input-mono w-full"
-      value={value}
-      onChange={(e) => onChange(e.target.value, true)}
-    />
-  );
-}
-
 export default function DesignTokensStudio() {
   const [activeColorTheme, setActiveColorTheme] = useState(getActiveColorThemeId);
   const [siteMode, setSiteMode] = useState(getCurrentThemeMode);
-  const [committedState, setCommittedState] = useState(() => loadCommittedTokenState(getActiveColorThemeId()));
-  const [draftState, setDraftState] = useState(() => loadCommittedTokenState(getActiveColorThemeId()));
+  const [committedState, setCommittedState] = useState(() =>
+    loadCommittedTokenState(getActiveColorThemeId())
+  );
+  const [draftState, setDraftState] = useState(() =>
+    loadCommittedTokenState(getActiveColorThemeId())
+  );
   const [activeCategory, setActiveCategory] = useState('colors');
 
   // Admin auth state
@@ -398,7 +110,10 @@ export default function DesignTokensStudio() {
     applyTokenStateToDom(draftState, activeColorTheme);
   }, [draftState, activeColorTheme]);
 
-  const isDirty = useMemo(() => !statesEqual(draftState, committedState), [draftState, committedState]);
+  const isDirty = useMemo(
+    () => !statesEqual(draftState, committedState),
+    [draftState, committedState]
+  );
   const totalCustomized = useMemo(
     () => countModifiedTokens(draftState, activeColorTheme),
     [draftState, activeColorTheme]
@@ -477,7 +192,6 @@ export default function DesignTokensStudio() {
 
   const handleSave = () => {
     if (!isAdmin) return;
-    // Ensure clean sanitized state before committing
     const cleanState = mergeWithDefaults(draftState, activeColorTheme);
     saveTokenState(cleanState, activeColorTheme);
     setDraftState(cleanState);
@@ -496,7 +210,6 @@ export default function DesignTokensStudio() {
   const handleResetAll = () => {
     if (!isAdmin) return;
     const factory = mergeWithDefaults(createDefaultTokenState(), activeColorTheme);
-    // Reset accents to active color theme defaults cleanly
     for (const def of DESIGN_TOKEN_SCHEMA) {
       if (def.scoped === 'theme') {
         factory.light[def.id] = getEffectiveDefaultValue(def.id, 'light', activeColorTheme);
@@ -584,7 +297,6 @@ export default function DesignTokensStudio() {
     setShowChangePassPanel(false);
     setShowImportPanel(false);
     setShowResetConfirm(false);
-    // Discard unsaved edits when locking session
     setDraftState(committedState);
     applyTokenStateToDom(committedState, activeColorTheme);
     showToast('מצב מנהל ננעל. עריכת הטוקנים חסומה.');
@@ -604,7 +316,6 @@ export default function DesignTokensStudio() {
     showToast('סיסמת מנהל המערכת עודכנה בהצלחה.');
   };
 
-  // Count customized tokens per category
   const modifiedByCategory = useMemo(() => {
     const counts = Object.fromEntries(TOKEN_CATEGORIES.map((c) => [c.id, 0]));
     for (const def of DESIGN_TOKEN_SCHEMA) {
@@ -613,8 +324,10 @@ export default function DesignTokensStudio() {
           counts[def.category] = (counts[def.category] || 0) + 1;
         }
       } else {
-        const lightChanged = draftState.light[def.id] !== getEffectiveDefaultValue(def.id, 'light', activeColorTheme);
-        const darkChanged = draftState.dark[def.id] !== getEffectiveDefaultValue(def.id, 'dark', activeColorTheme);
+        const lightChanged =
+          draftState.light[def.id] !== getEffectiveDefaultValue(def.id, 'light', activeColorTheme);
+        const darkChanged =
+          draftState.dark[def.id] !== getEffectiveDefaultValue(def.id, 'dark', activeColorTheme);
         if (lightChanged || darkChanged) {
           counts[def.category] = (counts[def.category] || 0) + 1;
           counts.themes += (lightChanged ? 1 : 0) + (darkChanged ? 1 : 0);
@@ -624,7 +337,8 @@ export default function DesignTokensStudio() {
     return counts;
   }, [draftState, activeColorTheme]);
 
-  const activeCategoryMeta = TOKEN_CATEGORIES.find((c) => c.id === activeCategory) || TOKEN_CATEGORIES[0];
+  const activeCategoryMeta =
+    TOKEN_CATEGORIES.find((c) => c.id === activeCategory) || TOKEN_CATEGORIES[0];
 
   const categoryTokens = useMemo(
     () => DESIGN_TOKEN_SCHEMA.filter((t) => t.category === activeCategory),
@@ -678,53 +392,23 @@ export default function DesignTokensStudio() {
           </div>
         )}
 
-        {/* NON-ADMIN LOCKED GATE */}
+        {/* Non-Admin Gate vs. Admin Editor */}
         {!isAdmin ? (
-          <div className="eh-dts-gate">
-            <p className="eh-dts-subtitle">
-              הגישה לעריכה, שמירה, ייבוא ואיפוס של ה-Design Tokens מוגבלת למנהל המערכת בלבד.
-            </p>
-            <form className="eh-dts-gate-form" onSubmit={handleAdminUnlock}>
-              <input
-                type="password"
-                autoComplete="current-password"
-                className="eh-dts-input flex-1 min-w-[200px]"
-                placeholder="הזן סיסמת מנהל מערכת..."
-                aria-label="סיסמת מנהל מערכת"
-                value={passcodeInput}
-                onChange={(e) => {
-                  setPasscodeInput(e.target.value);
-                  if (authError) setAuthError('');
-                }}
-              />
-              <button type="submit" disabled={authBusy} className="eh-btn-primary">
-                {authBusy ? 'מאמת...' : 'פתיחת מצב מנהל'}
-              </button>
-            </form>
-            {authError && (
-              <p className="eh-dts-hint" role="alert" style={{ color: 'var(--eh-external)' }}>
-                {authError}
-              </p>
-            )}
-            {defaultPasscodeActive && (
-              <p className="eh-dts-hint">
-                סיסמת מנהל ראשונית: <code className="eh-ltr-token">barzilai-admin</code> — מומלץ לשנותה מיד לאחר הכניסה.
-              </p>
-            )}
-
-            {/* Read-Only Category Overview for Non-Admin Users */}
-            <div className="eh-dts-readonly-summary" aria-label="סקירת קטגוריות טוקנים (קריאה בלבד)">
-              {TOKEN_CATEGORIES.map((cat) => (
-                <div key={cat.id} className="eh-dts-readonly-chip">
-                  <span className="eh-dts-readonly-chip-title">{cat.title}</span>
-                  <span className="eh-dts-readonly-chip-sub">{cat.labelHe}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AdminLockGate
+            passcodeInput={passcodeInput}
+            onPasscodeChange={(val) => {
+              setPasscodeInput(val);
+              if (authError) setAuthError('');
+            }}
+            authError={authError}
+            authBusy={authBusy}
+            defaultPasscodeActive={defaultPasscodeActive}
+            onUnlock={handleAdminUnlock}
+            categories={TOKEN_CATEGORIES}
+          />
         ) : (
           <>
-            {/* ADMIN ACTION TOOLBAR */}
+            {/* Admin Action Toolbar */}
             <div className="eh-dts-toolbar">
               <div className="eh-dts-toolbar-group">
                 <button
@@ -910,89 +594,10 @@ export default function DesignTokensStudio() {
               </form>
             )}
 
-            {/* LIVE REAL-TIME PREVIEW STRIP */}
-            <div className="eh-dts-preview">
-              <div className="eh-dts-preview-head">
-                <span className="eh-dts-preview-label">
-                  תצוגה מקדימה בזמן אמת — השינויים מוחלים מיידית על כל האתר
-                </span>
-                <div className="eh-segmented">
-                  <button
-                    type="button"
-                    className={`px-3 py-1 rounded-[8px] text-xs font-semibold ${
-                      siteMode === 'light' ? 'eh-pill-active' : 'eh-pill-idle'
-                    }`}
-                    onClick={() => setSiteThemeMode('light')}
-                  >
-                    תצוגה בהירה
-                  </button>
-                  <button
-                    type="button"
-                    className={`px-3 py-1 rounded-[8px] text-xs font-semibold ${
-                      siteMode === 'dark' ? 'eh-pill-active' : 'eh-pill-idle'
-                    }`}
-                    onClick={() => setSiteThemeMode('dark')}
-                  >
-                    תצוגה כהה
-                  </button>
-                </div>
-              </div>
+            {/* Live Real-Time Preview Strip */}
+            <TokenPreviewStrip siteMode={siteMode} onSelectSiteMode={setSiteThemeMode} />
 
-              <div className="eh-dts-preview-grid">
-                <div className="eh-dts-preview-card">
-                  <div className="flex items-center justify-between gap-2">
-                    <span style={{ fontWeight: 'var(--eh-font-weight-bold)', fontSize: 'var(--eh-font-size-section)' }}>
-                      כרטיס מערכת לדוגמה
-                    </span>
-                    <span className="eh-ltr-token text-xs" style={{ color: 'var(--eh-accent)' }}>
-                      SYS-01
-                    </span>
-                  </div>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 'var(--eh-font-size-base)',
-                      lineHeight: 'var(--eh-line-height-body)',
-                      color: 'var(--eh-text-secondary)',
-                    }}
-                  >
-                    בדיקת טיפוגרפיה, צבעים, מרווחים, עיגול פינות וצללים בזמן אמת.
-                  </p>
-                  <div className="eh-divider eh-divider--animated" />
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="eh-btn-primary eh-dts-btn-sm" style={{ pointerEvents: 'none' }}>
-                      פעולה ראשית
-                    </span>
-                    <span className="eh-btn-secondary eh-dts-btn-sm" style={{ pointerEvents: 'none' }}>
-                      פעולה משנית
-                    </span>
-                  </div>
-                </div>
-
-                <div className="eh-dts-preview-card">
-                  <span className="text-xs font-semibold" style={{ color: 'var(--eh-text-secondary)' }}>
-                    דוגמת פס ניווט צף וסמנטיקה
-                  </span>
-                  <div className="eh-dts-preview-pill">
-                    <span className="eh-dts-preview-pill-item is-active">בית</span>
-                    <span className="eh-dts-preview-pill-item">לוח טיפולים</span>
-                    <span className="eh-dts-preview-pill-item">הגדרות</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="eh-badge-accent px-2.5 py-1 rounded-md text-xs font-semibold">הדגשה ראשית</span>
-                    <span className="eh-badge-external px-2.5 py-1 rounded-md text-xs font-semibold">משני / אנרגיה</span>
-                    <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--eh-text-secondary)' }}>
-                      <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: 'var(--eh-cal-dot-monthly)' }} />
-                      <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: 'var(--eh-cal-dot-quarterly)' }} />
-                      <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: 'var(--eh-cal-dot-annual)' }} />
-                      <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: 'var(--eh-cal-dot-external)' }} />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 9 CATEGORY TABS */}
+            {/* 9 Category Tabs */}
             <div className="eh-dts-tabs-wrap">
               <div className="eh-dts-tabs" role="tablist" aria-label="קטגוריות Design Tokens">
                 {TOKEN_CATEGORIES.map((cat) => {
@@ -1015,7 +620,7 @@ export default function DesignTokensStudio() {
               </div>
             </div>
 
-            {/* ACTIVE CATEGORY BODY */}
+            {/* Active Category Body */}
             <div className="eh-dts-body" role="tabpanel">
               <div className="eh-dts-cat-head">
                 <div>
@@ -1028,7 +633,7 @@ export default function DesignTokensStudio() {
                 {activeCategory !== 'themes' &&
                   categoryTokens.some((t) => t.scoped === 'theme') && (
                     <div className="flex items-center gap-2 text-xs">
-                      <span style={{ color: 'var(--eh-text-secondary)' }}>עורך כעת:</span>
+                      <span className="eh-dts-muted">עורך כעת:</span>
                       <span className="eh-dts-badge eh-dts-badge-admin">
                         {siteMode === 'dark' ? 'מצב כהה (Dark)' : 'מצב בהיר (Light)'}
                       </span>
@@ -1037,93 +642,17 @@ export default function DesignTokensStudio() {
               </div>
 
               {activeCategory === 'themes' ? (
-                <div className="flex flex-col gap-4">
-                  {/* Preset quick loader */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold" style={{ color: 'var(--eh-text-secondary)' }}>
-                      טען פלטת מותג ל-Light &amp; Dark:
-                    </span>
-                    {Object.entries(REACTOR_THEME_PRESETS).map(([presetId, preset]) => (
-                      <button
-                        key={presetId}
-                        type="button"
-                        className="eh-dts-mini-chip"
-                        onClick={() => applyPresetToDraft(presetId)}
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Independent Light vs Dark Columns */}
-                  <div className="eh-dts-themes-grid">
-                    {['light', 'dark'].map((modeKey) => (
-                      <div key={modeKey} className="eh-dts-theme-col">
-                        <div className="eh-dts-theme-col-head">
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-sm">
-                              {modeKey === 'light' ? 'מצב בהיר (Light Mode)' : 'מצב כהה (Dark Mode)'}
-                            </span>
-                            {siteMode === modeKey && (
-                              <span className="eh-dts-badge eh-dts-badge-admin">פעיל כעת</span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            {siteMode !== modeKey && (
-                              <button
-                                type="button"
-                                className="eh-dts-reset-single"
-                                onClick={() => setSiteThemeMode(modeKey)}
-                              >
-                                הצג
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              className="eh-dts-reset-single"
-                              onClick={() => resetModeScope(modeKey)}
-                            >
-                              איפוס {modeKey === 'light' ? 'בהיר' : 'כהה'}
-                            </button>
-                          </div>
-                        </div>
-
-                        {themeScopedTokens.map((def) => {
-                          const val = draftState[modeKey][def.id];
-                          const defVal = getEffectiveDefaultValue(def.id, modeKey, activeColorTheme);
-                          const modified = val !== defVal;
-                          return (
-                            <div key={`${modeKey}-${def.id}`} className="eh-dts-theme-row">
-                              <div className="eh-dts-token-top">
-                                <div className="eh-dts-token-meta">
-                                  <span className="eh-dts-token-label">{def.label}</span>
-                                  <span className="eh-dts-token-var">{def.id}</span>
-                                </div>
-                                {modified && (
-                                  <button
-                                    type="button"
-                                    className="eh-dts-reset-single"
-                                    onClick={() => resetSingleToken(def.id, modeKey)}
-                                  >
-                                    איפוס
-                                  </button>
-                                )}
-                              </div>
-                              <TokenControl
-                                def={def}
-                                value={val}
-                                scopeMode={modeKey}
-                                onChange={(nextVal, allowIntermediate) =>
-                                  updateTokenValue(def.id, modeKey, nextVal, allowIntermediate)
-                                }
-                              />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <ThemeMatrixPanel
+                  draftState={draftState}
+                  activeColorTheme={activeColorTheme}
+                  siteMode={siteMode}
+                  themeScopedTokens={themeScopedTokens}
+                  onApplyPreset={applyPresetToDraft}
+                  onSelectSiteMode={setSiteThemeMode}
+                  onResetModeScope={resetModeScope}
+                  onResetSingleToken={resetSingleToken}
+                  onUpdateTokenValue={updateTokenValue}
+                />
               ) : (
                 <div className="eh-dts-token-grid">
                   {categoryTokens.map((def) => {

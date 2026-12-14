@@ -1237,16 +1237,16 @@ export function buildTokenCssText(state, activeColorTheme = 'core') {
 
   const blocks = [];
   if (globalLines.length || lightLines.length) {
-    blocks.push(`:root {\n${[...globalLines, ...lightLines].join('\n')}\n}`);
+    blocks.push(`html:root {\n${[...globalLines, ...lightLines].join('\n')}\n}`);
   }
   if (lightAccentLines.length) {
-    blocks.push(`:root, :root[data-eh-theme] {\n${lightAccentLines.join('\n')}\n}`);
+    blocks.push(`html:root, html:root[data-eh-theme] {\n${lightAccentLines.join('\n')}\n}`);
   }
   if (darkLines.length) {
-    blocks.push(`html.dark {\n${darkLines.join('\n')}\n}`);
+    blocks.push(`html.dark:root {\n${darkLines.join('\n')}\n}`);
   }
   if (darkAccentLines.length) {
-    blocks.push(`html.dark, html.dark[data-eh-theme] {\n${darkAccentLines.join('\n')}\n}`);
+    blocks.push(`html.dark:root, html.dark:root[data-eh-theme] {\n${darkAccentLines.join('\n')}\n}`);
   }
 
   return blocks.join('\n\n');
@@ -1288,9 +1288,10 @@ export function applyTokenStateToDom(state, activeColorTheme = getActiveColorThe
   if (!styleEl) {
     styleEl = document.createElement('style');
     styleEl.id = DESIGN_TOKENS_STYLE_ID;
-    document.head.appendChild(styleEl);
   }
   styleEl.textContent = cssText;
+  // Keep override stylesheet last in <head> so it always wins over Vite-injected styles
+  document.head.appendChild(styleEl);
 
   // Keep browser chrome theme-color meta synced with active primary background
   const isDark = document.documentElement.classList.contains('dark');
@@ -1299,6 +1300,13 @@ export function applyTokenStateToDom(state, activeColorTheme = getActiveColorThe
   if (metaTheme && bg) {
     metaTheme.setAttribute('content', bg);
   }
+}
+
+export function applyCommittedTokensOnBoot() {
+  const activeColorTheme = getActiveColorThemeId();
+  const committed = loadCommittedTokenState(activeColorTheme);
+  applyTokenStateToDom(committed, activeColorTheme);
+  return committed;
 }
 
 export function saveTokenState(state, activeColorTheme = getActiveColorThemeId()) {

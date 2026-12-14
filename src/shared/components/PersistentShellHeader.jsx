@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ElectroHubLogo } from './HudVisuals';
-import './HomeScreen.css';
+import { ElectroHubLogo } from './HudVisuals.jsx';
+import '../../features/home/HomeScreen.css';
 
 function openSearch(value = '') {
   if (typeof window !== 'undefined' && typeof window.openSmartSearch === 'function') {

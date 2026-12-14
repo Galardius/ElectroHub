@@ -1,9 +1,9 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './animations/pageMotion.js';
-import PersistentShellHeader from './components/PersistentShellHeader.jsx';
-import HomeScreen from './components/HomeScreen.jsx';
-import DesignTokensStudio from './components/DesignTokensStudio.jsx';
+import PersistentShellHeader from './shared/components/PersistentShellHeader.jsx';
+import HomeScreen from './features/home/HomeScreen.jsx';
+import DesignTokensStudio from './features/settings/tokens/DesignTokensStudio.jsx';
 
 function isHomePath(path) {
   const clean = String(path || '').replace(/^#/, '').trim();

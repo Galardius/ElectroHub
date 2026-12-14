@@ -1,0 +1,224 @@
+/* ==========================================================================
+   ElectroHub 3.0 — Reactor Theme Presets (Barzilai Brand Palette)
+   6 AA-tuned presets for Light & Dark modes.
+   --eh-energy dynamically tracks --eh-external on every [data-eh-theme] scope.
+   ========================================================================== */
+
+:root,
+[data-eh-theme="core"] {
+  --eh-accent: var(--barzilai-blue-primary);
+  --eh-accent-bright: #0077C8;
+  --eh-accent-deep: var(--barzilai-blue-primary);
+  --eh-external: #0284C7;
+  --eh-external-bright: #0EA5E9;
+  --eh-external-deep: #0369A1;
+  --eh-on-accent: #FFFFFF;
+}
+
+html.dark,
+html.dark[data-eh-theme="core"],
+html.dark [data-eh-theme="core"] {
+  --eh-accent: #56B4FF;
+  --eh-accent-bright: #88CCFF;
+  --eh-accent-deep: #3B9EFF;
+  --eh-external: #22D3EE;
+  --eh-external-bright: #67E8F9;
+  --eh-external-deep: #06B6D4;
+  --eh-on-accent: #080C14;
+}
+
+:root[data-eh-theme="plasma"],
+[data-eh-theme="plasma"] {
+  --eh-accent: var(--barzilai-magenta);
+  --eh-accent-bright: var(--barzilai-magenta);
+  --eh-accent-deep: var(--barzilai-magenta);
+  --eh-external: #006E9C;
+  --eh-external-bright: var(--barzilai-cyan);
+  --eh-external-deep: #006E9C;
+  --eh-on-accent: #FFFFFF;
+}
+
+html.dark[data-eh-theme="plasma"],
+html.dark [data-eh-theme="plasma"] {
+  --eh-accent: #F06AB8;
+  --eh-accent-bright: #F6A0D2;
+  --eh-accent-deep: #F06AB8;
+  --eh-external: #38B6E8;
+  --eh-external-bright: #7FD0F0;
+  --eh-external-deep: #38B6E8;
+  --eh-on-accent: #09090B;
+}
+
+:root[data-eh-theme="nebula"],
+[data-eh-theme="nebula"] {
+  --eh-accent: var(--barzilai-purple);
+  --eh-accent-bright: var(--barzilai-purple);
+  --eh-accent-deep: var(--barzilai-purple);
+  --eh-external: var(--barzilai-magenta);
+  --eh-external-bright: var(--barzilai-magenta);
+  --eh-external-deep: var(--barzilai-magenta);
+  --eh-on-accent: #FFFFFF;
+}
+
+html.dark[data-eh-theme="nebula"],
+html.dark [data-eh-theme="nebula"] {
+  --eh-accent: #D08BD0;
+  --eh-accent-bright: #E2B2E2;
+  --eh-accent-deep: #D08BD0;
+  --eh-external: #F06AB8;
+  --eh-external-bright: #F6A0D2;
+  --eh-external-deep: #F06AB8;
+  --eh-on-accent: #09090B;
+}
+
+:root[data-eh-theme="orbit"],
+[data-eh-theme="orbit"] {
+  --eh-accent: var(--barzilai-navy);
+  --eh-accent-bright: var(--barzilai-navy);
+  --eh-accent-deep: var(--barzilai-navy);
+  --eh-external: #006E9C;
+  --eh-external-bright: var(--barzilai-cyan);
+  --eh-external-deep: #006E9C;
+  --eh-on-accent: #FFFFFF;
+}
+
+html.dark[data-eh-theme="orbit"],
+html.dark [data-eh-theme="orbit"] {
+  --eh-accent: #8C9BF0;
+  --eh-accent-bright: #B4BEF6;
+  --eh-accent-deep: #8C9BF0;
+  --eh-external: #38B6E8;
+  --eh-external-bright: #7FD0F0;
+  --eh-external-deep: #38B6E8;
+  --eh-on-accent: #09090B;
+}
+
+:root[data-eh-theme="quantum"],
+[data-eh-theme="quantum"] {
+  --eh-accent: #006E9C;
+  --eh-accent-bright: var(--barzilai-cyan);
+  --eh-accent-deep: #006E9C;
+  --eh-external: var(--barzilai-purple);
+  --eh-external-bright: var(--barzilai-purple);
+  --eh-external-deep: var(--barzilai-purple);
+  --eh-on-accent: #FFFFFF;
+}
+
+html.dark[data-eh-theme="quantum"],
+html.dark [data-eh-theme="quantum"] {
+  --eh-accent: #38B6E8;
+  --eh-accent-bright: #7FD0F0;
+  --eh-accent-deep: #38B6E8;
+  --eh-external: #D08BD0;
+  --eh-external-bright: #E2B2E2;
+  --eh-external-deep: #D08BD0;
+  --eh-on-accent: #09090B;
+}
+
+:root[data-eh-theme="fusion"],
+[data-eh-theme="fusion"] {
+  --eh-accent: var(--barzilai-magenta);
+  --eh-accent-bright: var(--barzilai-magenta);
+  --eh-accent-deep: var(--barzilai-magenta);
+  --eh-external: var(--barzilai-blue-primary);
+  --eh-external-bright: var(--barzilai-blue-primary);
+  --eh-external-deep: var(--barzilai-blue-primary);
+  --eh-on-accent: #FFFFFF;
+}
+
+html.dark[data-eh-theme="fusion"],
+html.dark [data-eh-theme="fusion"] {
+  --eh-accent: #F06AB8;
+  --eh-accent-bright: #F6A0D2;
+  --eh-accent-deep: #F06AB8;
+  --eh-external: #5AA9E6;
+  --eh-external-bright: #8FC6F0;
+  --eh-external-deep: #5AA9E6;
+  --eh-on-accent: #09090B;
+}
+
+/* Recompute --eh-energy dynamically on every themed root & settings preview card */
+[data-eh-theme] {
+  --eh-energy: var(--eh-external);
+}
+
+/* Settings Theme Preset Cards */
+.eh-theme-card {
+  position: relative;
+  text-align: right;
+}
+
+.eh-theme-card[aria-pressed="true"] {
+  border-color: var(--eh-accent) !important;
+  box-shadow:
+    0 0 0 1px var(--eh-accent),
+    0 0 22px color-mix(in srgb, var(--eh-accent) 22%, transparent);
+}
+
+html.dark .eh-theme-card[aria-pressed="true"] {
+  border-color: var(--eh-accent-bright) !important;
+  box-shadow:
+    0 0 0 1.5px var(--eh-accent-bright),
+    0 0 26px color-mix(in srgb, var(--eh-accent-bright) 38%, transparent);
+}
+
+@keyframes rxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rxSpinRev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.eh-theme-reactor {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.eh-theme-reactor span {
+  position: absolute;
+  border-radius: var(--eh-radius-pill, 9999px);
+}
+
+.eh-theme-reactor .r1 {
+  inset: 0;
+  border: 1.5px dashed var(--eh-external);
+  opacity: 0.7;
+  animation: rxSpin 14s linear infinite;
+}
+
+.eh-theme-reactor .r2 {
+  inset: 8px;
+  border: 3px solid var(--eh-accent);
+  border-right-color: transparent;
+  animation: rxSpinRev 9s linear infinite;
+}
+
+.eh-theme-reactor .r3 {
+  inset: 19px;
+  background: var(--eh-accent);
+  box-shadow: 0 0 14px var(--eh-accent);
+}
+
+.eh-theme-chip {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--eh-radius-pill, 9999px);
+  border: var(--eh-border-width, 1px) solid var(--eh-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eh-theme-reactor span {
+    animation: none !important;
+  }
+}
+
+html.eh-reduced-motion .eh-theme-reactor span {
+  animation: none !important;
+}

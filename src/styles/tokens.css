@@ -1,0 +1,154 @@
+/* ==========================================================================
+   ElectroHub 3.0 — Central Design Tokens (Single Source of Truth)
+   Default CSS Custom Properties synchronized 1:1 with designTokens.js.
+   ========================================================================== */
+
+:root {
+  /* Barzilai University Medical Center — Official Brand Palette */
+  --barzilai-blue-primary: #005B9F;
+  --barzilai-cyan: #0093C9;
+  --barzilai-navy: #1C2F85;
+  --barzilai-purple: #7E287D;
+  --barzilai-magenta: #B51E7B;
+
+  /* Precision Engineering Dark Surfaces (Ice Blue / Graphite default) */
+  --eh-dark-bg: #080C14;
+  --eh-dark-bg-secondary: #0D131E;
+  --eh-dark-card: #111925;
+  --eh-dark-card-high: #161F2E;
+  --eh-dark-text: #F1F5F9;
+  --eh-dark-text-muted: #A3B3C6;
+  --eh-dark-border: #253448;
+
+  /* Complementary Cool-White / Light-Graphite Light Surfaces */
+  --eh-light-bg: #F2F5FA;
+  --eh-light-bg-secondary: #E8EEF6;
+  --eh-light-card: #FFFFFF;
+  --eh-light-card-high: #F7FAFD;
+  --eh-light-text: #0F172A;
+  --eh-light-text-muted: #42526B;
+  --eh-light-border: #CBD6E4;
+
+  /* Typography Tokens */
+  --eh-font-sans: 'Heebo', sans-serif;
+  --eh-font-tech: 'Play', sans-serif;
+  --eh-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --eh-font-size-base: 14px;
+  --eh-font-size-title: 24px;
+  --eh-font-size-section: 17.5px;
+  --eh-font-size-label: 14px;
+  --eh-font-weight-regular: 400;
+  --eh-font-weight-medium: 500;
+  --eh-font-weight-bold: 600;
+  --eh-line-height-body: 1.5;
+  --eh-line-height-heading: 1.25;
+
+  /* Hairline Translucent Borders & Concentric Radii */
+  --eh-hairline-dark: rgba(148, 163, 184, 0.16);
+  --eh-hairline-dark-hover: rgba(86, 180, 255, 0.34);
+  --eh-hairline-light: rgba(15, 23, 42, 0.12);
+  --eh-hairline-light-hover: rgba(0, 91, 159, 0.28);
+  --eh-border-width: 1px;
+  --eh-radius-outer: 16px;
+  --eh-radius-inner: 14px;
+  --eh-radius-control: 12px;
+  --eh-radius-btn: 10px;
+  --eh-radius-pill: 9999px;
+
+  /* 4px Spacing Scale & Layout Geometry */
+  --eh-space-1: 4px;
+  --eh-space-2: 8px;
+  --eh-space-3: 12px;
+  --eh-space-4: 16px;
+  --eh-space-5: 20px;
+  --eh-space-6: 24px;
+  --eh-space-8: 32px;
+  --eh-section-gap: 20px;
+  --eh-card-padding: 20px;
+  --eh-max-width: 1600px;
+  --eh-search-max-width: 650px;
+  --eh-nav-height: 44px;
+  --eh-search-height: 48px;
+  --eh-control-height: 40px;
+  --eh-pod-min-height: 134px;
+  --eh-page-gutter: 24px;
+
+  /* Effects & Glass Tokens */
+  --eh-glass-blur: 14px;
+  --eh-surface-opacity: 1;
+  --eh-glow-strength: 0.85;
+
+  /* Unified Motion System */
+  --eh-dur-fast: 140ms;
+  --eh-dur-hover: 220ms;
+  --eh-dur-ui: 300ms;
+  --eh-dur-hud: 420ms;
+  --eh-ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Global Unified Divider Tokens */
+  --eh-divider-height: 1px;
+  --eh-divider-opacity: 0.7;
+  --eh-divider-beam-width: 24%;
+  --eh-divider-beam-speed: 5s;
+
+  /* Semantic Active Aliases (Light Mode Default) */
+  --eh-bg-primary: var(--eh-light-bg);
+  --eh-bg-secondary: var(--eh-light-bg-secondary);
+  --eh-surface-card: var(--eh-light-card);
+  --eh-surface-elevated: var(--eh-light-card-high);
+  --eh-text-primary: var(--eh-light-text);
+  --eh-text-secondary: var(--eh-light-text-muted);
+  --eh-border-subtle: var(--eh-light-border);
+  --eh-card: var(--eh-light-card);
+  --eh-border: var(--eh-hairline-light);
+  --eh-shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05), 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+  --eh-shadow-elevated: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --eh-glass-bg: rgba(255, 255, 255, 0.78);
+  --eh-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --eh-danger: #DC2626;
+  --eh-energy: var(--eh-external);
+
+  /* Semantic Maintenance Calendar Tokens (Consistent across all 6 themes) */
+  --eh-cal-dot-monthly: #10B981;
+  --eh-cal-dot-quarterly: #F97316;
+  --eh-cal-dot-annual: #3B82F6;
+  --eh-cal-dot-external: #A855F7;
+  --eh-cal-dot-neutral: #64748B;
+  --eh-cal-glow-monthly: color-mix(in srgb, var(--eh-cal-dot-monthly) 35%, transparent);
+  --eh-cal-glow-quarterly: color-mix(in srgb, var(--eh-cal-dot-quarterly) 35%, transparent);
+  --eh-cal-glow-annual: color-mix(in srgb, var(--eh-cal-dot-annual) 35%, transparent);
+  --eh-cal-glow-external: color-mix(in srgb, var(--eh-cal-dot-external) 35%, transparent);
+  --eh-cal-glow-neutral: color-mix(in srgb, var(--eh-cal-dot-neutral) 25%, transparent);
+  --eh-cal-external-text: color-mix(in srgb, var(--eh-cal-dot-external) 76%, var(--eh-text-primary));
+}
+
+html.dark {
+  --eh-bg-primary: var(--eh-dark-bg);
+  --eh-bg-secondary: var(--eh-dark-bg-secondary);
+  --eh-surface-card: var(--eh-dark-card);
+  --eh-surface-elevated: var(--eh-dark-card-high);
+  --eh-text-primary: var(--eh-dark-text);
+  --eh-text-secondary: var(--eh-dark-text-muted);
+  --eh-border-subtle: var(--eh-dark-border);
+  --eh-card: var(--eh-dark-card);
+  --eh-border: var(--eh-hairline-dark);
+  --eh-shadow-card: 0 4px 18px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --eh-shadow-elevated: 0 16px 40px -10px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --eh-glass-bg: rgba(17, 25, 37, 0.76);
+  --eh-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --eh-danger: #F87171;
+  --eh-energy: var(--eh-external);
+
+  /* Dark Mode Maintenance Calendar Semantic Tokens */
+  --eh-cal-dot-monthly: #34D399;
+  --eh-cal-dot-quarterly: #FB923C;
+  --eh-cal-dot-annual: #60A5FA;
+  --eh-cal-dot-external: #C084FC;
+  --eh-cal-dot-neutral: #94A3B8;
+  --eh-cal-glow-monthly: color-mix(in srgb, var(--eh-cal-dot-monthly) 55%, transparent);
+  --eh-cal-glow-quarterly: color-mix(in srgb, var(--eh-cal-dot-quarterly) 55%, transparent);
+  --eh-cal-glow-annual: color-mix(in srgb, var(--eh-cal-dot-annual) 55%, transparent);
+  --eh-cal-glow-external: color-mix(in srgb, var(--eh-cal-dot-external) 58%, transparent);
+  --eh-cal-glow-neutral: color-mix(in srgb, var(--eh-cal-dot-neutral) 35%, transparent);
+  --eh-cal-external-text: color-mix(in srgb, var(--eh-cal-dot-external) 78%, #FFFFFF);
+}

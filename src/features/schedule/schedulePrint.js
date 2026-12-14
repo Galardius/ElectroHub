@@ -10,19 +10,11 @@ import {
   getMonthsForQuarter,
   filterCellByWeek,
 } from './scheduleModel.js';
+import { esc } from '../../shared/utils/formatters.js';
 
 const PRINT_STYLE_ID = 'eh-schedule-print-page-rule';
 const PRINT_SHEET_ID = 'schedule-print-sheet';
 const PRINT_HTML_CLASS = 'eh-printing-schedule';
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function formatEventForPrint(ev, compact = false) {
   const parts = [];
@@ -323,7 +315,6 @@ export function bindScheduleBrowserPrint(getContext) {
     if (document.documentElement.classList.contains(PRINT_HTML_CLASS)) return;
     const scheduleEl = document.getElementById('view-schedule');
     if (!scheduleEl || scheduleEl.classList.contains('hidden')) return;
-    if (scheduleEl.classList.contains('rx-embedded-tab')) return;
 
     const ctx = getContext();
     if (!ctx?.model || !ctx?.state) return;

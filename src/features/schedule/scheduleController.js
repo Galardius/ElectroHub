@@ -20,9 +20,7 @@ import {
   bindScheduleBrowserPrint,
   printScheduleDocument,
 } from './schedulePrint.js';
-
-const PHONE_SVG =
-  '<svg class="eh-phone-chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+import { esc, renderPhoneChips } from '../../shared/utils/formatters.js';
 
 const LEGEND_ITEMS = [
   { tone: 'monthly', label: 'חודשי' },
@@ -38,32 +36,6 @@ const DOT_LABELS = {
   external: 'שירות חיצוני',
   neutral: 'טיפול ייעודי',
 };
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function renderPhoneChipsHtml(rawPhone, label = '') {
-  if (!rawPhone || !String(rawPhone).trim()) return '';
-  const chips = String(rawPhone)
-    .split(/[/,]/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => {
-      const tel = p.replace(/[^0-9+*#]/g, '');
-      if (!tel) return '';
-      const ariaTarget = label ? `${label} — ${p}` : p;
-      return `<a href="tel:${esc(tel)}" class="eh-phone-chip" aria-label="חיוג אל ${esc(ariaTarget)}">${PHONE_SVG}<bdi dir="ltr">${esc(p)}</bdi></a>`;
-    })
-    .filter(Boolean);
-  if (!chips.length) return '';
-  return `<div class="eh-phone-chips">${chips.join('')}</div>`;
-}
 
 function isMobileViewport() {
   return window.matchMedia('(max-width: 767px)').matches;
@@ -310,7 +282,7 @@ function buildDetailBodyHtml(entry) {
   const { group } = entry;
   const { detail, responsibility } = group;
   const weekDisplay = entry.week ? `שבוע ${entry.week}` : 'לפי תיאום מוסמך';
-  const phonesHtml = renderPhoneChipsHtml(detail.phone, group.name);
+  const phonesHtml = renderPhoneChips(detail.phone, group.name);
 
   const typeChips = entry.dots
     .map((tone) => {
