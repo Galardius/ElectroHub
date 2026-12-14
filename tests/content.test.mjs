@@ -101,6 +101,12 @@ test('the service worker serves hashed build assets from cache when Origin diffe
   assert.equal(fetchCount, 0);
   assert.equal((await respond('/assets/manual.css')).status, 503);
   assert.equal(cachedMatch.ignoreVary, false);
+  let apiIntercepted = false;
+  handlers.fetch({
+    request: { method: 'GET', mode: 'cors', url: 'https://example.test/api/session' },
+    respondWith() { apiIntercepted = true; },
+  });
+  assert.equal(apiIntercepted, false);
 });
 
 test('official templates identify external activities and keep the team checks and exclusions', () => {

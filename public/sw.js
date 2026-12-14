@@ -97,6 +97,9 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // API responses can belong to a signed-in user and must stay out of the offline cache.
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
+
   // App navigation (HTML): serve cached shell immediately so DNS/network hiccups never block startup
   const isAppNavigation =
     url.pathname === '/' ||
