@@ -3,8 +3,100 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import { applyInspectionRestore, createInspectionBackup, previewInspectionRestore } from '../src/features/inspections/inspectionBackup.js';
+import { readStoredRecords, saveStore } from '../src/shared/utils/storage.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+
+function mockInspectionStorage(t) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const values = new Map();
+  const mock = { blocked: '', unavailable: false, values };
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem(key) {
+        if (mock.unavailable) throw new Error('Storage unavailable');
+        return values.get(key) ?? null;
+      },
+      setItem(key, value) {
+        if (key === mock.blocked) throw new Error('Storage quota exceeded');
+        values.set(key, value);
+      },
+    },
+  });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  });
+  return mock;
+}
+
+test('inspection storage distinguishes missing, invalid and unavailable data and reports failed writes', (t) => {
+  const storage = mockInspectionStorage(t);
+  const key = 'electrohub_drafts';
+  assert.deepEqual(readStoredRecords(key), { status: 'ok', records: [] });
+  for (const raw of ['{', '{}', '[null]', '[1]']) {
+    storage.values.set(key, raw);
+    assert.equal(readStoredRecords(key).status, 'invalid');
+    assert.equal(storage.values.get(key), raw);
+  }
+  storage.blocked = key;
+  assert.equal(saveStore(key, [{ title: 'draft', date: '' }]), false);
+  assert.equal(storage.values.get(key), '[1]');
+  storage.unavailable = true;
+  assert.equal(readStoredRecords(key).status, 'unavailable');
+});
+
+test('inspection backup previews without writing and restores after a partial write without duplicates', (t) => {
+  const storage = mockInspectionStorage(t);
+  const history = 'electrohub_field_insp_history';
+  const drafts = 'electrohub_drafts';
+  const record = {
+    id: 'inspection-1', title: 'fixture', date: '14.12.2026', units: [], columns: [],
+    items: [], dateValues: [], signatureUrl: 'data:image/png;base64,iVBORw0KGgo=',
+  };
+  const draft = { title: 'draft', date: '14.12.2026' };
+  saveStore(history, [record]);
+  saveStore(drafts, [draft, draft]);
+  const exported = createInspectionBackup();
+  assert.equal(exported.status, 'ok');
+  const file = JSON.parse(JSON.stringify(exported.backup));
+  storage.values.clear();
+  let plan = previewInspectionRestore(file);
+  assert.equal(plan.additions.drafts.length, 2);
+  assert.equal(storage.values.size, 0);
+  storage.blocked = drafts;
+  assert.equal(applyInspectionRestore(file, plan).status, 'importPartial');
+  assert.deepEqual(readStoredRecords(history).records, [record]);
+  storage.blocked = '';
+  plan = previewInspectionRestore(file);
+  assert.equal(plan.duplicates, 1);
+  assert.equal(applyInspectionRestore(file, plan).status, 'ok');
+  assert.deepEqual(readStoredRecords(drafts).records, [draft, draft]);
+  assert.equal(previewInspectionRestore(file).duplicates, 3);
+  const updated = structuredClone(file);
+  updated.records.inspections[0].title = 'different content';
+  assert.equal(previewInspectionRestore(updated).status, 'fileConflict');
+  updated.records.inspections[0].signatureUrl = 'https://example.invalid/signature.png';
+  assert.equal(previewInspectionRestore(updated).status, 'invalidFile');
+  assert.equal(previewInspectionRestore({ ...file, version: 2 }).status, 'invalidFile');
+});
+
+test('inspection restore requires a fresh preview when the local records change', (t) => {
+  mockInspectionStorage(t);
+  const key = 'electrohub_drafts';
+  saveStore(key, [{ title: 'backup draft', date: '' }]);
+  const { backup } = createInspectionBackup();
+  saveStore(key, []);
+  const preview = previewInspectionRestore(backup);
+  saveStore(key, [{ title: 'local draft', date: '' }]);
+  const result = applyInspectionRestore(backup, preview);
+  assert.equal(result.status, 'changed');
+  assert.deepEqual(readStoredRecords(key).records, [{ title: 'local draft', date: '' }]);
+  assert.equal(applyInspectionRestore(backup, result.preview).status, 'ok');
+  assert.equal(readStoredRecords(key).records.length, 2);
+});
 
 function loadContent() {
   const contentPath = path.join(ROOT_DIR, 'content.js');
