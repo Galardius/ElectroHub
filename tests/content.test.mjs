@@ -4,11 +4,32 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { createAccessVerifier, createSessionHandler } from '../server/accessIdentity.js';
-import pilotWorker from '../server/pilotWorker.js';
+import pilotWorker, { handleStorageStatus } from '../server/pilotWorker.js';
 import { applyInspectionRestore, createInspectionBackup, previewInspectionRestore } from '../src/features/inspections/inspectionBackup.js';
 import { readStoredRecords, saveStore } from '../src/shared/utils/storage.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+
+test('pilot storage status only checks the private bucket after a successful member session', async () => {
+  const request = new Request('https://example.invalid/api/storage');
+  const unauthorized = Response.json({ error: 'authentication_required' }, { status: 401 });
+  const authorized = () => Response.json({ member: { role: 'technician' } });
+  let reads = 0;
+  const bucket = {
+    async head(key) {
+      reads++;
+      assert.equal(key, 'system/pilot-storage-check.txt');
+      return { size: 24 };
+    },
+  };
+  assert.equal(await handleStorageStatus(request, async () => unauthorized, bucket), unauthorized);
+  assert.equal(reads, 0);
+  const status = await handleStorageStatus(request, authorized, bucket);
+  assert.equal(reads, 1);
+  assert.deepEqual(await status.json(), { storage: 'ready' });
+  assert.equal(status.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await handleStorageStatus(request, authorized)).status, 503);
+});
 
 test('the pilot validates signed Access claims and obtains the role only from the member directory', async () => {
   const issuer = 'https://test-team.cloudflareaccess.com';
