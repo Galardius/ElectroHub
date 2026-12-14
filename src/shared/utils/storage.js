@@ -2,11 +2,6 @@
  * ElectroHub 3.0 — Safe LocalStorage Helpers
  */
 
-export function loadStore(key, fallback = []) {
-  const result = readStoredRecords(key);
-  return result.status === 'ok' && result.records.length ? result.records : fallback;
-}
-
 export function saveStore(key, val) {
   try {
     localStorage.setItem(key, JSON.stringify(val));

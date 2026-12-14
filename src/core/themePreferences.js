@@ -4,7 +4,8 @@
  * reduced motion, and local drafts/defects clearing.
  */
 
-import { loadStore } from '../shared/utils/storage.js';
+import { readStoredRecords } from '../shared/utils/storage.js';
+import { getContent } from './contentStore.js';
 import { renderBell } from './notifications.js';
 
 export const COLOR_THEME_IDS = ['core', 'plasma', 'nebula', 'orbit', 'quantum', 'fusion'];
@@ -65,9 +66,16 @@ export function syncPreferencesUI() {
 
   const summary = document.getElementById('pref-storage-summary');
   if (summary) {
-    const drafts = loadStore('electrohub_drafts').length;
-    const defects = loadStore('electrohub_defects').length;
-    summary.textContent = `${drafts} טיוטות · ${defects} ליקויים פתוחים`;
+    const drafts = readStoredRecords('electrohub_drafts');
+    const defects = readStoredRecords('electrohub_defects');
+    const messages = getContent().inspectionPilot || {};
+    if (drafts.status === 'invalid' || defects.status === 'invalid') {
+      summary.textContent = messages.storageInvalidError || '';
+    } else if (drafts.status !== 'ok' || defects.status !== 'ok') {
+      summary.textContent = messages.storageReadError || '';
+    } else {
+      summary.textContent = `${drafts.records.length} טיוטות · ${defects.records.length} ליקויים פתוחים`;
+    }
   }
 }
 
@@ -89,12 +97,24 @@ export function setMotionMode(reduced) {
 }
 
 export function clearLocalInspectionData() {
+  const keys = ['electrohub_drafts', 'electrohub_defects'];
+  const summary = document.getElementById('pref-storage-summary');
+  summary?.setAttribute('role', 'status');
+  if (keys.some((key) => readStoredRecords(key).status !== 'ok')) {
+    syncPreferencesUI();
+    return;
+  }
+  let clearFailed = false;
   try {
-    localStorage.removeItem('electrohub_drafts');
-    localStorage.removeItem('electrohub_defects');
-  } catch {}
+    keys.forEach((key) => localStorage.removeItem(key));
+  } catch {
+    clearFailed = true;
+  }
   renderBell();
   syncPreferencesUI();
+  if (clearFailed && summary) {
+    summary.textContent = getContent().inspectionPilot?.storageClearError || '';
+  }
 }
 
 export function syncThemeCards() {
