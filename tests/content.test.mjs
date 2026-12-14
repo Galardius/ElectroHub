@@ -8,6 +8,46 @@ import { readStoredRecords, saveStore } from '../src/shared/utils/storage.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
+test('the service worker serves hashed build assets from cache when Origin differs', async () => {
+  const handlers = {};
+  let cachedMatch;
+  let fetchCount = 0;
+  const cached = new Response('cached JavaScript');
+  const source = fs.readFileSync(path.join(ROOT_DIR, 'public', 'sw.js'), 'utf8');
+  vm.runInNewContext(source, {
+    URL,
+    Response,
+    __EH_PRECACHE_URLS__: [],
+    self: {
+      location: { origin: 'https://example.test' },
+      addEventListener(type, handler) { handlers[type] = handler; },
+    },
+    caches: {
+      async open() {
+        return {
+          async match(request, options) {
+            cachedMatch = { url: request.url, ignoreVary: options.ignoreVary };
+            return options.ignoreVary ? cached : undefined;
+          },
+        };
+      },
+    },
+    fetch: async () => { fetchCount++; throw new Error('Offline'); },
+  }, { filename: 'sw.js' });
+
+  const respond = (path) => new Promise((resolve) => {
+    handlers.fetch({
+      request: { method: 'GET', mode: 'cors', url: `https://example.test${path}` },
+      respondWith: resolve,
+    });
+  });
+  assert.equal(await respond('/assets/index-aBCDEf_1.js'), cached);
+  assert.equal(cachedMatch.ignoreVary, true);
+  assert.equal(fetchCount, 0);
+  assert.equal((await respond('/assets/manual.css')).status, 503);
+  assert.equal(cachedMatch.ignoreVary, false);
+});
+
 test('official templates identify external activities and keep the team checks and exclusions', () => {
   const content = loadContent();
   const forms = content.inspectionForms;
