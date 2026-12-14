@@ -13,23 +13,27 @@ const isText = (value) => typeof value === 'string';
 const arrayOf = (value, predicate) => Array.isArray(value) && value.every(predicate);
 const optionalText = (record, fields) =>
   fields.every((field) => record[field] === undefined || isText(record[field]));
+const validInspection = (record) => isRecord(record) &&
+  isText(record.id) && Boolean(record.id) &&
+  isText(record.title) && isText(record.date) &&
+  optionalText(record, ['tech', 'formId', 'frequency', 'unitLabel', 'note', 'notes']) &&
+  (record.defectsCount === undefined || Number.isSafeInteger(record.defectsCount)) &&
+  arrayOf(record.units, isText) &&
+  arrayOf(record.columns, (column) => isRecord(column) && isText(column.label) &&
+    (column.excludeUnits === undefined || arrayOf(column.excludeUnits, isText))) &&
+  (record.checks === undefined || arrayOf(record.checks, isText)) &&
+  (record.dateFields === undefined || arrayOf(record.dateFields, isText)) &&
+  arrayOf(record.items, isRecord) &&
+  arrayOf(record.dateValues, (entry) => isRecord(entry) && optionalText(entry, ['value'])) &&
+  (record.signatureUrl === '' ||
+    (isText(record.signatureUrl) && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(record.signatureUrl)));
 const validators = {
-  drafts: (record) => isRecord(record) && isText(record.title) && isText(record.date),
+  drafts: (record) => isRecord(record) && (record.id === undefined
+    ? isText(record.title) && isText(record.date)
+    : validInspection(record) && record.schemaVersion === 1 &&
+      isText(record.formId) && isText(record.tech) && isText(record.createdAt) && isText(record.updatedAt)),
   defects: (record) => isRecord(record) && isText(record.item) && isText(record.date),
-  inspections: (record) => isRecord(record) &&
-    isText(record.id) && Boolean(record.id) &&
-    isText(record.title) && isText(record.date) &&
-    optionalText(record, ['tech', 'formId', 'frequency', 'unitLabel', 'note', 'notes']) &&
-    (record.defectsCount === undefined || Number.isSafeInteger(record.defectsCount)) &&
-    arrayOf(record.units, isText) &&
-    arrayOf(record.columns, (column) => isRecord(column) && isText(column.label) &&
-      (column.excludeUnits === undefined || arrayOf(column.excludeUnits, isText))) &&
-    (record.checks === undefined || arrayOf(record.checks, isText)) &&
-    (record.dateFields === undefined || arrayOf(record.dateFields, isText)) &&
-    arrayOf(record.items, isRecord) &&
-    arrayOf(record.dateValues, (entry) => isRecord(entry) && optionalText(entry, ['value'])) &&
-    (record.signatureUrl === '' ||
-      (isText(record.signatureUrl) && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(record.signatureUrl))),
+  inspections: validInspection,
 };
 
 function readLocal() {
@@ -78,11 +82,12 @@ export function previewInspectionRestore(file) {
   let duplicates = 0;
   for (const group of Object.keys(stores)) {
     additions[group] = [];
+    const hasStableId = (record) => group !== 'defects' && Boolean(record.id);
     const byId = new Map();
     const available = new Map();
     for (const record of local.records[group]) {
       const value = stableJson(record);
-      if (group === 'inspections') {
+      if (hasStableId(record)) {
         if (byId.has(record.id) && byId.get(record.id) !== value) return { status: 'fileConflict' };
         byId.set(record.id, value);
       } else {
@@ -91,7 +96,7 @@ export function previewInspectionRestore(file) {
     }
     for (const record of file.records[group]) {
       const value = stableJson(record);
-      if (group === 'inspections') {
+      if (hasStableId(record)) {
         if (byId.has(record.id)) {
           if (byId.get(record.id) !== value) return { status: 'fileConflict' };
           duplicates++;

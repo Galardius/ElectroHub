@@ -98,6 +98,25 @@ test('inspection restore requires a fresh preview when the local records change'
   assert.equal(readStoredRecords(key).records.length, 2);
 });
 
+test('inspection backup protects newer complete drafts with the same identifier', (t) => {
+  const storage = mockInspectionStorage(t);
+  const key = 'electrohub_drafts';
+  const draft = {
+    id: 'draft-1', title: 'fixture', date: '14.12.2026', units: [], columns: [],
+    items: [], dateValues: [], signatureUrl: '', formId: 'form-1', tech: 'fixture',
+    createdAt: '2026-12-14T00:00:00Z', updatedAt: '2026-12-14T00:00:00Z', schemaVersion: 1,
+  };
+  saveStore(key, [draft]);
+  const { backup } = createInspectionBackup();
+  storage.values.clear();
+  assert.equal(applyInspectionRestore(backup, previewInspectionRestore(backup)).status, 'ok');
+  assert.deepEqual(readStoredRecords(key).records, [draft]);
+  const changed = { ...draft, notes: 'updated in this browser' };
+  saveStore(key, [changed]);
+  assert.equal(previewInspectionRestore(backup).status, 'fileConflict');
+  assert.deepEqual(readStoredRecords(key).records, [changed]);
+});
+
 function loadContent() {
   const contentPath = path.join(ROOT_DIR, 'content.js');
   const source = fs.readFileSync(contentPath, 'utf8');
