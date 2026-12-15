@@ -161,3 +161,23 @@ html.dark {
   --eh-cal-glow-neutral: color-mix(in srgb, var(--eh-cal-dot-neutral) 35%, transparent);
   --eh-cal-external-text: color-mix(in srgb, var(--eh-cal-dot-external) 78%, #FFFFFF);
 }
+
+/* Mobile Responsive Scale Calibration (< 768px only; desktop >= 768px untouched) */
+@media (max-width: 767px) {
+  :root {
+    --eh-mobile-header-height: 54px;
+    --eh-mobile-header-hit: 40px;
+    --eh-mobile-header-icon: 20px;
+    --eh-mobile-nav-height: 64px;
+    --eh-mobile-nav-icon: 20px;
+    --eh-mobile-nav-label-size: 11px;
+    --eh-mobile-search-btn-size: 46px;
+    --eh-mobile-search-icon: 22px;
+    --eh-mobile-card-min-height: 120px;
+    --eh-mobile-card-gap: 12px;
+    --eh-mobile-card-icon-box: 46px;
+    --eh-mobile-card-icon: 24px;
+    --eh-mobile-card-title-size: 15.5px;
+    --eh-mobile-meta-size: 13.5px;
+  }
+}

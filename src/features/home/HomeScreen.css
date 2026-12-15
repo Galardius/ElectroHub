@@ -1870,7 +1870,9 @@ html.eh-reduced-motion .rx-core-arc {
 .rx-mobile-topbar,
 .rx-mobile-field,
 .eh-mobile-bottom-nav,
-.eh-mobile-more-popover {
+.eh-mobile-more-popover,
+.rx-mobile-search-backdrop,
+.rx-mobile-search-close {
   display: none;
 }
 
@@ -1888,7 +1890,7 @@ html.eh-reduced-motion .rx-core-arc {
 
   .rx-shell-header-root {
     padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: var(--eh-space-2, 8px);
+    padding-bottom: var(--eh-space-1, 4px);
   }
 
   .rx-home-cockpit-root {
@@ -1896,9 +1898,16 @@ html.eh-reduced-motion .rx-core-arc {
   }
 
   .rx-header {
-    gap: var(--eh-space-2, 8px);
+    gap: 0;
     padding-top: 0;
     padding-bottom: 0;
+  }
+
+  .rx-header.is-subpage {
+    gap: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-inline: 0;
   }
 
   /* Hide desktop hero heading/subtitle on mobile */
@@ -1906,26 +1915,28 @@ html.eh-reduced-motion .rx-core-arc {
     display: none;
   }
 
-  /* Compact single-row 56px mobile header: borderless Profile + Bell on right (RTL start), ElectroHub on left (RTL end) */
+  /* Compact single-row Mobile Header (54px + safe-area): Profile + Bell + Theme on right (RTL start), ElectroHub on left (RTL end) */
   .rx-mobile-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    height: 56px;
-    min-height: 56px;
-    gap: var(--eh-space-3, 12px);
+    height: var(--eh-mobile-header-height, 54px);
+    min-height: var(--eh-mobile-header-height, 54px);
+    gap: var(--eh-space-2, 8px);
   }
 
   .rx-mobile-topbar-actions {
     display: flex;
     align-items: center;
-    gap: var(--eh-space-1, 4px);
+    gap: 6px;
+    flex-shrink: 0;
   }
 
   .rx-mobile-icon-btn {
-    width: 44px;
-    height: 44px;
+    width: var(--eh-mobile-header-hit, 40px);
+    height: var(--eh-mobile-header-hit, 40px);
+    padding: 0;
     border: 0;
     border-radius: var(--eh-radius-btn, 10px);
     display: inline-flex;
@@ -1935,16 +1946,19 @@ html.eh-reduced-motion .rx-core-arc {
     background: transparent;
     cursor: pointer;
     touch-action: manipulation;
-    transition: color var(--eh-dur-fast, 140ms) ease;
+    transition:
+      color var(--eh-dur-fast, 140ms) ease,
+      background-color var(--eh-dur-fast, 140ms) ease;
   }
 
   .rx-mobile-icon-btn svg {
-    width: 21px;
-    height: 21px;
+    width: var(--eh-mobile-header-icon, 20px);
+    height: var(--eh-mobile-header-icon, 20px);
   }
 
   .rx-mobile-icon-btn:active {
     color: var(--eh-accent);
+    background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
   }
 
   .rx-mobile-icon-btn:focus-visible,
@@ -1954,7 +1968,7 @@ html.eh-reduced-motion .rx-core-arc {
   }
 
   .rx-mobile-brand-btn {
-    min-height: 44px;
+    min-height: var(--eh-mobile-header-hit, 40px);
     padding-inline: 2px;
     display: inline-flex;
     align-items: center;
@@ -1966,36 +1980,89 @@ html.eh-reduced-motion .rx-core-arc {
   }
 
   .rx-mobile-brand-btn .rx-brand-wordmark {
-    font-size: 21px;
+    font-size: 20px;
     line-height: 1;
   }
 
-  /* Minimalist, narrow, full-width rounded search bar & Anchored Popover */
+  /* Hide inline search bar on mobile by default; opened as overlay from bottom-nav Search action */
   .rx-search-wrap {
+    display: none;
     max-width: 100%;
-    z-index: 45;
+    z-index: 70;
   }
 
-  .rx-search {
+  .rx-mobile-search-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(8, 12, 20, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .rx-search-wrap.is-mobile-overlay-open {
+    display: flex;
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    z-index: 70;
+  }
+
+  .rx-search-wrap.is-mobile-overlay-open .rx-search {
     max-width: 100%;
     width: 100%;
-    height: 38px;
-    padding-inline: var(--eh-space-3, 12px);
+    height: 46px;
+    margin-top: 0;
+    padding-inline: 14px 10px;
     gap: var(--eh-space-2, 8px);
-    border-radius: var(--eh-radius-pill, 9999px);
-    box-shadow: none;
+    border-radius: var(--eh-radius-control, 12px);
+    background: var(--eh-surface-card);
+    border-color: color-mix(in srgb, var(--accent) 52%, var(--eh-border-subtle));
+    box-shadow: var(--eh-shadow-elevated);
+    transform: none;
+  }
+
+  .rx-mobile-search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--eh-text-secondary);
+    font-family: var(--eh-font-sans, 'Rubik', 'Heebo', sans-serif);
+    font-size: var(--eh-mobile-meta-size, 13.5px);
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .rx-mobile-search-close:active {
+    color: var(--eh-accent);
+  }
+
+  .rx-mobile-search-close:focus-visible {
+    outline: 2px solid var(--eh-accent);
+    outline-offset: 2px;
   }
 
   .rx-search.is-focused,
   .rx-search:focus-within,
   .rx-search.is-popover-open {
     transform: none;
-    box-shadow: none;
+    box-shadow: var(--eh-shadow-elevated);
     border-color: color-mix(in srgb, var(--eh-accent) 55%, var(--eh-border-subtle));
   }
 
   .rx-anchored-search {
-    max-height: min(50dvh, 360px);
+    max-height: min(62dvh, 420px);
   }
 
   .rx-anchored-meta-badge {
@@ -2004,7 +2071,7 @@ html.eh-reduced-motion .rx-core-arc {
 
   .rx-search-input[type='search'],
   .rx-search input {
-    font-size: 14px;
+    font-size: 14.5px;
   }
 
   .rx-kbd,
@@ -2021,7 +2088,7 @@ html.eh-reduced-motion .rx-core-arc {
   .rx-mobile-field {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--eh-mobile-card-gap, 12px);
     width: 100%;
   }
 
@@ -2030,9 +2097,9 @@ html.eh-reduced-motion .rx-core-arc {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    min-height: 128px;
-    padding: 18px 14px;
+    gap: 9px;
+    min-height: var(--eh-mobile-card-min-height, 120px);
+    padding: 14px 12px;
     border-radius: var(--eh-radius-inner, 14px);
     background: var(--eh-surface-card);
     border: 1px solid var(--eh-border-subtle);
@@ -2047,7 +2114,7 @@ html.eh-reduced-motion .rx-core-arc {
   }
 
   .rx-mobile-card:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
     border-color: color-mix(in srgb, var(--eh-accent) 45%, var(--eh-border-subtle));
   }
 
@@ -2057,31 +2124,31 @@ html.eh-reduced-motion .rx-core-arc {
   }
 
   .rx-mobile-card-icon {
-    width: 44px;
-    height: 44px;
+    width: var(--eh-mobile-card-icon-box, 46px);
+    height: var(--eh-mobile-card-icon-box, 46px);
     border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: var(--eh-accent);
-    background: color-mix(in srgb, var(--eh-accent) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--eh-accent) 20%, transparent);
+    background: color-mix(in srgb, var(--eh-accent) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--eh-accent) 22%, transparent);
   }
 
   .rx-mobile-card-icon .rx-cat-svg {
-    width: 24px;
-    height: 24px;
+    width: var(--eh-mobile-card-icon, 24px);
+    height: var(--eh-mobile-card-icon, 24px);
   }
 
   .rx-mobile-card-title {
-    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
-    font-size: 15.5px;
-    font-weight: 700;
+    font-family: var(--eh-font-sans, 'Rubik', 'Heebo', sans-serif);
+    font-size: var(--eh-mobile-card-title-size, 15.5px);
+    font-weight: 500;
     line-height: 1.25;
     color: var(--eh-text-primary);
   }
 
-  /* Native-Style Fixed Bottom Navigation (62px + Safe Area, color-only active state) */
+  /* Native-Style 5-Item Fixed Bottom Navigation (64px + Safe Area, centered Search action) */
   .eh-mobile-bottom-nav {
     position: fixed;
     left: 0;
@@ -2089,15 +2156,16 @@ html.eh-reduced-motion .rx-core-arc {
     bottom: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
-    height: calc(62px + env(safe-area-inset-bottom, 0px));
-    min-height: calc(62px + env(safe-area-inset-bottom, 0px));
-    padding: var(--eh-space-1, 4px) var(--eh-space-2, 8px) calc(var(--eh-space-1, 4px) + env(safe-area-inset-bottom, 0px));
-    background: color-mix(in srgb, var(--eh-bg-canvas) 95%, var(--eh-surface-card));
+    height: calc(var(--eh-mobile-nav-height, 64px) + env(safe-area-inset-bottom, 0px));
+    min-height: calc(var(--eh-mobile-nav-height, 64px) + env(safe-area-inset-bottom, 0px));
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--eh-bg-primary) 94%, var(--eh-surface-card));
     border-top: 1px solid var(--eh-border-subtle);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    box-sizing: border-box;
   }
 
   .eh-mobile-more-wrap {
@@ -2111,10 +2179,10 @@ html.eh-reduced-motion .rx-core-arc {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--eh-space-1, 4px);
+    gap: 3px;
     width: 100%;
     min-height: 48px;
-    padding: var(--eh-space-1, 4px) 2px;
+    padding: 4px 2px;
     border: 0;
     background: transparent;
     color: var(--eh-text-secondary);
@@ -2128,19 +2196,56 @@ html.eh-reduced-motion .rx-core-arc {
   }
 
   .eh-mobile-nav-icon {
-    width: 22px;
-    height: 22px;
+    width: var(--eh-mobile-nav-icon, 20px);
+    height: var(--eh-mobile-nav-icon, 20px);
   }
 
   .eh-mobile-nav-label {
-    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
-    font-size: 11px;
+    font-family: var(--eh-font-sans, 'Rubik', 'Heebo', sans-serif);
+    font-size: var(--eh-mobile-nav-label-size, 11px);
     font-weight: 500;
-    line-height: 1.1;
+    line-height: 1.15;
+    white-space: nowrap;
   }
 
   .eh-mobile-nav-item.is-active .eh-mobile-nav-label {
-    font-weight: 700;
+    font-weight: 500;
+  }
+
+  /* Centered Prominent Open HUD Search Action in Bottom Nav */
+  .eh-mobile-nav-search-item {
+    padding: 0;
+  }
+
+  .eh-mobile-search-badge {
+    width: var(--eh-mobile-search-btn-size, 46px);
+    height: var(--eh-mobile-search-btn-size, 46px);
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--eh-surface-card));
+    border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+    box-shadow:
+      0 2px 12px -4px color-mix(in srgb, var(--accent) 42%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition:
+      background-color var(--eh-dur-fast, 140ms) ease,
+      border-color var(--eh-dur-fast, 140ms) ease,
+      box-shadow var(--eh-dur-fast, 140ms) ease;
+  }
+
+  .eh-mobile-nav-search-item:active .eh-mobile-search-badge,
+  .eh-mobile-nav-search-item.is-active .eh-mobile-search-badge {
+    background: color-mix(in srgb, var(--accent) 22%, var(--eh-surface-card));
+    border-color: var(--accent);
+    box-shadow: 0 0 16px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .eh-mobile-search-icon {
+    width: var(--eh-mobile-search-icon, 22px);
+    height: var(--eh-mobile-search-icon, 22px);
   }
 
   .eh-mobile-nav-item:focus-visible,
@@ -2152,7 +2257,7 @@ html.eh-reduced-motion .rx-core-arc {
   /* Compact "עוד" Popover anchored above the More button (no screen dimming) */
   .eh-mobile-more-popover {
     position: fixed;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--eh-mobile-nav-height, 64px) + 8px + env(safe-area-inset-bottom, 0px));
     inset-inline-end: var(--eh-space-3, 12px);
     z-index: 55;
     display: flex;
@@ -2177,8 +2282,8 @@ html.eh-reduced-motion .rx-core-arc {
     border-radius: 8px;
     background: transparent;
     color: var(--eh-text-primary);
-    font-family: var(--eh-font-sans, 'Heebo', sans-serif);
-    font-size: var(--eh-font-size-base, 14px);
+    font-family: var(--eh-font-sans, 'Rubik', 'Heebo', sans-serif);
+    font-size: var(--eh-mobile-meta-size, 13.5px);
     font-weight: 500;
     text-align: start;
     cursor: pointer;
@@ -2188,7 +2293,7 @@ html.eh-reduced-motion .rx-core-arc {
   .eh-mobile-more-item.is-active {
     color: var(--eh-accent);
     background: color-mix(in srgb, var(--eh-accent) 10%, transparent);
-    font-weight: 700;
+    font-weight: 500;
   }
 }
 

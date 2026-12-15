@@ -58,14 +58,82 @@ export default function PersistentShellHeader() {
   const [currentRoute, setCurrentRoute] = useState(getCurrentRoutePath);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
+  );
   const searchInputRef = useRef(null);
   const searchWrapRef = useRef(null);
   const listboxRef = useRef(null);
   const moreWrapRef = useRef(null);
   const moreBtnRef = useRef(null);
+
+  useEffect(() => {
+    const onThemeChange = (e) => {
+      if (e?.detail?.mode) {
+        setIsDarkMode(e.detail.mode === 'dark');
+      } else {
+        setIsDarkMode(document.documentElement.classList.contains('dark'));
+      }
+    };
+    window.addEventListener('eh-theme-mode-change', onThemeChange);
+    return () => window.removeEventListener('eh-theme-mode-change', onThemeChange);
+  }, []);
+
+  const toggleThemeMode = () => {
+    const nextMode = isDarkMode ? 'light' : 'dark';
+    if (typeof window !== 'undefined' && typeof window.setThemeMode === 'function') {
+      window.setThemeMode(nextMode);
+    } else if (typeof document !== 'undefined') {
+      document.getElementById('header-theme-toggle')?.click();
+    }
+  };
+
+  const openMobileSearch = (initialQuery = '') => {
+    setIsMoreOpen(false);
+    setIsMobileSearchOpen(true);
+    if (typeof initialQuery === 'string' && initialQuery.trim()) {
+      setQuery(initialQuery);
+      setActiveIdx(0);
+      setResultLimit(DEFAULT_SEARCH_LIMIT);
+      setIsPopoverOpen(true);
+    }
+    window.requestAnimationFrame(() => {
+      const input = searchInputRef.current;
+      if (input) {
+        input.focus();
+        if (input.value) {
+          input.select();
+        }
+      }
+    });
+  };
+
+  const closeMobileSearch = () => {
+    setIsMobileSearchOpen(false);
+    setIsPopoverOpen(false);
+    if (searchInputRef.current) {
+      searchInputRef.current.blur();
+    }
+  };
+
+  useEffect(() => {
+    const onOpenMobileSearch = (e) => {
+      openMobileSearch(e?.detail?.initialQuery || '');
+    };
+    const onCloseMobileSearch = () => {
+      closeMobileSearch();
+    };
+    window.addEventListener('eh-open-mobile-search', onOpenMobileSearch);
+    window.addEventListener('eh-close-mobile-search', onCloseMobileSearch);
+    return () => {
+      window.removeEventListener('eh-open-mobile-search', onOpenMobileSearch);
+      window.removeEventListener('eh-close-mobile-search', onCloseMobileSearch);
+    };
+  }, []);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -75,11 +143,15 @@ export default function PersistentShellHeader() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  // Global CTRL+K / Cmd+K focuses the existing inline search input without opening a modal
+  // Global CTRL+K / Cmd+K focuses the inline search input (or opens mobile overlay on <768px)
   useEffect(() => {
     const onGlobalKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        if (window.matchMedia('(max-width: 767px)').matches) {
+          openMobileSearch();
+          return;
+        }
         const input = searchInputRef.current;
         if (!input) return;
         input.focus();
@@ -104,6 +176,7 @@ export default function PersistentShellHeader() {
           .trim() || 'home';
       setCurrentRoute(nextPath);
       setIsPopoverOpen(false);
+      setIsMobileSearchOpen(false);
       setIsMoreOpen(false);
       setQuery('');
       setActiveCat('all');
@@ -227,6 +300,7 @@ export default function PersistentShellHeader() {
   const handleSelectResult = (item) => {
     if (!item) return;
     setIsPopoverOpen(false);
+    setIsMobileSearchOpen(false);
     setQuery('');
     setActiveCat('all');
     setActiveIdx(0);
@@ -250,7 +324,7 @@ export default function PersistentShellHeader() {
   return (
     <div className={`rx-root rx-shell-header-root${isTabHidden ? ' rx-anims-paused' : ''}`}>
       <header className={`rx-header${!isHomeRoute ? ' is-subpage' : ''}`}>
-        {/* Compact single-row 56px Mobile Header (<768px only): Profile + Bell on right (RTL start), ElectroHub on left (RTL end) */}
+        {/* Compact single-row Mobile Header (<768px only): Theme + Bell + Profile on right (RTL start), ElectroHub on left (RTL end) */}
         <div className="rx-mobile-topbar">
           <div className="rx-mobile-topbar-actions">
             <button
@@ -283,6 +357,26 @@ export default function PersistentShellHeader() {
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
                 <path d="M13.73 21a2 2 0 0 1-3.46 0" />
               </svg>
+            </button>
+
+            <button
+              type="button"
+              id="mobile-header-theme-toggle"
+              className="rx-mobile-icon-btn"
+              aria-label={isDarkMode ? 'החלף למצב בהיר' : 'החלף למצב כהה'}
+              title={isDarkMode ? 'החלף למצב בהיר' : 'החלף למצב כהה'}
+              onClick={toggleThemeMode}
+            >
+              {isDarkMode ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
             </button>
           </div>
 
@@ -325,11 +419,25 @@ export default function PersistentShellHeader() {
           </div>
         )}
 
-        <div ref={searchWrapRef} className="rx-search-wrap">
+        {isMobileSearchOpen && (
+          <div
+            className="rx-mobile-search-backdrop"
+            aria-hidden="true"
+            onClick={closeMobileSearch}
+          />
+        )}
+
+        <div
+          ref={searchWrapRef}
+          className={`rx-search-wrap${isMobileSearchOpen ? ' is-mobile-overlay-open' : ''}`}
+          role={isMobileSearchOpen ? 'dialog' : undefined}
+          aria-modal={isMobileSearchOpen ? 'true' : undefined}
+          aria-label={isMobileSearchOpen ? 'חיפוש מהיר במערכת' : undefined}
+        >
           <div
             className={`rx-search${isSearchFocused ? ' is-focused' : ''}${isDropdownVisible ? ' is-popover-open' : ''}`}
             onClick={(e) => {
-              if (e.target.closest('.rx-search-clear')) return;
+              if (e.target.closest('.rx-search-clear') || e.target.closest('.rx-mobile-search-close')) return;
               if (e.target !== searchInputRef.current && searchInputRef.current) {
                 searchInputRef.current.focus();
               }
@@ -355,7 +463,7 @@ export default function PersistentShellHeader() {
               type="search"
               autoComplete="off"
               value={query}
-              placeholder="חיפוש ציוד, תקלות, אנשי קשר ומסמכים..."
+              placeholder={isMobileSearchOpen ? 'חיפוש...' : 'חיפוש ציוד, תקלות, אנשי קשר ומסמכים...'}
               aria-label="חיפוש מהיר במערכת"
               role="combobox"
               aria-autocomplete="list"
@@ -387,6 +495,9 @@ export default function PersistentShellHeader() {
                   if (isDropdownVisible) {
                     e.preventDefault();
                     setIsPopoverOpen(false);
+                  } else if (isMobileSearchOpen) {
+                    e.preventDefault();
+                    closeMobileSearch();
                   }
                   return;
                 }
@@ -431,6 +542,19 @@ export default function PersistentShellHeader() {
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
+              </button>
+            )}
+            {isMobileSearchOpen && (
+              <button
+                type="button"
+                className="rx-mobile-search-close"
+                aria-label="סגור חיפוש"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closeMobileSearch();
+                }}
+              >
+                סגור
               </button>
             )}
             <kbd className="rx-kbd" dir="ltr">
@@ -600,12 +724,12 @@ export default function PersistentShellHeader() {
         </div>
       )}
 
-      {/* Fixed Native-Style Mobile Bottom Navigation (<768px only, RTL: בית | לוח טיפולים | ביקורות | עוד) */}
+      {/* Fixed Native-Style Mobile Bottom Navigation (<768px only, RTL: בית | לוח טיפולים | [חיפוש] | ביקורות | עוד) */}
       {!isKeyboardOpen && (
         <nav id="eh-mobile-bottom-nav" className="eh-mobile-bottom-nav no-print" aria-label="ניווט תחתון">
           <button
             type="button"
-            className={`eh-mobile-nav-item${topSection === 'home' && !isMoreOpen ? ' is-active' : ''}`}
+            className={`eh-mobile-nav-item${topSection === 'home' && !isMoreOpen && !isMobileSearchOpen ? ' is-active' : ''}`}
             aria-current={topSection === 'home' ? 'page' : undefined}
             onClick={() => navigateFromMobileNav('home')}
           >
@@ -618,7 +742,7 @@ export default function PersistentShellHeader() {
 
           <button
             type="button"
-            className={`eh-mobile-nav-item${topSection === 'schedule' && !isMoreOpen ? ' is-active' : ''}`}
+            className={`eh-mobile-nav-item${topSection === 'schedule' && !isMoreOpen && !isMobileSearchOpen ? ' is-active' : ''}`}
             aria-current={topSection === 'schedule' ? 'page' : undefined}
             onClick={() => navigateFromMobileNav('schedule')}
           >
@@ -632,7 +756,23 @@ export default function PersistentShellHeader() {
 
           <button
             type="button"
-            className={`eh-mobile-nav-item${topSection === 'inspections' && !isMoreOpen ? ' is-active' : ''}`}
+            id="mobile-nav-search-btn"
+            className={`eh-mobile-nav-item eh-mobile-nav-search-item${isMobileSearchOpen ? ' is-active' : ''}`}
+            aria-label="חיפוש במערכת"
+            aria-expanded={isMobileSearchOpen}
+            onClick={() => (isMobileSearchOpen ? closeMobileSearch() : openMobileSearch())}
+          >
+            <span className="eh-mobile-search-badge" aria-hidden="true">
+              <svg className="eh-mobile-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`eh-mobile-nav-item${topSection === 'inspections' && !isMoreOpen && !isMobileSearchOpen ? ' is-active' : ''}`}
             aria-current={topSection === 'inspections' ? 'page' : undefined}
             onClick={() => navigateFromMobileNav('inspections')}
           >
@@ -647,7 +787,7 @@ export default function PersistentShellHeader() {
           <button
             ref={moreBtnRef}
             type="button"
-            className={`eh-mobile-nav-item${isMoreOpen || MOBILE_MORE_ITEMS.some((m) => m.id === topSection) ? ' is-active' : ''}`}
+            className={`eh-mobile-nav-item${!isMobileSearchOpen && (isMoreOpen || MOBILE_MORE_ITEMS.some((m) => m.id === topSection)) ? ' is-active' : ''}`}
             aria-expanded={isMoreOpen}
             aria-haspopup="menu"
             aria-controls="eh-mobile-more-sheet"

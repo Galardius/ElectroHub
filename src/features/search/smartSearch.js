@@ -337,6 +337,14 @@ export function initSmartSearch() {
   if (typeof window === 'undefined') return;
 
   const focusInlineSearch = (initialQuery) => {
+    if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+      window.dispatchEvent(
+        new CustomEvent('eh-open-mobile-search', {
+          detail: { initialQuery: typeof initialQuery === 'string' ? initialQuery : '' },
+        })
+      );
+      return;
+    }
     const input = document.getElementById('rx-search');
     if (!input) return;
     input.focus();
@@ -354,6 +362,7 @@ export function initSmartSearch() {
 
   window.openSmartSearch = focusInlineSearch;
   window.closeSmartSearch = () => {
+    window.dispatchEvent(new CustomEvent('eh-close-mobile-search'));
     const input = document.getElementById('rx-search');
     if (input) input.blur();
   };
